@@ -1531,3 +1531,60 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   background: #e11d48;
   color: #ffffff;
 }
+
+/* Tocar para mover + Drag & Drop (feedback visual) */
+#communicator-shell .aac-card-slot .aac-card.is-organizing {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #communicator-shell .aac-card-slot[draggable='true'] .aac-card.is-organizing {
+    cursor: grab;
+  }
+  #communicator-shell .aac-card-slot.is-dragging .aac-card {
+    cursor: grabbing;
+  }
+}
+
+#communicator-shell .aac-card-slot.is-move-source .aac-card {
+  border: 3px solid #0ea5e9;
+  border-style: solid;
+  box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.25), var(--comm-shadow-card-hover);
+  transform: translateY(-3px);
+}
+
+#communicator-shell .aac-card-slot.is-move-source::after {
+  content: 'Seleccionada';
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  z-index: 4;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #0284c7;
+  color: #ffffff;
+}
+
+#communicator-shell .aac-card-slot.is-move-candidate .aac-card {
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+#communicator-shell .aac-card-slot.is-move-candidate .aac-card:hover {
+  border-color: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+}
+
+#communicator-shell .aac-card-slot.is-dragging {
+  opacity: 0.4;
+}
+
+#communicator-shell .aac-card-slot.is-drop-target .aac-card {
+  border: 3px solid #10b981;
+  border-style: solid;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.25);
+  transform: scale(1.02);
+}

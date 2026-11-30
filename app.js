@@ -215,6 +215,7 @@ const state = {
   activeCategory: 'all',
   organizeMode: false,
   showHiddenInOrganize: false,
+  organizeMoveSourceId: null,
   phraseTokens: [],
   ask: {
     kind: 'yesno', // 'yesno' | 'choice'
@@ -302,6 +303,7 @@ function cacheDom() {
   dom.btnCommOrganize = document.getElementById('btn-comm-organize');
   dom.commOrganizeHoldFill = document.getElementById('comm-organize-hold-fill');
   dom.commOrganizeBar = document.getElementById('comm-organize-bar');
+  dom.commOrganizeDesc = document.getElementById('comm-organize-desc');
   dom.btnCommShowHidden = document.getElementById('btn-comm-show-hidden');
   dom.commHiddenCountLabel = document.getElementById('comm-hidden-count-label');
   dom.btnCommOrganizeDone = document.getElementById('btn-comm-organize-done');
@@ -2970,6 +2972,7 @@ function bindCommOrganizeMode() {
   const enterOrganizeMode = () => {
     state.organizeMode = true;
     state.showHiddenInOrganize = true;
+    state.organizeMoveSourceId = null;
     updateOrganizeUI();
     renderCardsGrid();
   };
@@ -2977,6 +2980,7 @@ function bindCommOrganizeMode() {
   const exitOrganizeMode = () => {
     state.organizeMode = false;
     state.showHiddenInOrganize = false;
+    state.organizeMoveSourceId = null;
     updateOrganizeUI();
     renderCardsGrid();
   };
@@ -3058,6 +3062,32 @@ async function moveBoardItem(boardId, delta, currentVisibleIds) {
   if (a >= 0 && b >= 0) {
     [merged[a], merged[b]] = [merged[b], merged[a]];
   }
+
+  state.settings = saveSettings({ boardCardOrder: merged });
+  renderCardsGrid();
+  await saveBoardPreference({ boardCardOrder: merged });
+}
+
+async function reorderBoardItemTo(sourceId, targetId, currentVisibleIds) {
+  if (!sourceId || !targetId || sourceId === targetId) return;
+  const existing = Array.isArray(state.settings.boardCardOrder) ? state.settings.boardCardOrder : [];
+  const merged = [];
+  const seen = new Set();
+  [...currentVisibleIds, ...existing].forEach((id) => {
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      merged.push(id);
+    }
+  });
+
+  const from = merged.indexOf(sourceId);
+  if (from < 0) return;
+  merged.splice(from, 1);
+  const to = merged.indexOf(targetId);
+  if (to < 0) return;
+  // Si se mueve hacia atrás en la lista queda después del destino; si se mueve hacia adelante, antes
+  const insertAt = from <= to ? to + 1 : to;
+  merged.splice(insertAt, 0, sourceId);
 
   state.settings = saveSettings({ boardCardOrder: merged });
   renderCardsGrid();
@@ -3641,6 +3671,11 @@ function renderCardsGrid() {
     dom.commHiddenCountLabel.textContent =
       totalHiddenInCat > 0 ? `Ver ocultas (${totalHiddenInCat})` : 'Ver ocultas';
   }
+  if (dom.commOrganizeDesc) {
+    dom.commOrganizeDesc.textContent = state.organizeMoveSourceId
+      ? '👉 Ahora tocá la tarjeta en cuyo lugar querés ponerla (o tocála de nuevo para cancelar).'
+      : 'Tocá una tarjeta y después el lugar donde la querés. En PC también podés arrastrarla. El ojo la oculta o la muestra.';
+  }
 
   // Reordenar según boardCardOrder (tarjetas nuevas o sin ordenar quedan después en orden natural)
   const orderList = Array.isArray(state.settings.boardCardOrder) ? state.settings.boardCardOrder : [];
@@ -3679,15 +3714,25 @@ function renderCardsGrid() {
     const boardId = cardEl.dataset.boardId || '';
     const isHidden = cardEl.dataset.boardHidden === 'true';
 
-    // Bloquear clic normal de la tarjeta mientras se organiza (sin reproducir audio ni abrir modales)
+    // Bloquear clic normal de la tarjeta mientras se organiza y usarlo para "Tocar para mover"
     cardEl.classList.add('is-organizing');
     if (isHidden) cardEl.classList.add('is-card-hidden');
     cardEl.addEventListener(
       'click',
       (e) => {
-        if (state.organizeMode) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
+        if (!state.organizeMode) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const source = state.organizeMoveSourceId;
+        if (!source) {
+          state.organizeMoveSourceId = boardId;
+          renderCardsGrid();
+        } else if (source === boardId) {
+          state.organizeMoveSourceId = null;
+          renderCardsGrid();
+        } else {
+          state.organizeMoveSourceId = null;
+          reorderBoardItemTo(source, boardId, orderedVisibleIds);
         }
       },
       true
@@ -3695,6 +3740,46 @@ function renderCardsGrid() {
 
     const slot = document.createElement('div');
     slot.className = `aac-card-slot ${isHidden ? 'is-card-hidden' : ''}`;
+    if (state.organizeMoveSourceId === boardId) {
+      slot.classList.add('is-move-source');
+    } else if (state.organizeMoveSourceId) {
+      slot.classList.add('is-move-candidate');
+    }
+
+    // Drag & Drop nativo (solo Desktop con mouse; en táctil se usa "Tocar para mover")
+    slot.draggable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    slot.addEventListener('dragstart', (e) => {
+      if (e.target.closest && e.target.closest('.aac-card__org-btn')) {
+        e.preventDefault();
+        return;
+      }
+      slot.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', boardId);
+    });
+    slot.addEventListener('dragend', () => {
+      slot.classList.remove('is-dragging');
+      dom.cardsGrid
+        .querySelectorAll('.aac-card-slot.is-drop-target')
+        .forEach((el) => el.classList.remove('is-drop-target'));
+    });
+    slot.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      slot.classList.add('is-drop-target');
+    });
+    slot.addEventListener('dragleave', (e) => {
+      if (!slot.contains(e.relatedTarget)) slot.classList.remove('is-drop-target');
+    });
+    slot.addEventListener('drop', (e) => {
+      e.preventDefault();
+      slot.classList.remove('is-drop-target');
+      const sourceId = e.dataTransfer.getData('text/plain');
+      if (sourceId && sourceId !== boardId) {
+        state.organizeMoveSourceId = null;
+        reorderBoardItemTo(sourceId, boardId, orderedVisibleIds);
+      }
+    });
 
     const controls = document.createElement('div');
     controls.className = 'aac-card__org-controls';
