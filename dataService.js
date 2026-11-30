@@ -48,6 +48,8 @@ export const DEFAULT_SETTINGS = {
   speechRate: 0.95,
   voiceURI: '',
   showPhraseBar: true,
+  showQuickBar: true,
+  communicatorTheme: 'dark', // 'dark' | 'light'
   notifyFamilyOnTap: true,
   allowTeenVoiceMessage: true,
   teenVoiceMode: 'audio', // 'audio' | 'transcript'
@@ -418,6 +420,12 @@ export function getSettings() {
     const raw = localStorage.getItem(SETTINGS_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     const merged = { ...DEFAULT_SETTINGS, ...parsed };
+    if (typeof parsed.showQuickBar !== 'boolean') {
+      merged.showQuickBar = merged.userProfile !== 'senior';
+    }
+    if (parsed.communicatorTheme !== 'dark' && parsed.communicatorTheme !== 'light') {
+      merged.communicatorTheme = merged.userProfile === 'senior' ? 'light' : 'dark';
+    }
     if (!merged.pairingCode) {
       merged.pairingCode = generatePairingCode();
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));

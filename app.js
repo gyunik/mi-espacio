@@ -272,6 +272,9 @@ function cacheDom() {
   dom.familyShell = document.getElementById('family-shell');
 
   // Quick Bar & discrete exit
+  dom.quickBar = document.getElementById('quick-bar');
+  dom.quickBarGrid = document.getElementById('quick-bar-grid');
+  dom.quickBarCompactBrand = document.getElementById('quick-bar-compact-brand');
   dom.quickButtons = document.querySelectorAll('.quick-btn');
   dom.btnExitComm = document.getElementById('btn-exit-communicator');
   dom.exitHoldRing = document.getElementById('exit-hold-ring');
@@ -478,6 +481,8 @@ function cacheDom() {
   dom.settingRate = document.getElementById('setting-rate');
   dom.rateValue = document.getElementById('rate-value');
   dom.settingPhraseBar = document.getElementById('setting-phrase-bar');
+  dom.settingQuickBar = document.getElementById('setting-quick-bar');
+  dom.settingCommTheme = document.getElementById('setting-comm-theme');
   dom.settingTeenVoiceMsg = document.getElementById('setting-teen-voice-msg');
   dom.settingTeenVoiceMode = document.getElementById('setting-teen-voice-mode');
   dom.teenReadyBadge = document.getElementById('teen-ready-badge');
@@ -986,6 +991,12 @@ function startBoardSubscription() {
       }
       if (typeof remoteSettings.showPhraseBar === 'boolean') {
         updates.showPhraseBar = remoteSettings.showPhraseBar;
+      }
+      if (typeof remoteSettings.showQuickBar === 'boolean') {
+        updates.showQuickBar = remoteSettings.showQuickBar;
+      }
+      if (remoteSettings.communicatorTheme === 'dark' || remoteSettings.communicatorTheme === 'light') {
+        updates.communicatorTheme = remoteSettings.communicatorTheme;
       }
       if (typeof remoteSettings.exitPin === 'string') {
         updates.exitPin = remoteSettings.exitPin;
@@ -2696,6 +2707,8 @@ function bindPhraseBar() {
         ? {
             userProfile: 'senior',
             showPhraseBar: false,
+            showQuickBar: false,
+            communicatorTheme: 'light',
             largeTextMode: true,
             enableNewsAudioCard: true,
             enableNewsTvCard: true,
@@ -2714,6 +2727,8 @@ function bindPhraseBar() {
         : {
             userProfile: 'teen',
             showPhraseBar: true,
+            showQuickBar: true,
+            communicatorTheme: 'dark',
             largeTextMode: false,
             enableNewsAudioCard: false,
             enableNewsTvCard: false,
@@ -2875,11 +2890,25 @@ function renderCategories() {
   dom.categoryFilters.innerHTML = '';
   const allCat = CATEGORIES.find((c) => c.id === 'all');
   const orderedList = [allCat, ...getOrderedCategories()].filter(Boolean);
+  const catIconMap = {
+    all: { icon: 'fa-table-cells-large', tone: 'cyan' },
+    limites: { icon: 'fa-heart-pulse', tone: 'rose' },
+    necesidades: { icon: 'fa-utensils', tone: 'amber' },
+    familia: { icon: 'fa-users', tone: 'purple' },
+    ocio: { icon: 'fa-headphones', tone: 'emerald' }
+  };
   orderedList.forEach((cat) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `category-pill ${state.activeCategory === cat.id ? 'is-active' : ''}`;
-    btn.textContent = cat.label;
+    const meta = catIconMap[cat.id] || { icon: 'fa-tag', tone: 'cyan' };
+    btn.dataset.catTone = meta.tone;
+    const ico = document.createElement('i');
+    ico.className = `fa-solid ${meta.icon} category-pill__icon`;
+    ico.setAttribute('aria-hidden', 'true');
+    const txt = document.createElement('span');
+    txt.textContent = cat.label;
+    btn.append(ico, txt);
     btn.addEventListener('click', () => {
       state.activeCategory = cat.id;
       renderCategories();
@@ -2909,24 +2938,106 @@ function renderCardsGrid() {
   const showVoiceMsgCard =
     allowVoiceMsg && (state.activeCategory === 'all' || state.activeCategory === 'familia');
 
+  const cleanMediaLabel = (raw, fallback, maxLen = 24) => {
+    const cleaned = String(raw || '')
+      .replace(/[.\-–—|]*\s*\b(aac|mp3|hd|hq|alta|baja|stereo|live|stream)\b.*$/i, '')
+      .replace(/\s*\([^)]*$/g, '')
+      .trim();
+    const base = cleaned || String(raw || '').trim() || fallback;
+    return base.length > maxLen ? `${base.slice(0, maxLen - 1).trimEnd()}…` : base;
+  };
+
+  const buildStitchBadge = (faClass) => {
+    const badge = document.createElement('div');
+    badge.className = 'aac-card__badge';
+    const ico = document.createElement('i');
+    ico.className = `fa-solid ${faClass}`;
+    ico.setAttribute('aria-hidden', 'true');
+    badge.appendChild(ico);
+    return badge;
+  };
+
+  const buildStitchCardBody = (title, subtitle = '') => {
+    const body = document.createElement('div');
+    body.className = 'aac-card__body';
+    const label = document.createElement('span');
+    label.className = 'aac-card__text';
+    label.textContent = title;
+    body.appendChild(label);
+    if (subtitle) {
+      const sub = document.createElement('span');
+      sub.className = 'aac-card__sub';
+      sub.textContent = subtitle;
+      body.appendChild(sub);
+    }
+    return body;
+  };
+
+  const resolveStitchCardMeta = (card) => {
+    const t = String(card.text || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (t.includes('agua') || t.includes('sed')) return { icon: 'fa-droplet', tone: 'cyan', sub: 'Tengo sed' };
+    if (t.includes('hambre') || t.includes('comer') || t.includes('merendar') || t.includes('fruta')) return { icon: 'fa-utensils', tone: 'amber', sub: 'Comer algo rico' };
+    if (t.includes('helado')) return { icon: 'fa-ice-cream', tone: 'amber', sub: 'Postre favorito' };
+    if (t.includes('bano') && !t.includes('banarme')) return { icon: 'fa-restroom', tone: 'sky', sub: 'Necesidad urgente' };
+    if (t.includes('banarme')) return { icon: 'fa-bath', tone: 'sky', sub: 'Higiene personal' };
+    if (t.includes('duele') || t.includes('no me siento bien')) return { icon: 'fa-kit-medical', tone: 'rose', sub: 'Avisar molestia o dolor' };
+    if (t.includes('medicacion') || t.includes('pastilla')) return { icon: 'fa-pills', tone: 'emerald', sub: 'Aviso médico' };
+    if (t.includes('anteojos')) return { icon: 'fa-glasses', tone: 'sky', sub: 'Para ver mejor' };
+    if (t.includes('frio')) return { icon: 'fa-snowflake', tone: 'indigo', sub: 'Abrigarse / manta' };
+    if (t.includes('calor')) return { icon: 'fa-temperature-high', tone: 'orange', sub: 'Ventilador / aire' };
+    if (t.includes('ropa')) return { icon: 'fa-shirt', tone: 'sky', sub: 'Comodidad' };
+    if (t.includes('dormir') || t.includes('descanso') || t.includes('recostarme') || t.includes('pausa')) return { icon: 'fa-bed', tone: 'purple', sub: 'Pausa y calma' };
+    if (t.includes('ruido') || t.includes('silencio')) return { icon: 'fa-volume-xmark', tone: 'purple', sub: 'Hay mucho ruido' };
+    if (t.includes('auriculares')) return { icon: 'fa-headphones', tone: 'cyan', sub: 'Calma sensorial' };
+    if (t.includes('pieza')) return { icon: 'fa-door-closed', tone: 'indigo', sub: 'Espacio tranquilo' };
+    if (t.includes('toquen') || t.includes('no quiero hacer')) return { icon: 'fa-hand', tone: 'rose', sub: 'Más tarde' };
+    if (t.includes('abrumad') || t.includes('respirar')) return { icon: 'fa-wind', tone: 'teal', sub: 'Bajar el ritmo' };
+    if (t.includes('tranquil')) return { icon: 'fa-sparkles', tone: 'emerald', sub: 'Me siento bien' };
+    if (t.includes('quedarme')) return { icon: 'fa-couch', tone: 'indigo', sub: 'Estar acá' };
+    if (t.includes('luz')) return { icon: 'fa-sun', tone: 'amber', sub: 'Bajar iluminación' };
+    if (t.includes('enojad') || t.includes('triste')) return { icon: 'fa-face-frown', tone: 'rose', sub: 'Cómo me siento' };
+    if (t.includes('despacio')) return { icon: 'fa-comments', tone: 'cyan', sub: 'Hablar más lento' };
+    if (t.includes('casa')) return { icon: 'fa-house', tone: 'teal', sub: 'Volver tranquilo' };
+    if (t.includes('ayuda') || t.includes('acompanen')) return { icon: 'fa-hand-holding-heart', tone: 'emerald', sub: 'Pedir apoyo' };
+    if (t.includes('celular')) return { icon: 'fa-mobile-screen-button', tone: 'sky', sub: 'Tiempo de pantalla' };
+    if (t.includes('computadora')) return { icon: 'fa-laptop', tone: 'sky', sub: 'Tiempo de pantalla' };
+    if (t.includes('musica')) return { icon: 'fa-music', tone: 'cyan', sub: 'Calma y relajación' };
+    if (t.includes('serie')) return { icon: 'fa-tv', tone: 'purple', sub: 'Entretenimiento' };
+    if (t.includes('caminar') || t.includes('plaza')) return { icon: 'fa-person-walking', tone: 'emerald', sub: 'Aire libre' };
+    if (t.includes('videojuegos')) return { icon: 'fa-gamepad', tone: 'purple', sub: 'Jugar un rato' };
+    if (t.includes('dibujar') || t.includes('pintar')) return { icon: 'fa-palette', tone: 'amber', sub: 'Actividad creativa' };
+    if (t.includes('leer')) return { icon: 'fa-book-open', tone: 'indigo', sub: 'Lectura tranquila' };
+    if (t.includes('auto')) return { icon: 'fa-car-side', tone: 'sky', sub: 'Salir a pasear' };
+    if (t.includes('mate') || t.includes('caliente') || t.includes('te ')) return { icon: 'fa-mug-hot', tone: 'amber', sub: 'Bebida caliente' };
+    if (t.includes('mama') || t.includes('papa') || t.includes('abuela') || t.includes('familia') || t.includes('amigos')) return { icon: 'fa-users', tone: 'emerald', sub: 'Familia y afecto' };
+    if (t.includes('llamar') || t.includes('telefono')) return { icon: 'fa-phone', tone: 'emerald', sub: 'Llamada familiar' };
+    if (t.includes('mensaje')) return { icon: 'fa-paper-plane', tone: 'emerald', sub: 'Enviar aviso' };
+    if (t.includes('abrazo') || t.includes('gracias')) return { icon: 'fa-heart', tone: 'rose', sub: 'Afecto' };
+    if (t.includes('mascota')) return { icon: 'fa-paw', tone: 'amber', sub: 'Compañía' };
+    if (t.includes('tarea')) return { icon: 'fa-graduation-cap', tone: 'indigo', sub: 'Estudio' };
+    const catDefaults = {
+      limites: { icon: 'fa-heart-pulse', tone: 'purple', sub: 'Límites y calma' },
+      necesidades: { icon: 'fa-hand-holding-heart', tone: 'cyan', sub: 'Necesidad' },
+      familia: { icon: 'fa-users', tone: 'emerald', sub: 'Familia y amigos' },
+      ocio: { icon: 'fa-star', tone: 'amber', sub: 'Música y ocio' }
+    };
+    return catDefaults[card.category] || { icon: 'fa-comment-dots', tone: 'cyan', sub: '' };
+  };
+
   if (showVoiceMsgCard) {
     const voiceBtn = document.createElement('button');
     voiceBtn.type = 'button';
-    voiceBtn.className = 'aac-card';
+    voiceBtn.className = 'aac-card aac-card--featured';
+    voiceBtn.dataset.tone = 'emerald';
     voiceBtn.setAttribute('aria-label', 'Hablar a Familia');
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/audio-familia.svg';
-    img.alt = 'Hablar a Familia';
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = '🎙️ Hablar a Familia';
-
-    voiceBtn.append(visual, label);
+    voiceBtn.append(
+      buildStitchBadge('fa-microphone-lines'),
+      buildStitchCardBody('Hablar a Familia', 'Enviar mensaje de voz')
+    );
     voiceBtn.addEventListener('click', () => {
       if (typeof window.__openTeenVoiceModal === 'function') {
         window.__openTeenVoiceModal();
@@ -2944,31 +3055,23 @@ function renderCardsGrid() {
     const musicBtn = document.createElement('button');
     musicBtn.type = 'button';
     musicBtn.className = `aac-card ${state.music.isPlaying ? 'is-music-playing' : ''}`;
+    musicBtn.dataset.tone = 'cyan';
     musicBtn.setAttribute('aria-pressed', String(state.music.isPlaying));
     musicBtn.setAttribute('aria-label', state.music.isPlaying ? 'Pausar música' : 'Escuchar música');
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = state.music.isPlaying
-      ? './assets/cards/musica-pausa.svg'
-      : './assets/cards/musica.svg';
-    img.alt = state.music.isPlaying ? 'Pausar música' : 'Música';
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
     const isStreamMusic = (state.settings.musicCategory || 'calma') === 'stream';
-    const streamLabel = (state.settings.musicStreamName || '').trim();
-    const shortStreamLabel =
-      streamLabel.length > 22 ? `${streamLabel.slice(0, 21)}…` : streamLabel;
-    label.textContent = state.music.isPlaying
-      ? '⏸ Pausar música'
+    const shortStreamLabel = cleanMediaLabel(state.settings.musicStreamName, '', 24);
+    const musicTitle = state.music.isPlaying ? 'Pausar música' : 'Escuchar música';
+    const musicSub = state.music.isPlaying
+      ? 'Reproduciendo ahora'
       : isStreamMusic && shortStreamLabel
-        ? `🎵 ${shortStreamLabel}`
-        : '🎵 Escuchar música';
+        ? shortStreamLabel
+        : 'Calma y relajación';
 
-    musicBtn.append(visual, label);
+    musicBtn.append(
+      buildStitchBadge(state.music.isPlaying ? 'fa-pause' : 'fa-music'),
+      buildStitchCardBody(musicTitle, musicSub)
+    );
     musicBtn.addEventListener('click', () => {
       if (typeof window.__toggleMusicCard === 'function') {
         window.__toggleMusicCard();
@@ -2986,24 +3089,18 @@ function renderCardsGrid() {
     const radioBtn = document.createElement('button');
     radioBtn.type = 'button';
     radioBtn.className = `aac-card ${state.radio.isPlaying ? 'is-music-playing' : ''}`;
+    radioBtn.dataset.tone = 'teal';
     radioBtn.setAttribute('aria-pressed', String(state.radio.isPlaying));
-    const stationShort = (state.settings.radioName || 'Radio').slice(0, 22);
+    const stationShort = cleanMediaLabel(state.settings.radioName, 'Radio en vivo', 24);
     radioBtn.setAttribute('aria-label', state.radio.isPlaying ? 'Apagar radio' : `Escuchar ${stationShort}`);
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = state.radio.isPlaying
-      ? './assets/cards/radio-pausa.svg'
-      : './assets/cards/radio.svg';
-    img.alt = state.radio.isPlaying ? 'Apagar radio' : 'Radio en vivo';
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = state.radio.isPlaying ? '⏸ Apagar radio' : `📻 ${stationShort}`;
-
-    radioBtn.append(visual, label);
+    radioBtn.append(
+      buildStitchBadge(state.radio.isPlaying ? 'fa-stop' : 'fa-radio'),
+      buildStitchCardBody(
+        state.radio.isPlaying ? 'Apagar radio' : 'Radio Favorita',
+        state.radio.isPlaying ? 'Sonando en vivo' : stationShort
+      )
+    );
     radioBtn.addEventListener('click', () => {
       if (typeof window.__toggleRadioCard === 'function') {
         window.__toggleRadioCard();
@@ -3021,20 +3118,14 @@ function renderCardsGrid() {
     const weatherBtn = document.createElement('button');
     weatherBtn.type = 'button';
     weatherBtn.className = 'aac-card';
+    weatherBtn.dataset.tone = 'amber';
     weatherBtn.setAttribute('aria-label', '¿Cómo está el tiempo?');
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/clima.svg';
-    img.alt = 'Estado del tiempo';
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = '🌤️ ¿Cómo está el tiempo?';
-
-    weatherBtn.append(visual, label);
+    const citySub = (state.settings.weatherCity || 'Clima de hoy').trim();
+    weatherBtn.append(
+      buildStitchBadge('fa-cloud-sun'),
+      buildStitchCardBody('¿Cómo está el tiempo?', citySub)
+    );
     weatherBtn.addEventListener('click', () => {
       if (typeof window.__openWeatherCard === 'function') {
         window.__openWeatherCard();
@@ -3052,20 +3143,18 @@ function renderCardsGrid() {
     const dtBtn = document.createElement('button');
     dtBtn.type = 'button';
     dtBtn.className = 'aac-card';
+    dtBtn.dataset.tone = 'indigo';
     dtBtn.setAttribute('aria-label', '¿Qué día y hora es?');
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/reloj.svg';
-    img.alt = 'Día y hora';
-    visual.appendChild(img);
+    const now = new Date();
+    const dayLabel = now.toLocaleDateString('es-AR', { weekday: 'long' });
+    const timeLabel = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    const dtSub = `${dayLabel.charAt(0).toUpperCase()}${dayLabel.slice(1)} · ${timeLabel} hs`;
 
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = '🕒 ¿Qué día y hora es?';
-
-    dtBtn.append(visual, label);
+    dtBtn.append(
+      buildStitchBadge('fa-clock'),
+      buildStitchCardBody('¿Qué día y hora es?', dtSub)
+    );
     dtBtn.addEventListener('click', () => {
       if (typeof window.__openDateTimeCard === 'function') {
         window.__openDateTimeCard();
@@ -3085,20 +3174,13 @@ function renderCardsGrid() {
     const callBtn = document.createElement('button');
     callBtn.type = 'button';
     callBtn.className = 'aac-card';
+    callBtn.dataset.tone = 'emerald';
     callBtn.setAttribute('aria-label', `${isWa ? 'WhatsApp a' : 'Llamar a'} ${contactName}`);
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/llamar-contacto.svg';
-    img.alt = `Llamar a ${contactName}`;
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = isWa ? `💬 WhatsApp: ${contactName}` : `📞 Llamar a ${contactName}`;
-
-    callBtn.append(visual, label);
+    callBtn.append(
+      buildStitchBadge('fa-phone'),
+      buildStitchCardBody(`Llamar a ${contactName}`, isWa ? 'WhatsApp / Mensaje' : 'Llamada directa')
+    );
     callBtn.addEventListener('click', () => {
       if (typeof window.__triggerDirectCall === 'function') {
         window.__triggerDirectCall({
@@ -3121,20 +3203,13 @@ function renderCardsGrid() {
     const healthBtn = document.createElement('button');
     healthBtn.type = 'button';
     healthBtn.className = 'aac-card';
+    healthBtn.dataset.tone = 'rose';
     healthBtn.setAttribute('aria-label', `Llamar a ${healthName}`);
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/llamar-salud.svg';
-    img.alt = `Llamar a ${healthName}`;
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = `🏥 Llamar a ${healthName}`;
-
-    healthBtn.append(visual, label);
+    healthBtn.append(
+      buildStitchBadge('fa-kit-medical'),
+      buildStitchCardBody(`Llamar a ${healthName}`, 'Asistencia de salud')
+    );
     healthBtn.addEventListener('click', () => {
       if (typeof window.__triggerDirectCall === 'function') {
         window.__triggerDirectCall({
@@ -3159,20 +3234,13 @@ function renderCardsGrid() {
     const tvBtn = document.createElement('button');
     tvBtn.type = 'button';
     tvBtn.className = 'aac-card';
+    tvBtn.dataset.tone = 'orange';
     tvBtn.setAttribute('aria-label', `Ver noticias en vivo: ${ch.name}`);
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/tv-noticias.svg';
-    img.alt = 'TV Noticias en vivo';
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = `📺 Noticias (${ch.shortName})`;
-
-    tvBtn.append(visual, label);
+    tvBtn.append(
+      buildStitchBadge('fa-tv'),
+      buildStitchCardBody(`Noticias · ${ch.shortName}`, 'TV en vivo')
+    );
     tvBtn.addEventListener('click', () => {
       if (typeof window.__openNewsTvModal === 'function') {
         window.__openNewsTvModal();
@@ -3193,20 +3261,13 @@ function renderCardsGrid() {
     const newsBtn = document.createElement('button');
     newsBtn.type = 'button';
     newsBtn.className = 'aac-card';
+    newsBtn.dataset.tone = 'orange';
     newsBtn.setAttribute('aria-label', `Escuchar noticias de ${topicObj.shortName}`);
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/escuchar-noticias.svg';
-    img.alt = 'Escuchar Noticias';
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = '📰 Escuchar Noticias';
-
-    newsBtn.append(visual, label);
+    newsBtn.append(
+      buildStitchBadge('fa-newspaper'),
+      buildStitchCardBody('Escuchar Noticias', `Titulares · ${topicObj.shortName}`)
+    );
     newsBtn.addEventListener('click', () => {
       if (typeof window.__openNewsAudioModal === 'function') {
         window.__openNewsAudioModal();
@@ -3224,20 +3285,13 @@ function renderCardsGrid() {
     const vaBtn = document.createElement('button');
     vaBtn.type = 'button';
     vaBtn.className = 'aac-card';
+    vaBtn.dataset.tone = 'cyan';
     vaBtn.setAttribute('aria-label', 'Abrir Asistente de Voz');
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    const img = document.createElement('img');
-    img.src = './assets/cards/asistente-voz.svg';
-    img.alt = 'Asistente de Voz';
-    visual.appendChild(img);
-
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = '🎙️ Asistente de Voz';
-
-    vaBtn.append(visual, label);
+    vaBtn.append(
+      buildStitchBadge('fa-wand-magic-sparkles'),
+      buildStitchCardBody('Asistente de Voz', 'Preguntá o pedí algo')
+    );
     vaBtn.addEventListener('click', () => {
       if (typeof window.__openVoiceAssistantModal === 'function') {
         window.__openVoiceAssistantModal();
@@ -3267,9 +3321,11 @@ function renderCardsGrid() {
   }
 
   filtered.forEach((card) => {
+    const meta = resolveStitchCardMeta(card);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'aac-card';
+    btn.dataset.tone = meta.tone;
     btn.setAttribute('aria-label', card.text);
 
     if (card.audioData) {
@@ -3280,22 +3336,24 @@ function renderCardsGrid() {
       btn.appendChild(badge);
     }
 
-    const visual = document.createElement('div');
-    visual.className = 'aac-card__visual';
-    if (card.imageData) {
+    const isCustomPhoto =
+      typeof card.imageData === 'string' &&
+      card.imageData.length > 0 &&
+      !(card.imageData.includes('/assets/cards/') && card.imageData.endsWith('.svg'));
+
+    let visualEl;
+    if (isCustomPhoto) {
+      visualEl = document.createElement('div');
+      visualEl.className = 'aac-card__visual aac-card__visual--photo';
       const img = document.createElement('img');
       img.src = card.imageData;
       img.alt = card.text;
-      visual.appendChild(img);
+      visualEl.appendChild(img);
     } else {
-      visual.textContent = card.icon || '💬';
+      visualEl = buildStitchBadge(meta.icon);
     }
 
-    const label = document.createElement('span');
-    label.className = 'aac-card__text';
-    label.textContent = card.text;
-
-    btn.append(visual, label);
+    btn.append(visualEl, buildStitchCardBody(card.text, meta.sub));
 
     btn.addEventListener('click', async () => {
       if (isTapBlockedByCooldown()) return;
@@ -4615,6 +4673,20 @@ function bindFamilyMode() {
     applySettingsToUI();
     renderPhraseBar();
     await saveBoardPreference({ showPhraseBar });
+  });
+
+  dom.settingQuickBar?.addEventListener('change', async () => {
+    const showQuickBar = dom.settingQuickBar.checked;
+    state.settings = saveSettings({ showQuickBar });
+    applySettingsToUI();
+    await saveBoardPreference({ showQuickBar });
+  });
+
+  dom.settingCommTheme?.addEventListener('change', async () => {
+    const communicatorTheme = dom.settingCommTheme.value === 'light' ? 'light' : 'dark';
+    state.settings = saveSettings({ communicatorTheme });
+    applySettingsToUI();
+    await saveBoardPreference({ communicatorTheme });
   });
 
   dom.settingTeenVoiceMsg?.addEventListener('change', async () => {
@@ -6603,6 +6675,36 @@ function applySettingsToUI() {
   dom.settingRate.value = String(state.settings.speechRate);
   dom.rateValue.textContent = `${Number(state.settings.speechRate).toFixed(2)}x`;
   dom.settingPhraseBar.checked = Boolean(state.settings.showPhraseBar);
+
+  const showQuickBar =
+    typeof state.settings.showQuickBar === 'boolean'
+      ? state.settings.showQuickBar
+      : state.settings.userProfile !== 'senior';
+  if (dom.settingQuickBar) {
+    dom.settingQuickBar.checked = showQuickBar;
+  }
+  if (dom.quickBarGrid) {
+    dom.quickBarGrid.hidden = !showQuickBar;
+  }
+  if (dom.quickBarCompactBrand) {
+    dom.quickBarCompactBrand.hidden = showQuickBar;
+  }
+  if (dom.quickBar) {
+    dom.quickBar.classList.toggle('quick-bar--compact', !showQuickBar);
+  }
+
+  const commTheme =
+    state.settings.communicatorTheme === 'light' || state.settings.communicatorTheme === 'dark'
+      ? state.settings.communicatorTheme
+      : state.settings.userProfile === 'senior'
+        ? 'light'
+        : 'dark';
+  if (dom.settingCommTheme) {
+    dom.settingCommTheme.value = commTheme;
+  }
+  if (dom.commShell) {
+    dom.commShell.dataset.theme = commTheme;
+  }
 
   // Sincronizar selector de perfil en Landing y botón chiquito 🔍 en Comunicador
   const activeProfile = state.settings.userProfile === 'senior' ? 'senior' : 'teen';

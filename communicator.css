@@ -1,22 +1,89 @@
 /* ==========================================================================
-   communicator.css — Interfaz Accesible de Alto Contraste para Modo Comunicador
-   Basado en diseño Stitch (tipografía Lexend, alto contraste, navegación por scroll)
-   100% aislado bajo #communicator-shell
+   communicator.css — Estilo Stitch (Interfaz Accesible y Simplificada 1 & 2)
+   Soporta dos temas vía #communicator-shell[data-theme="dark" | "light"]
+   100% aislado bajo #communicator-shell (excepto componentes de modal de voz)
    ========================================================================== */
 
 #communicator-shell {
+  --comm-bg: #070e19;
+  --comm-header-bg: rgba(10, 20, 36, 0.94);
+  --comm-header-border: #1b2f4e;
+  --comm-card-bg: linear-gradient(180deg, #112038 0%, #0d1a2d 100%);
+  --comm-card-bg-hover: linear-gradient(180deg, #172c4e 0%, #12243d 100%);
+  --comm-card-border: #1f3a61;
+  --comm-surface: #0d1a2d;
+  --comm-surface-soft: #070f1a;
+  --comm-border: #1f375b;
+  --comm-border-strong: #2b4b7a;
+  --comm-text: #f1f5f9;
+  --comm-text-muted: #94a3b8;
+  --comm-shadow-card: 0 10px 26px rgba(2, 6, 23, 0.42);
+  --comm-shadow-card-hover: 0 14px 32px rgba(2, 6, 23, 0.54);
+  --comm-pill-bg: #101f35;
+  --comm-pill-border: #213a60;
+  --comm-pill-text: #cbd5e1;
+  --comm-pill-active-bg: rgba(6, 182, 212, 0.18);
+  --comm-pill-active-border: #38bdf8;
+  --comm-pill-active-text: #67e8f9;
+  --comm-nav-bg: rgba(8, 17, 30, 0.96);
+  --comm-nav-active-bg: rgba(8, 145, 178, 0.18);
+  --comm-nav-active-border: #38bdf8;
+  --comm-nav-active-text: #67e8f9;
+  --comm-input-bg: #0b1628;
+  --comm-msg-bg: #101d32;
+  --comm-msg-border: #1f375b;
+
   font-family: 'Lexend', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background: #070e19;
-  color: #f1f5f9;
+  background: var(--comm-bg);
+  color: var(--comm-text);
+  min-height: 100dvh;
 }
 
-/* Barra superior fija de respuestas rápidas (SÍ / NO / NO ENTIENDO / ESPERA) */
+/* Tema Claro Cálido (mismo lenguaje visual de Stitch adaptado a modo día) */
+#communicator-shell[data-theme='light'] {
+  --comm-bg: linear-gradient(180deg, #f8f6f1 0%, #f2efe7 100%);
+  --comm-header-bg: rgba(255, 255, 255, 0.92);
+  --comm-header-border: rgba(15, 23, 42, 0.08);
+  --comm-card-bg: #ffffff;
+  --comm-card-bg-hover: #ffffff;
+  --comm-card-border: rgba(15, 23, 42, 0.09);
+  --comm-surface: #ffffff;
+  --comm-surface-soft: #f4f1ea;
+  --comm-border: rgba(15, 23, 42, 0.1);
+  --comm-border-strong: rgba(15, 23, 42, 0.18);
+  --comm-text: #0f172a;
+  --comm-text-muted: #526071;
+  --comm-shadow-card: 0 6px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --comm-shadow-card-hover: 0 14px 28px rgba(15, 23, 42, 0.1), 0 3px 8px rgba(15, 23, 42, 0.06);
+  --comm-pill-bg: #ebe7dd;
+  --comm-pill-border: transparent;
+  --comm-pill-text: #334155;
+  --comm-pill-active-bg: #0f172a;
+  --comm-pill-active-border: #0f172a;
+  --comm-pill-active-text: #ffffff;
+  --comm-nav-bg: rgba(255, 255, 255, 0.96);
+  --comm-nav-active-bg: #0f172a;
+  --comm-nav-active-border: #0f172a;
+  --comm-nav-active-text: #ffffff;
+  --comm-input-bg: #ffffff;
+  --comm-msg-bg: #ffffff;
+  --comm-msg-border: rgba(15, 23, 42, 0.1);
+}
+
+/* ==========================================================================
+   Barra superior fija (Respuestas rápidas TEA o Encabezado compacto)
+   ========================================================================== */
 #communicator-shell .quick-bar {
-  background: rgba(10, 20, 36, 0.96);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid #1b2f4e;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
-  padding: 10px 14px;
+  background: var(--comm-header-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--comm-header-border);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+
+#communicator-shell[data-theme='light'] .quick-bar {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
 #communicator-shell .quick-bar__row {
@@ -29,17 +96,60 @@
   gap: 10px;
 }
 
+#communicator-shell .quick-bar--compact {
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+}
+
+#communicator-shell .quick-bar--compact .quick-bar__row {
+  align-items: center;
+  justify-content: space-between;
+}
+
+#communicator-shell .quick-bar__brand {
+  font-family: 'Lexend', sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--comm-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#communicator-shell .quick-bar__brand::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+#communicator-shell .quick-bar--compact .role-exit-btn {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
 #communicator-shell .quick-btn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border-radius: 14px;
   padding: 12px 10px;
   min-height: 54px;
   font-family: 'Lexend', sans-serif;
   font-weight: 800;
   font-size: 0.98rem;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   border-width: 2px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
   transition: transform 0.12s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#communicator-shell .quick-btn__icon {
+  font-size: 1.15rem;
 }
 
 #communicator-shell .quick-btn:active {
@@ -47,123 +157,164 @@
 }
 
 #communicator-shell .quick-btn--yes {
-  background: rgba(6, 78, 59, 0.65);
+  background: rgba(6, 78, 59, 0.72);
   border-color: #10b981;
   color: #6ee7b7;
 }
 #communicator-shell .quick-btn--yes:hover {
-  background: rgba(6, 95, 70, 0.85);
+  background: rgba(6, 95, 70, 0.9);
 }
 
 #communicator-shell .quick-btn--no {
-  background: rgba(136, 19, 55, 0.65);
+  background: rgba(136, 19, 55, 0.72);
   border-color: #f43f5e;
   color: #fda4af;
 }
 #communicator-shell .quick-btn--no:hover {
-  background: rgba(159, 18, 57, 0.85);
+  background: rgba(159, 18, 57, 0.9);
 }
 
 #communicator-shell .quick-btn--confused {
-  background: rgba(120, 53, 15, 0.65);
+  background: rgba(120, 53, 15, 0.72);
   border-color: #f59e0b;
   color: #fcd34d;
 }
 #communicator-shell .quick-btn--confused:hover {
-  background: rgba(146, 64, 14, 0.85);
+  background: rgba(146, 64, 14, 0.9);
 }
 
 #communicator-shell .quick-btn--wait {
-  background: rgba(22, 78, 99, 0.65);
+  background: rgba(22, 78, 99, 0.72);
   border-color: #06b6d4;
   color: #67e8f9;
 }
 #communicator-shell .quick-btn--wait:hover {
-  background: rgba(21, 94, 117, 0.85);
+  background: rgba(21, 94, 117, 0.9);
 }
 
-#communicator-shell .quick-btn__dot {
-  display: none;
+/* Quick buttons en tema claro */
+#communicator-shell[data-theme='light'] .quick-btn {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+#communicator-shell[data-theme='light'] .quick-btn--yes {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #166534;
+}
+#communicator-shell[data-theme='light'] .quick-btn--no {
+  background: #ffe4e6;
+  border-color: #f43f5e;
+  color: #9f1239;
+}
+#communicator-shell[data-theme='light'] .quick-btn--confused {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+#communicator-shell[data-theme='light'] .quick-btn--wait {
+  background: #e0f2fe;
+  border-color: #0ea5e9;
+  color: #075985;
 }
 
 #communicator-shell .role-exit-btn {
   border-radius: 14px;
-  background: #132238;
-  border: 1.5px solid #2b4b7a;
-  color: #94a3b8;
+  background: var(--comm-pill-bg);
+  border: 1.5px solid var(--comm-border-strong);
+  color: var(--comm-text-muted);
   min-width: 48px;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 #communicator-shell .role-exit-btn:hover {
-  background: #1d3252;
-  color: #e2e8f0;
+  color: var(--comm-text);
+  border-color: #38bdf8;
 }
 
-/* Contenido principal con scroll natural (sin paginación) */
+/* ==========================================================================
+   Contenido principal y barra de estado
+   ========================================================================== */
 #communicator-shell .main-content {
   max-width: 1180px;
   width: 100%;
   margin: 0 auto;
-  padding: 14px 16px 96px;
+  padding: 14px 16px 104px;
 }
 
-/* Barra de estado y conexión con familia */
 #communicator-shell .voice-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 #communicator-shell .channel-pill {
-  background: #0f1d33;
-  border: 1px solid #203657;
-  color: #cbd5e1;
+  background: var(--comm-pill-bg);
+  border: 1px solid var(--comm-pill-border);
+  color: var(--comm-text-muted);
   border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 0.82rem;
+  padding: 5px 13px;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
 #communicator-shell .channel-pill.is-online {
-  border-color: rgba(16, 185, 129, 0.45);
-  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.36);
+  color: #34d399;
 }
 
-#communicator-shell #btn-teen-voice-msg {
-  background: #172b49;
-  border: 1px solid #2f558a;
-  color: #a5f3fc;
+#communicator-shell[data-theme='light'] .channel-pill.is-online {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+#communicator-shell .chip-btn {
+  background: var(--comm-pill-bg);
+  border: 1px solid var(--comm-pill-border);
+  color: var(--comm-pill-text);
   border-radius: 999px;
-  padding: 7px 15px;
+  padding: 6px 13px;
+  font-size: 0.8rem;
   font-weight: 600;
+  transition: all 0.16s ease;
 }
 
-#communicator-shell #btn-teen-voice-msg:hover {
-  background: #203c66;
-}
-
-#communicator-shell #btn-toggle-remote-notify {
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-weight: 600;
+#communicator-shell .chip-btn:hover {
+  color: var(--comm-text);
+  border-color: var(--comm-border-strong);
 }
 
 #communicator-shell #btn-toggle-remote-notify.is-active {
   background: rgba(6, 78, 59, 0.42);
-  border-color: rgba(16, 185, 129, 0.52);
+  border-color: rgba(16, 185, 129, 0.48);
   color: #6ee7b7;
 }
 
-/* Tira superior de armado de frase */
+#communicator-shell[data-theme='light'] #btn-toggle-remote-notify.is-active {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+#communicator-shell .comm-search-bar__input {
+  background: var(--comm-input-bg);
+  border: 1.5px solid var(--comm-border-strong);
+  color: var(--comm-text);
+  border-radius: 14px;
+}
+
+/* ==========================================================================
+   Tira superior de armado de frase (TEA)
+   ========================================================================== */
 #communicator-shell .phrase-bar {
-  background: #0d1a2d;
-  border: 2px solid #1f375b;
+  background: var(--comm-surface);
+  border: 2px solid var(--comm-border);
   border-radius: 18px;
   padding: 14px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--comm-shadow-card);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -171,8 +322,8 @@
 }
 
 #communicator-shell .phrase-bar__tokens {
-  background: #070f1a;
-  border: 1px solid #1b2f4d;
+  background: var(--comm-surface-soft);
+  border: 1px solid var(--comm-border);
   border-radius: 12px;
   padding: 12px 14px;
   min-height: 58px;
@@ -183,7 +334,7 @@
 }
 
 #communicator-shell .phrase-bar__placeholder {
-  color: #94a3b8;
+  color: var(--comm-text-muted);
   font-style: italic;
   font-size: 0.96rem;
 }
@@ -191,7 +342,7 @@
 #communicator-shell .phrase-token {
   background: rgba(14, 165, 233, 0.18);
   border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #e0f2fe;
+  color: var(--comm-text);
   border-radius: 10px;
   padding: 6px 12px;
   font-weight: 600;
@@ -203,14 +354,14 @@
   justify-content: flex-end;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1px solid #182944;
+  border-top: 1px solid var(--comm-border);
 }
 
 #communicator-shell #btn-backspace-phrase,
 #communicator-shell #btn-clear-phrase {
-  background: #142339;
-  border: 1px solid #27456e;
-  color: #cbd5e1;
+  background: var(--comm-pill-bg);
+  border: 1px solid var(--comm-border-strong);
+  color: var(--comm-text);
   border-radius: 12px;
   padding: 9px 14px;
   font-weight: 600;
@@ -227,49 +378,78 @@
   box-shadow: 0 6px 18px rgba(8, 145, 178, 0.32);
 }
 
+#communicator-shell[data-theme='light'] #btn-play-phrase {
+  color: #ffffff;
+}
+
 #communicator-shell #btn-play-phrase:hover:not(:disabled) {
-  background: #22d3ee;
+  background: #06b6d4;
 }
 
 #communicator-shell #btn-play-phrase:disabled {
   opacity: 0.45;
-  color: #cbd5e1;
 }
 
-/* Barra horizontal de categorías */
+/* ==========================================================================
+   Barra horizontal de categorías (Píldoras Stitch con ícono vectorial)
+   ========================================================================== */
 #communicator-shell .category-bar {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   overflow-x: auto;
-  padding: 4px 0 10px;
+  padding: 4px 0 12px;
   margin-bottom: 8px;
+  scrollbar-width: none;
+}
+#communicator-shell .category-bar::-webkit-scrollbar {
+  display: none;
 }
 
 #communicator-shell .category-bar .category-pill {
-  background: #0f1d33;
-  border: 1.5px solid #1f375b;
-  color: #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--comm-pill-bg);
+  border: 1.5px solid var(--comm-pill-border);
+  color: var(--comm-pill-text);
   border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 0.88rem;
+  padding: 9px 18px;
+  font-size: 0.9rem;
   font-weight: 600;
   white-space: nowrap;
   transition: all 0.16s ease;
 }
 
+#communicator-shell .category-pill__icon {
+  font-size: 0.95rem;
+}
+
+#communicator-shell .category-pill[data-cat-tone='cyan'] .category-pill__icon { color: #38bdf8; }
+#communicator-shell .category-pill[data-cat-tone='rose'] .category-pill__icon { color: #fb7185; }
+#communicator-shell .category-pill[data-cat-tone='amber'] .category-pill__icon { color: #fbbf24; }
+#communicator-shell .category-pill[data-cat-tone='purple'] .category-pill__icon { color: #c084fc; }
+#communicator-shell .category-pill[data-cat-tone='emerald'] .category-pill__icon { color: #34d399; }
+
 #communicator-shell .category-bar .category-pill:hover {
-  background: #172b49;
-  color: #ffffff;
+  color: var(--comm-text);
+  border-color: var(--comm-border-strong);
 }
 
 #communicator-shell .category-bar .category-pill.is-active {
-  background: rgba(8, 145, 178, 0.24);
-  border-color: #38bdf8;
-  color: #67e8f9;
+  background: var(--comm-pill-active-bg);
+  border-color: var(--comm-pill-active-border);
+  color: var(--comm-pill-active-text);
+  font-weight: 700;
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
 }
 
-/* Grilla de tarjetas de alto contraste (navegación fluida por scroll) */
+#communicator-shell[data-theme='light'] .category-bar .category-pill.is-active .category-pill__icon {
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Grilla de tarjetas Stitch (Badges cuadrados redondeados + Subtítulos)
+   ========================================================================== */
 #communicator-shell .cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -284,122 +464,369 @@
 }
 
 #communicator-shell .aac-card {
-  background: #0d1829;
-  border: 1.5px solid #1f375b;
-  border-radius: 20px;
-  padding: 16px 12px;
-  min-height: 158px;
+  --tone-color: #38bdf8;
+  --tone-icon: #7dd3fc;
+  --tone-sub: rgba(165, 243, 252, 0.78);
+  --tone-badge-bg: rgba(8, 51, 68, 0.65);
+  --tone-badge-border: rgba(56, 189, 248, 0.45);
+  --tone-glow: rgba(56, 189, 248, 0.5);
+
+  position: relative;
+  background: var(--comm-card-bg);
+  border: 2px solid var(--comm-card-border);
+  border-radius: 18px;
+  padding: 20px 14px 18px;
+  min-height: 170px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-  transition: transform 0.12s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  gap: 14px;
+  text-align: center;
+  box-shadow: var(--comm-shadow-card);
+  transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
 #communicator-shell .aac-card:hover {
-  background: #13233c;
-  border-color: #38bdf8;
-  box-shadow: 0 0 22px rgba(56, 189, 248, 0.2);
+  transform: translateY(-2px);
+  background: var(--comm-card-bg-hover);
+  border-color: var(--tone-color);
+  box-shadow: var(--comm-shadow-card-hover), 0 0 22px rgba(56, 189, 248, 0.14);
 }
 
 #communicator-shell .aac-card:active {
   transform: scale(0.97);
-  border-color: #38bdf8;
-  box-shadow: 0 0 26px rgba(56, 189, 248, 0.4);
+  border-color: var(--tone-color);
+  box-shadow: 0 0 24px var(--tone-glow);
 }
 
+/* Paleta de tonos Stitch (Dark mode) */
+#communicator-shell .aac-card[data-tone='cyan'] {
+  --tone-color: #38bdf8;
+  --tone-icon: #67e8f9;
+  --tone-sub: rgba(165, 243, 252, 0.76);
+  --tone-badge-bg: rgba(8, 51, 68, 0.68);
+  --tone-badge-border: rgba(34, 211, 238, 0.45);
+  --tone-glow: rgba(56, 189, 248, 0.5);
+}
+
+#communicator-shell .aac-card[data-tone='teal'] {
+  --tone-color: #2dd4bf;
+  --tone-icon: #5eead4;
+  --tone-sub: rgba(153, 246, 228, 0.76);
+  --tone-badge-bg: rgba(19, 78, 74, 0.65);
+  --tone-badge-border: rgba(45, 212, 191, 0.45);
+  --tone-glow: rgba(45, 212, 191, 0.48);
+}
+
+#communicator-shell .aac-card[data-tone='emerald'] {
+  --tone-color: #10b981;
+  --tone-icon: #6ee7b7;
+  --tone-sub: rgba(167, 243, 208, 0.76);
+  --tone-badge-bg: rgba(6, 78, 59, 0.65);
+  --tone-badge-border: rgba(16, 185, 129, 0.48);
+  --tone-glow: rgba(16, 185, 129, 0.5);
+}
+
+#communicator-shell .aac-card[data-tone='amber'] {
+  --tone-color: #f59e0b;
+  --tone-icon: #fcd34d;
+  --tone-sub: rgba(253, 230, 138, 0.76);
+  --tone-badge-bg: rgba(120, 53, 15, 0.62);
+  --tone-badge-border: rgba(245, 158, 11, 0.48);
+  --tone-glow: rgba(245, 158, 11, 0.48);
+}
+
+#communicator-shell .aac-card[data-tone='orange'] {
+  --tone-color: #fb923c;
+  --tone-icon: #fdba74;
+  --tone-sub: rgba(254, 215, 170, 0.76);
+  --tone-badge-bg: rgba(124, 45, 18, 0.62);
+  --tone-badge-border: rgba(249, 115, 22, 0.48);
+  --tone-glow: rgba(249, 115, 22, 0.48);
+}
+
+#communicator-shell .aac-card[data-tone='indigo'] {
+  --tone-color: #60a5fa;
+  --tone-icon: #93c5fd;
+  --tone-sub: rgba(191, 219, 254, 0.76);
+  --tone-badge-bg: rgba(30, 58, 138, 0.62);
+  --tone-badge-border: rgba(96, 165, 250, 0.45);
+  --tone-glow: rgba(59, 130, 246, 0.48);
+}
+
+#communicator-shell .aac-card[data-tone='sky'] {
+  --tone-color: #38bdf8;
+  --tone-icon: #7dd3fc;
+  --tone-sub: rgba(186, 230, 253, 0.76);
+  --tone-badge-bg: rgba(12, 74, 110, 0.62);
+  --tone-badge-border: rgba(56, 189, 248, 0.45);
+  --tone-glow: rgba(56, 189, 248, 0.48);
+}
+
+#communicator-shell .aac-card[data-tone='purple'] {
+  --tone-color: #a78bfa;
+  --tone-icon: #c4b5fd;
+  --tone-sub: rgba(221, 214, 254, 0.76);
+  --tone-badge-bg: rgba(76, 29, 149, 0.58);
+  --tone-badge-border: rgba(167, 139, 250, 0.45);
+  --tone-glow: rgba(139, 92, 246, 0.48);
+}
+
+#communicator-shell .aac-card[data-tone='rose'] {
+  --tone-color: #fb7185;
+  --tone-icon: #fda4af;
+  --tone-sub: rgba(254, 205, 211, 0.76);
+  --tone-badge-bg: rgba(136, 19, 55, 0.62);
+  --tone-badge-border: rgba(244, 63, 94, 0.48);
+  --tone-glow: rgba(244, 63, 94, 0.48);
+}
+
+/* Paleta de tonos Stitch (Light mode: badges pastel nítidos sobre tarjeta blanca) */
+#communicator-shell[data-theme='light'] .aac-card {
+  border-width: 1.5px;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='cyan'] {
+  --tone-icon: #0284c7;
+  --tone-sub: #0369a1;
+  --tone-badge-bg: #e0f2fe;
+  --tone-badge-border: #7dd3fc;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='teal'] {
+  --tone-icon: #0d9488;
+  --tone-sub: #0f766e;
+  --tone-badge-bg: #ccfbf1;
+  --tone-badge-border: #5eead4;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='emerald'] {
+  --tone-icon: #059669;
+  --tone-sub: #047857;
+  --tone-badge-bg: #d1fae5;
+  --tone-badge-border: #6ee7b7;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='amber'] {
+  --tone-icon: #d97706;
+  --tone-sub: #b45309;
+  --tone-badge-bg: #fef3c7;
+  --tone-badge-border: #fcd34d;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='orange'] {
+  --tone-icon: #ea580c;
+  --tone-sub: #c2410c;
+  --tone-badge-bg: #ffedd5;
+  --tone-badge-border: #fdba74;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='indigo'] {
+  --tone-icon: #2563eb;
+  --tone-sub: #1d4ed8;
+  --tone-badge-bg: #dbeafe;
+  --tone-badge-border: #93c5fd;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='sky'] {
+  --tone-icon: #0284c7;
+  --tone-sub: #0369a1;
+  --tone-badge-bg: #e0f2fe;
+  --tone-badge-border: #7dd3fc;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='purple'] {
+  --tone-icon: #7c3aed;
+  --tone-sub: #6d28d9;
+  --tone-badge-bg: #ede9fe;
+  --tone-badge-border: #c4b5fd;
+}
+#communicator-shell[data-theme='light'] .aac-card[data-tone='rose'] {
+  --tone-icon: #e11d48;
+  --tone-sub: #be123c;
+  --tone-badge-bg: #ffe4e6;
+  --tone-badge-border: #fda4af;
+}
+
+/* Tarjeta destacada (Hablar a Familia) */
+#communicator-shell .aac-card--featured {
+  border-color: rgba(16, 185, 129, 0.55);
+  box-shadow: var(--comm-shadow-card), 0 0 0 2px rgba(16, 185, 129, 0.14);
+}
+#communicator-shell[data-theme='light'] .aac-card--featured {
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 70%);
+  border-color: #6ee7b7;
+}
+
+/* Estado activo cuando suena música o radio */
 #communicator-shell .aac-card.is-music-playing {
-  background: rgba(6, 78, 59, 0.35);
+  background: linear-gradient(180deg, rgba(6, 78, 59, 0.45) 0%, #0d1a2d 100%);
   border: 2px solid #10b981;
-  box-shadow: 0 0 22px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 24px rgba(16, 185, 129, 0.3);
+}
+#communicator-shell[data-theme='light'] .aac-card.is-music-playing {
+  background: linear-gradient(180deg, #dcfce7 0%, #ffffff 72%);
+  border: 2px solid #10b981;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.18);
 }
 
-#communicator-shell .aac-card__visual {
-  width: 100%;
-  max-width: 156px;
-  height: 92px;
-  border-radius: 14px;
-  background: rgba(7, 15, 26, 0.85);
-  border: 1px solid rgba(56, 189, 248, 0.16);
+/* Badge cuadrado redondeado Stitch con ícono Font Awesome brillante */
+#communicator-shell .aac-card__badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: var(--tone-badge-bg);
+  border: 1.5px solid var(--tone-badge-border);
+  color: var(--tone-icon);
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  font-size: 2.8rem;
+  font-size: 1.95rem;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-#communicator-shell .aac-card__visual img {
+#communicator-shell .aac-card__badge i {
+  filter: drop-shadow(0 0 10px var(--tone-glow));
+}
+
+#communicator-shell[data-theme='light'] .aac-card__badge i {
+  filter: none;
+}
+
+#communicator-shell .aac-card:hover .aac-card__badge {
+  transform: scale(1.08);
+}
+
+@media (min-width: 720px) {
+  #communicator-shell .aac-card__badge {
+    width: 76px;
+    height: 76px;
+    font-size: 2.15rem;
+  }
+}
+
+/* Foto personalizada subida por la familia */
+#communicator-shell .aac-card__visual--photo {
+  width: 100%;
+  max-width: 148px;
+  height: 84px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--comm-border);
+  background: var(--comm-surface-soft);
+}
+
+#communicator-shell .aac-card__visual--photo img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+}
+
+/* Cuerpo de texto: título principal + subtítulo breve */
+#communicator-shell .aac-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
 }
 
 #communicator-shell .aac-card__text {
   font-family: 'Lexend', sans-serif;
-  font-size: 1.04rem;
+  font-size: 1.06rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--comm-text);
+  line-height: 1.24;
+  text-align: center;
+}
+
+#communicator-shell .aac-card__sub {
+  font-family: 'Lexend', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--tone-sub);
   line-height: 1.25;
   text-align: center;
 }
 
-/* Barra inferior de navegación (2 pestañas limpias: Mi Voz y Mensajes) */
-#communicator-shell .bottom-nav {
-  background: #081220;
-  border-top: 2px solid #192f50;
-  padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
-  gap: 10px;
+/* ==========================================================================
+   Mensajes recibidos en Comunicador
+   ========================================================================== */
+#communicator-shell .comm-msg-card,
+#communicator-shell .message-card,
+#communicator-shell .empty-state {
+  background: var(--comm-msg-bg);
+  border-color: var(--comm-msg-border);
+  color: var(--comm-text);
 }
 
-#communicator-shell .bottom-nav__btn {
+#communicator-shell[data-theme='light'] .comm-msg-card,
+#communicator-shell[data-theme='light'] .message-card {
+  box-shadow: var(--comm-shadow-card);
+}
+
+/* ==========================================================================
+   Barra inferior de navegación (2 pestañas limpias con íconos Stitch)
+   ========================================================================== */
+#communicator-shell .bottom-nav {
+  background: var(--comm-nav-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1.5px solid var(--comm-header-border);
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  gap: 12px;
+}
+
+#communicator-shell .bottom-nav .nav-btn {
   border-radius: 14px;
-  padding: 8px 12px;
+  padding: 8px 14px;
   border: 1.5px solid transparent;
-  color: #94a3b8;
+  color: var(--comm-text-muted);
   font-weight: 600;
   transition: all 0.16s ease;
 }
 
-#communicator-shell .bottom-nav__btn.is-active {
-  background: rgba(8, 145, 178, 0.2);
-  border-color: #38bdf8;
-  color: #67e8f9;
+#communicator-shell .bottom-nav .nav-btn__icon {
+  font-size: 1.15rem;
+}
+
+#communicator-shell .bottom-nav .nav-btn.is-active {
+  background: var(--comm-nav-active-bg);
+  border-color: var(--comm-nav-active-border);
+  color: var(--comm-nav-active-text);
   font-weight: 700;
 }
 
-/* Modo Letra Gigante y Alto Contraste (activado desde Modo Familia → Ajustes) */
+/* ==========================================================================
+   Modo Letra Gigante y Alto Contraste (activado desde Modo Familia → Ajustes)
+   ========================================================================== */
 #communicator-shell.is-large-text .aac-card {
-  min-height: 192px;
-  padding: 20px 14px;
-  border-width: 2.5px;
-  border-color: rgba(56, 189, 248, 0.65);
+  min-height: 198px;
+  padding: 24px 16px;
 }
 
-#communicator-shell.is-large-text .aac-card__visual {
-  max-width: 176px;
-  height: 108px;
-  font-size: 3.3rem;
+#communicator-shell.is-large-text .aac-card__badge {
+  width: 84px;
+  height: 84px;
+  font-size: 2.4rem;
 }
 
 #communicator-shell.is-large-text .aac-card__text {
-  font-size: 1.32rem;
+  font-size: 1.28rem;
   font-weight: 800;
-  color: #ffffff;
+}
+
+#communicator-shell.is-large-text .aac-card__sub {
+  font-size: 0.92rem;
 }
 
 #communicator-shell.is-large-text .quick-btn {
-  font-size: 1.18rem;
-  min-height: 62px;
+  font-size: 1.15rem;
+  min-height: 60px;
 }
 
 #communicator-shell.is-large-text .category-bar .category-pill {
-  font-size: 1.04rem;
+  font-size: 1rem;
   padding: 10px 20px;
 }
 
-/* Modal Hablar a Familia: indicador "Ya podés hablar", barras animadas y transcripción */
+/* ==========================================================================
+   Modal Hablar a Familia: indicador "Ya podés hablar", barras y transcripción
+   ========================================================================== */
 .voice-ready-badge {
   display: inline-flex;
   align-items: center;
@@ -528,4 +955,3 @@
   text-align: center;
   line-height: 1.4;
 }
-

@@ -223,6 +223,11 @@ select:focus-visible {
   gap: 8px;
 }
 
+.quick-bar__grid[hidden],
+.quick-bar__brand[hidden] {
+  display: none !important;
+}
+
 .quick-btn {
   display: flex;
   flex-direction: column;
