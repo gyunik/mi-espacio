@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
   <link rel="stylesheet" href="./styles.css?v=71" />
   <link rel="stylesheet" href="./landing.css" />
-  <link rel="stylesheet" href="./communicator.css?v=76" />
+  <link rel="stylesheet" href="./communicator.css?v=77" />
   <link rel="stylesheet" href="./family.css?v=71" />
 </head>
 <body>
@@ -362,6 +362,17 @@
         <div class="voice-toolbar">
           <span id="comm-channel-pill" class="channel-pill">Canal: ------</span>
           <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <button
+              type="button"
+              id="btn-comm-organize"
+              class="chip-btn chip-btn--organize"
+              aria-pressed="false"
+              aria-label="Mantener presionado para organizar u ocultar tarjetas"
+              title="Mantener 1.5s para organizar u ocultar tarjetas"
+            >
+              <span id="comm-organize-hold-fill" class="chip-btn__hold-fill" aria-hidden="true"></span>
+              <span class="chip-btn__content"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Organizar</span>
+            </button>
             <button type="button" id="btn-comm-search-toggle" class="chip-btn chip-btn--icon" aria-expanded="false" aria-label="Buscar tarjetas" title="Buscar tarjetas" hidden>
               🔍
             </button>
@@ -370,6 +381,21 @@
             </button>
             <button type="button" id="btn-toggle-remote-notify" class="chip-btn is-active" aria-pressed="true">
               📡 Avisar a Familia: Activado
+            </button>
+          </div>
+        </div>
+
+        <div id="comm-organize-bar" class="comm-organize-bar" hidden>
+          <div class="comm-organize-bar__info">
+            <strong class="comm-organize-bar__title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Modo Organizar</strong>
+            <span class="comm-organize-bar__desc">Usá ◀ ▶ para mover tarjetas y el ojo para ocultarlas o volver a mostrarlas.</span>
+          </div>
+          <div class="comm-organize-bar__actions">
+            <button type="button" id="btn-comm-show-hidden" class="chip-btn" aria-pressed="false">
+              <i class="fa-solid fa-eye" aria-hidden="true"></i> <span id="comm-hidden-count-label">Ver ocultas</span>
+            </button>
+            <button type="button" id="btn-comm-organize-done" class="btn btn--emerald btn--sm">
+              ✓ Listo
             </button>
           </div>
         </div>
@@ -1811,6 +1837,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=75"></script>
+  <script type="module" src="./app.js?v=77"></script>
 </body>
 </html>

@@ -213,6 +213,8 @@ const state = {
   commTab: 'voice',
   famTab: 'live',
   activeCategory: 'all',
+  organizeMode: false,
+  showHiddenInOrganize: false,
   phraseTokens: [],
   ask: {
     kind: 'yesno', // 'yesno' | 'choice'
@@ -242,6 +244,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindRoleGate();
   bindQuickBar();
   bindCommunicatorNav();
+  bindCommOrganizeMode();
   bindPhraseBar();
   bindFamilyMode();
 
@@ -296,6 +299,12 @@ function cacheDom() {
   dom.btnTeenVoiceMsg = document.getElementById('btn-teen-voice-msg');
   dom.btnCommEnablePush = document.getElementById('btn-comm-enable-push');
   dom.btnToggleRemoteNotify = document.getElementById('btn-toggle-remote-notify');
+  dom.btnCommOrganize = document.getElementById('btn-comm-organize');
+  dom.commOrganizeHoldFill = document.getElementById('comm-organize-hold-fill');
+  dom.commOrganizeBar = document.getElementById('comm-organize-bar');
+  dom.btnCommShowHidden = document.getElementById('btn-comm-show-hidden');
+  dom.commHiddenCountLabel = document.getElementById('comm-hidden-count-label');
+  dom.btnCommOrganizeDone = document.getElementById('btn-comm-organize-done');
 
   // Modal de grabación de mensaje hablado del adolescente
   dom.teenRecordModal = document.getElementById('teen-record-modal');
@@ -718,18 +727,36 @@ function bindRoleGate() {
     setTimeout(() => dom.commPinInput?.focus(), 60);
   };
 
+  let pendingPinCallback = null;
+
   const closeCommPinModal = () => {
+    pendingPinCallback = null;
     if (dom.commPinModal) dom.commPinModal.hidden = true;
     if (dom.commPinInput) dom.commPinInput.value = '';
     if (dom.commPinError) dom.commPinError.textContent = '';
+  };
+
+  window.__requestFamilyPin = (onSuccess) => {
+    const pin = String(state.settings.exitPin || '').replace(/\D/g, '');
+    if (pin.length === 4) {
+      pendingPinCallback = onSuccess;
+      openCommPinModal();
+    } else if (typeof onSuccess === 'function') {
+      onSuccess();
+    }
   };
 
   const confirmCommPin = () => {
     const entered = (dom.commPinInput?.value || '').replace(/\D/g, '');
     const expected = String(state.settings.exitPin || '').replace(/\D/g, '');
     if (entered === expected) {
+      const cb = pendingPinCallback;
       closeCommPinModal();
-      performExitToRoleGate();
+      if (typeof cb === 'function') {
+        cb();
+      } else {
+        performExitToRoleGate();
+      }
     } else if (dom.commPinError) {
       dom.commPinError.textContent = 'PIN incorrecto. Probá de nuevo.';
       if (dom.commPinInput) {
@@ -1024,6 +1051,12 @@ function startBoardSubscription() {
       }
       if (Array.isArray(remoteSettings.categoryOrder) && remoteSettings.categoryOrder.length > 0) {
         updates.categoryOrder = remoteSettings.categoryOrder;
+      }
+      if (Array.isArray(remoteSettings.boardCardOrder)) {
+        updates.boardCardOrder = remoteSettings.boardCardOrder;
+      }
+      if (Array.isArray(remoteSettings.hiddenSystemCards)) {
+        updates.hiddenSystemCards = remoteSettings.hiddenSystemCards;
       }
       if (Object.keys(updates).length > 0) {
         state.settings = saveSettings(updates);
@@ -2918,18 +2951,161 @@ function renderCategories() {
   });
 }
 
+function bindCommOrganizeMode() {
+  if (!dom.btnCommOrganize) return;
+
+  const updateOrganizeUI = () => {
+    if (dom.commOrganizeBar) dom.commOrganizeBar.hidden = !state.organizeMode;
+    dom.btnCommOrganize.classList.toggle('is-active', state.organizeMode);
+    dom.btnCommOrganize.setAttribute('aria-pressed', String(state.organizeMode));
+    if (dom.btnCommShowHidden) {
+      dom.btnCommShowHidden.classList.toggle('is-active', state.showHiddenInOrganize);
+      dom.btnCommShowHidden.setAttribute('aria-pressed', String(state.showHiddenInOrganize));
+    }
+    if (dom.commShell) {
+      dom.commShell.classList.toggle('is-organizing-board', state.organizeMode);
+    }
+  };
+
+  const enterOrganizeMode = () => {
+    state.organizeMode = true;
+    state.showHiddenInOrganize = true;
+    updateOrganizeUI();
+    renderCardsGrid();
+  };
+
+  const exitOrganizeMode = () => {
+    state.organizeMode = false;
+    state.showHiddenInOrganize = false;
+    updateOrganizeUI();
+    renderCardsGrid();
+  };
+
+  // Toque largo de 1.3s para activar (protege contra toques accidentales); 1 toque para salir
+  let holdTimer = null;
+  let holdStart = 0;
+  const ORG_HOLD_MS = 1300;
+
+  const cancelOrgHold = () => {
+    if (holdTimer) {
+      clearInterval(holdTimer);
+      holdTimer = null;
+    }
+    if (dom.commOrganizeHoldFill) dom.commOrganizeHoldFill.style.width = '0%';
+  };
+
+  const startOrgHold = (e) => {
+    if (state.organizeMode) {
+      e.preventDefault();
+      exitOrganizeMode();
+      return;
+    }
+    if (holdTimer) return;
+    holdStart = performance.now();
+    holdTimer = setInterval(() => {
+      const pct = Math.min(100, ((performance.now() - holdStart) / ORG_HOLD_MS) * 100);
+      if (dom.commOrganizeHoldFill) dom.commOrganizeHoldFill.style.width = `${pct}%`;
+      if (pct >= 100) {
+        cancelOrgHold();
+        if (typeof window.__requestFamilyPin === 'function') {
+          window.__requestFamilyPin(enterOrganizeMode);
+        } else {
+          enterOrganizeMode();
+        }
+      }
+    }, 35);
+  };
+
+  dom.btnCommOrganize.addEventListener('pointerdown', startOrgHold);
+  dom.btnCommOrganize.addEventListener('pointerup', cancelOrgHold);
+  dom.btnCommOrganize.addEventListener('pointerleave', cancelOrgHold);
+  dom.btnCommOrganize.addEventListener('pointercancel', cancelOrgHold);
+
+  dom.btnCommOrganizeDone?.addEventListener('click', exitOrganizeMode);
+  dom.btnCommShowHidden?.addEventListener('click', () => {
+    state.showHiddenInOrganize = !state.showHiddenInOrganize;
+    updateOrganizeUI();
+    renderCardsGrid();
+  });
+}
+
+async function moveBoardItem(boardId, delta, currentVisibleIds) {
+  const idx = currentVisibleIds.indexOf(boardId);
+  const targetIdx = idx + delta;
+  if (idx < 0 || targetIdx < 0 || targetIdx >= currentVisibleIds.length) return;
+
+  const swapId = currentVisibleIds[targetIdx];
+  const existing = Array.isArray(state.settings.boardCardOrder) ? [...state.settings.boardCardOrder] : [];
+
+  // Asegurar que todos los IDs visibles estén presentes en la lista base manteniendo orden actual
+  const merged = [];
+  const seen = new Set();
+  currentVisibleIds.forEach((id) => {
+    if (!seen.has(id)) {
+      seen.add(id);
+      merged.push(id);
+    }
+  });
+  existing.forEach((id) => {
+    if (!seen.has(id)) {
+      seen.add(id);
+      merged.push(id);
+    }
+  });
+
+  const a = merged.indexOf(boardId);
+  const b = merged.indexOf(swapId);
+  if (a >= 0 && b >= 0) {
+    [merged[a], merged[b]] = [merged[b], merged[a]];
+  }
+
+  state.settings = saveSettings({ boardCardOrder: merged });
+  renderCardsGrid();
+  await saveBoardPreference({ boardCardOrder: merged });
+}
+
+async function toggleBoardItemHidden(boardId) {
+  if (boardId.startsWith('sys:')) {
+    const current = Array.isArray(state.settings.hiddenSystemCards)
+      ? [...state.settings.hiddenSystemCards]
+      : [];
+    const idx = current.indexOf(boardId);
+    if (idx >= 0) {
+      current.splice(idx, 1);
+    } else {
+      current.push(boardId);
+    }
+    state.settings = saveSettings({ hiddenSystemCards: current });
+    renderCardsGrid();
+    await saveBoardPreference({ hiddenSystemCards: current });
+    return;
+  }
+
+  const card = state.cards.find((c) => c.id === boardId);
+  if (!card) return;
+  const updated = { ...card, hidden: !card.hidden };
+  await saveCard(updated);
+  state.cards = state.cards.map((c) => (c.id === boardId ? updated : c));
+  renderCardsGrid();
+  renderFamilyCardsList();
+}
+
 function renderCardsGrid() {
-  const visibleCards = state.cards
-    .filter((c) => !c.hidden)
-    .sort((a, b) => {
-      const catDiff = getCategoryOrderIndex(a.category) - getCategoryOrderIndex(b.category);
-      if (catDiff !== 0) return catDiff;
-      return (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0);
-    });
-  const filtered =
+  const allSortedCards = [...state.cards].sort((a, b) => {
+    const catDiff = getCategoryOrderIndex(a.category) - getCategoryOrderIndex(b.category);
+    if (catDiff !== 0) return catDiff;
+    return (a.order ?? a.createdAt ?? 0) - (b.order ?? b.createdAt ?? 0);
+  });
+  const categoryCards =
     state.activeCategory === 'all'
-      ? visibleCards
-      : visibleCards.filter((c) => c.category === state.activeCategory);
+      ? allSortedCards
+      : allSortedCards.filter((c) => c.category === state.activeCategory);
+  const includeHidden = state.organizeMode && state.showHiddenInOrganize;
+  const filtered = includeHidden ? categoryCards : categoryCards.filter((c) => !c.hidden);
+
+  const hiddenSystemSet = new Set(
+    Array.isArray(state.settings.hiddenSystemCards) ? state.settings.hiddenSystemCards : []
+  );
 
   dom.cardsGrid.innerHTML = '';
 
@@ -3049,6 +3225,7 @@ function renderCardsGrid() {
     voiceBtn.type = 'button';
     voiceBtn.className = 'aac-card aac-card--featured';
     voiceBtn.dataset.tone = 'emerald';
+    voiceBtn.dataset.boardId = 'sys:voice';
     voiceBtn.setAttribute('aria-label', 'Hablar a Familia');
 
     voiceBtn.append(
@@ -3073,6 +3250,7 @@ function renderCardsGrid() {
     musicBtn.type = 'button';
     musicBtn.className = `aac-card ${state.music.isPlaying ? 'is-music-playing' : ''}`;
     musicBtn.dataset.tone = 'cyan';
+    musicBtn.dataset.boardId = 'sys:music';
     musicBtn.setAttribute('aria-pressed', String(state.music.isPlaying));
     musicBtn.setAttribute('aria-label', state.music.isPlaying ? 'Pausar música' : 'Escuchar música');
 
@@ -3107,6 +3285,7 @@ function renderCardsGrid() {
     radioBtn.type = 'button';
     radioBtn.className = `aac-card ${state.radio.isPlaying ? 'is-music-playing' : ''}`;
     radioBtn.dataset.tone = 'teal';
+    radioBtn.dataset.boardId = 'sys:radio';
     radioBtn.setAttribute('aria-pressed', String(state.radio.isPlaying));
     const stationShort = cleanMediaLabel(state.settings.radioName, 'Radio en vivo', 24);
     radioBtn.setAttribute('aria-label', state.radio.isPlaying ? 'Apagar radio' : `Escuchar ${stationShort}`);
@@ -3136,6 +3315,7 @@ function renderCardsGrid() {
     weatherBtn.type = 'button';
     weatherBtn.className = 'aac-card';
     weatherBtn.dataset.tone = 'amber';
+    weatherBtn.dataset.boardId = 'sys:weather';
     weatherBtn.setAttribute('aria-label', '¿Cómo está el tiempo?');
 
     const citySub = (state.settings.weatherCity || 'Clima de hoy').trim();
@@ -3161,6 +3341,7 @@ function renderCardsGrid() {
     dtBtn.type = 'button';
     dtBtn.className = 'aac-card';
     dtBtn.dataset.tone = 'indigo';
+    dtBtn.dataset.boardId = 'sys:datetime';
     dtBtn.setAttribute('aria-label', '¿Qué día y hora es?');
 
     const now = new Date();
@@ -3192,6 +3373,7 @@ function renderCardsGrid() {
     callBtn.type = 'button';
     callBtn.className = 'aac-card';
     callBtn.dataset.tone = 'emerald';
+    callBtn.dataset.boardId = 'sys:contact';
     callBtn.setAttribute('aria-label', `${isWa ? 'WhatsApp a' : 'Llamar a'} ${contactName}`);
 
     callBtn.append(
@@ -3221,6 +3403,7 @@ function renderCardsGrid() {
     healthBtn.type = 'button';
     healthBtn.className = 'aac-card';
     healthBtn.dataset.tone = 'rose';
+    healthBtn.dataset.boardId = 'sys:health';
     healthBtn.setAttribute('aria-label', `Llamar a ${healthName}`);
 
     healthBtn.append(
@@ -3252,6 +3435,7 @@ function renderCardsGrid() {
     tvBtn.type = 'button';
     tvBtn.className = 'aac-card';
     tvBtn.dataset.tone = 'orange';
+    tvBtn.dataset.boardId = 'sys:newstv';
     tvBtn.setAttribute('aria-label', `Ver noticias en vivo: ${ch.name}`);
 
     tvBtn.append(
@@ -3279,6 +3463,7 @@ function renderCardsGrid() {
     newsBtn.type = 'button';
     newsBtn.className = 'aac-card';
     newsBtn.dataset.tone = 'orange';
+    newsBtn.dataset.boardId = 'sys:newsaudio';
     newsBtn.setAttribute('aria-label', `Escuchar noticias de ${topicObj.shortName}`);
 
     newsBtn.append(
@@ -3303,6 +3488,7 @@ function renderCardsGrid() {
     vaBtn.type = 'button';
     vaBtn.className = 'aac-card';
     vaBtn.dataset.tone = 'cyan';
+    vaBtn.dataset.boardId = 'sys:assistant';
     vaBtn.setAttribute('aria-label', 'Abrir Asistente de Voz');
 
     vaBtn.append(
@@ -3343,6 +3529,8 @@ function renderCardsGrid() {
     btn.type = 'button';
     btn.className = 'aac-card';
     btn.dataset.tone = meta.tone;
+    btn.dataset.boardId = card.id;
+    btn.dataset.boardHidden = card.hidden ? 'true' : 'false';
     btn.setAttribute('aria-label', card.text);
 
     if (card.audioData) {
@@ -3419,8 +3607,147 @@ function renderCardsGrid() {
       empty.className = 'empty-state';
       empty.textContent = `No se encontraron tarjetas con "${rawSearch}".`;
       dom.cardsGrid.appendChild(empty);
+      return;
     }
   }
+
+  // Orden unificado + ocultado + controles del Modo Organizar
+  const allRenderedEls = Array.from(dom.cardsGrid.querySelectorAll('.aac-card'));
+  let hiddenSysCount = 0;
+  const hiddenAacCount = categoryCards.filter((c) => c.hidden).length;
+
+  const activeEls = [];
+  allRenderedEls.forEach((el) => {
+    const id = el.dataset.boardId || '';
+    const isHidden = id.startsWith('sys:')
+      ? hiddenSystemSet.has(id)
+      : el.dataset.boardHidden === 'true';
+
+    if (id.startsWith('sys:') && isHidden) {
+      hiddenSysCount += 1;
+    }
+
+    if (isHidden && !includeHidden) {
+      el.remove();
+      return;
+    }
+
+    el.dataset.boardHidden = isHidden ? 'true' : 'false';
+    activeEls.push(el);
+  });
+
+  const totalHiddenInCat = hiddenSysCount + hiddenAacCount;
+  if (dom.commHiddenCountLabel) {
+    dom.commHiddenCountLabel.textContent =
+      totalHiddenInCat > 0 ? `Ver ocultas (${totalHiddenInCat})` : 'Ver ocultas';
+  }
+
+  // Reordenar según boardCardOrder (tarjetas nuevas o sin ordenar quedan después en orden natural)
+  const orderList = Array.isArray(state.settings.boardCardOrder) ? state.settings.boardCardOrder : [];
+  if (orderList.length > 0 && activeEls.length > 1) {
+    const rankMap = new Map(orderList.map((id, i) => [id, i]));
+    const indexed = activeEls.map((el, idx) => ({
+      el,
+      idx,
+      rank: rankMap.has(el.dataset.boardId) ? rankMap.get(el.dataset.boardId) : 100000 + idx
+    }));
+    indexed.sort((a, b) => a.rank - b.rank);
+    activeEls.length = 0;
+    indexed.forEach((item) => activeEls.push(item.el));
+  }
+
+  dom.cardsGrid.innerHTML = '';
+  if (activeEls.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent =
+      totalHiddenInCat > 0
+        ? 'Todas las tarjetas de esta categoría están ocultas. Activá "Ver ocultas" en Modo Organizar para restaurarlas.'
+        : 'No hay tarjetas visibles en esta categoría.';
+    dom.cardsGrid.appendChild(empty);
+    return;
+  }
+
+  const orderedVisibleIds = activeEls.map((el) => el.dataset.boardId).filter(Boolean);
+
+  activeEls.forEach((cardEl, index) => {
+    if (!state.organizeMode) {
+      dom.cardsGrid.appendChild(cardEl);
+      return;
+    }
+
+    const boardId = cardEl.dataset.boardId || '';
+    const isHidden = cardEl.dataset.boardHidden === 'true';
+
+    // Bloquear clic normal de la tarjeta mientras se organiza (sin reproducir audio ni abrir modales)
+    cardEl.classList.add('is-organizing');
+    if (isHidden) cardEl.classList.add('is-card-hidden');
+    cardEl.addEventListener(
+      'click',
+      (e) => {
+        if (state.organizeMode) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      },
+      true
+    );
+
+    const slot = document.createElement('div');
+    slot.className = `aac-card-slot ${isHidden ? 'is-card-hidden' : ''}`;
+
+    const controls = document.createElement('div');
+    controls.className = 'aac-card__org-controls';
+
+    const btnPrev = document.createElement('button');
+    btnPrev.type = 'button';
+    btnPrev.className = 'aac-card__org-btn';
+    btnPrev.disabled = index === 0;
+    btnPrev.setAttribute('aria-label', 'Mover tarjeta antes');
+    btnPrev.title = 'Mover antes';
+    btnPrev.innerHTML = '<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>';
+    btnPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      moveBoardItem(boardId, -1, orderedVisibleIds);
+    });
+
+    const btnHide = document.createElement('button');
+    btnHide.type = 'button';
+    btnHide.className = `aac-card__org-btn aac-card__org-btn--eye ${isHidden ? 'is-hidden-state' : ''}`;
+    btnHide.setAttribute('aria-label', isHidden ? 'Mostrar tarjeta' : 'Ocultar tarjeta');
+    btnHide.title = isHidden ? 'Volver a mostrar' : 'Ocultar tarjeta';
+    btnHide.innerHTML = isHidden
+      ? '<i class="fa-solid fa-eye-slash" aria-hidden="true"></i>'
+      : '<i class="fa-solid fa-eye" aria-hidden="true"></i>';
+    btnHide.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleBoardItemHidden(boardId);
+    });
+
+    const btnNext = document.createElement('button');
+    btnNext.type = 'button';
+    btnNext.className = 'aac-card__org-btn';
+    btnNext.disabled = index === activeEls.length - 1;
+    btnNext.setAttribute('aria-label', 'Mover tarjeta después');
+    btnNext.title = 'Mover después';
+    btnNext.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+    btnNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      moveBoardItem(boardId, 1, orderedVisibleIds);
+    });
+
+    controls.append(btnPrev, btnHide, btnNext);
+    slot.append(cardEl, controls);
+
+    if (isHidden) {
+      const tag = document.createElement('span');
+      tag.className = 'aac-card__hidden-tag';
+      tag.textContent = 'Oculta';
+      slot.appendChild(tag);
+    }
+
+    dom.cardsGrid.appendChild(slot);
+  });
 }
 
 let firstThenInterval = null;

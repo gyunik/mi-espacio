@@ -91,6 +91,8 @@ export const DEFAULT_SETTINGS = {
   firstThenStartedAt: 0,
   largeTextMode: false,
   categoryOrder: ['limites', 'necesidades', 'familia', 'ocio'],
+  boardCardOrder: [],
+  hiddenSystemCards: [],
   seeded: false,
   starterVersion: 0
 };
