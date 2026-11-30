@@ -1180,3 +1180,145 @@ body[data-comm-theme='light'] #comm-pin-modal .input {
   border-color: #4ade80;
   color: #166534;
 }
+
+/* Contraste alto en botones semánticos y textos de todos los modales (Light Mode) */
+#communicator-shell[data-theme='light'] .push-modal__card .btn--danger,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--danger,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--danger,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--danger,
+body[data-comm-theme='light'] #comm-pin-modal .btn--danger {
+  background: #fee2e2;
+  border-color: #f87171;
+  color: #991b1b;
+  font-weight: 700;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--danger:hover,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--danger:hover,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--danger:hover,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--danger:hover,
+body[data-comm-theme='light'] #comm-pin-modal .btn--danger:hover {
+  background: #fecaca;
+  color: #7f1d1d;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--emerald,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--emerald,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--emerald,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--emerald,
+body[data-comm-theme='light'] #comm-pin-modal .btn--emerald {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--emerald:hover,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--emerald:hover,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--emerald:hover,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--emerald:hover,
+body[data-comm-theme='light'] #comm-pin-modal .btn--emerald:hover {
+  background: #047857;
+  border-color: #047857;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--primary,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--primary,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--primary,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--primary,
+body[data-comm-theme='light'] #comm-pin-modal .btn--primary {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--primary:hover,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--primary:hover,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--primary:hover,
+body[data-comm-theme='light'] #comm-pin-modal .btn--primary:hover {
+  background: #0369a1;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .muted-text,
+body[data-comm-theme='light'] #comm-news-tv-modal .muted-text,
+body[data-comm-theme='light'] #comm-news-audio-modal .muted-text,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .muted-text,
+body[data-comm-theme='light'] #comm-pin-modal .muted-text {
+  color: #475569;
+}
+
+/* Títulos y píldoras de canales en TV Noticias, Escuchar Noticias y Asistente (Light Mode) */
+body[data-comm-theme='light'] #comm-news-tv-modal .news-tv-modal__title,
+body[data-comm-theme='light'] #comm-news-audio-modal .news-audio-modal__title,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .news-audio-modal__title {
+  color: #0f172a;
+}
+
+body[data-comm-theme='light'] #comm-news-tv-modal .news-tv-ch-btn,
+body[data-comm-theme='light'] #comm-news-audio-modal .news-tv-ch-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+body[data-comm-theme='light'] #comm-news-tv-modal .news-tv-ch-btn:hover,
+body[data-comm-theme='light'] #comm-news-audio-modal .news-tv-ch-btn:hover {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+body[data-comm-theme='light'] #comm-news-tv-modal .news-tv-ch-btn.is-active,
+body[data-comm-theme='light'] #comm-news-audio-modal .news-tv-ch-btn.is-active {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+}
+
+/* Lector de noticias habladas en Light Mode */
+body[data-comm-theme='light'] #comm-news-audio-modal .news-audio-reader {
+  background: #f8fafc;
+  border-color: #fcd34d;
+  color: #0f172a;
+}
+
+body[data-comm-theme='light'] #comm-news-audio-modal .news-audio-headline {
+  color: #0f172a;
+}
+
+body[data-comm-theme='light'] #comm-news-audio-modal .news-audio-progress,
+body[data-comm-theme='light'] #comm-news-audio-modal .news-audio-source {
+  color: #475569;
+}
+
+body[data-comm-theme='light'] #comm-news-audio-modal .news-audio-ctrl-btn:not(.btn--primary):not(.btn--accent):not(.btn--ghost) {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Asistente de Voz en Light Mode */
+body[data-comm-theme='light'] #comm-voice-assistant-modal .va-mode-badge {
+  color: #0284c7;
+}
+
+body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Botones de respuesta Sí/No en Pregunta de Familia (Light Mode) */
+#communicator-shell[data-theme='light'] .push-answer-btn--yes {
+  background: #dcfce7;
+  border-color: #22c55e;
+  color: #166534;
+}
+
+#communicator-shell[data-theme='light'] .push-answer-btn--no {
+  background: #fee2e2;
+  border-color: #f43f5e;
+  color: #991b1b;
+}
