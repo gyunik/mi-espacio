@@ -43,6 +43,7 @@ export const CATEGORIES = [
 
 export const DEFAULT_SETTINGS = {
   role: null,
+  lastRole: null, // último modo usado ('communicator' | 'family'); solo sirve para ofrecer "Continuar"
   userProfile: 'teen', // 'teen' | 'senior'
   pairingCode: '',
   speechRate: 0.95,

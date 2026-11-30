@@ -17,9 +17,9 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/logo-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
   <link rel="stylesheet" href="./styles.css?v=71" />
-  <link rel="stylesheet" href="./landing.css?v=79" />
+  <link rel="stylesheet" href="./landing.css?v=80" />
   <link rel="stylesheet" href="./communicator.css?v=78" />
-  <link rel="stylesheet" href="./family.css?v=71" />
+  <link rel="stylesheet" href="./family.css?v=80" />
 </head>
 <body>
 
@@ -72,6 +72,18 @@
           Comunicación de doble vía, previsible y colaborativa entre quien usa la app y su familia.
         </p>
       </div>
+
+      <!-- Acceso directo para quien vuelve a Modo Familia (Familia nunca se abre sola) -->
+      <button type="button" id="btn-resume-family" class="landing-resume" hidden>
+        <span class="landing-icon-badge landing-icon-badge--indigo" aria-hidden="true">
+          <i class="fa-solid fa-users"></i>
+        </span>
+        <span class="landing-resume__text">
+          <strong>Continuar en Modo Familia</strong>
+          <span id="landing-resume-code">Tu panel de familia</span>
+        </span>
+        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </button>
 
       <!-- PASO 1: Perfil (Adolescente / TEA vs. Persona Mayor) -->
       <section class="landing-step landing-profile-selector" aria-labelledby="landing-profile-title">
@@ -692,14 +704,33 @@
             <div id="live-daily-chips" class="ask-presets"></div>
           </div>
 
-          <!-- Modo 1: Pregunta única Sí / No -->
+          <!-- Pregunta: un solo campo con lista desplegable (preguntas guardadas + tarjetas) -->
           <div id="live-yesno-fields" class="form-field">
-            <label for="live-question-input" class="field-label">Pregunta (responde SÍ o NO)</label>
-            <div class="input-with-select">
-              <input id="live-question-input" type="text" class="input" value="¿Querés cenar?" maxlength="70" />
-              <select id="live-select-a" class="select select--compact" aria-label="Elegir pregunta de tarjeta">
-                <option value="">Elegir...</option>
-              </select>
+            <label id="live-question-label" for="live-question-input" class="field-label">Pregunta (se responde SÍ o NO)</label>
+            <div id="live-combo" class="combo">
+              <input
+                id="live-question-input"
+                type="text"
+                class="input combo__input"
+                value="¿Querés cenar?"
+                maxlength="70"
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="live-combo-list"
+                aria-autocomplete="list"
+                placeholder="Escribí una pregunta o elegí una guardada"
+              />
+              <button
+                type="button"
+                id="live-combo-toggle"
+                class="combo__toggle"
+                aria-label="Ver preguntas guardadas y preguntas de tus tarjetas"
+                aria-haspopup="listbox"
+              >
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div id="live-combo-list" class="combo__list" role="listbox" hidden></div>
             </div>
           </div>
 
@@ -715,8 +746,12 @@
             </div>
           </div>
 
-          <div class="form-actions">
-            <button type="submit" class="btn btn--emerald">📤 Enviar pregunta ahora</button>
+          <div class="form-actions form-actions--split">
+            <span id="live-save-status" class="muted-text" aria-live="polite"></span>
+            <div class="form-actions__buttons">
+              <button type="button" id="btn-live-save-question" class="btn btn--ghost">⭐ Guardar esta pregunta</button>
+              <button type="submit" class="btn btn--emerald">📤 Enviar pregunta ahora</button>
+            </div>
           </div>
         </form>
 
@@ -877,9 +912,9 @@
         <form id="question-form" class="panel">
           <div class="qq-form-head">
             <div>
-              <h2 id="qq-form-heading" class="panel__title" style="margin: 0;">Crear Pregunta Rápida para Hoy</h2>
+              <h2 id="qq-form-heading" class="panel__title" style="margin: 0;">Crear pregunta guardada</h2>
               <p class="muted-text" style="margin: 4px 0 0;">
-                Queda guardada en tu base de datos y lista para enviar con 1 toque desde "En Vivo" o desde acá.
+                Las preguntas Sí/No y de 2 opciones quedan guardadas acá y se envían con 1 toque desde "En Vivo" o desde la lista.
               </p>
             </div>
             <button type="button" id="btn-qq-cancel-edit" class="btn btn--ghost btn--sm" hidden>
@@ -889,11 +924,19 @@
 
           <input type="hidden" id="qq-id" value="" />
 
+          <div class="qq-kind-row">
+            <span class="field-label" style="margin: 0;">Tipo de pregunta</span>
+            <div class="mode-switch" role="group" aria-label="Tipo de pregunta guardada">
+              <button type="button" id="btn-qq-kind-yesno" class="chip-btn is-active">Sí / No</button>
+              <button type="button" id="btn-qq-kind-choice" class="chip-btn">2 opciones</button>
+            </div>
+          </div>
+
           <div class="qq-title-block">
             <div class="form-grid" style="align-items: end;">
               <div class="form-field">
-                <label for="qq-title" class="field-label">Título corto de la pregunta</label>
-                <input id="qq-title" type="text" class="input" placeholder="Ej: Merienda de hoy / ¿Con quién querés hablar?" maxlength="45" required />
+                <label id="qq-title-label" for="qq-title" class="field-label">La pregunta (se responde SÍ o NO)</label>
+                <input id="qq-title" type="text" class="input" placeholder="Ej: ¿Querés salir a caminar?" maxlength="70" required />
               </div>
               <div class="form-field">
                 <label for="qq-icon" class="field-label">Ícono de la pregunta</label>
@@ -903,7 +946,7 @@
             <div id="qq-icon-picker" class="qq-icon-strip" aria-label="Elegir ícono de la pregunta"></div>
           </div>
 
-          <div class="qq-options-grid">
+          <div id="qq-options-grid" class="qq-options-grid" hidden>
             <!-- Opción A -->
             <div class="qq-option-card">
               <span class="qq-option-card__badge">Opción A</span>
@@ -914,7 +957,7 @@
                 </select>
               </div>
               <div class="pin-row">
-                <input id="qq-opt-a" type="text" class="input" placeholder="Ej: ¿Querés tostadas?" maxlength="60" required style="flex: 1;" />
+                <input id="qq-opt-a" type="text" class="input" placeholder="Ej: ¿Querés tostadas?" maxlength="60" style="flex: 1;" />
                 <input id="qq-icon-a" type="text" class="input" value="🥪" maxlength="4" aria-label="Ícono Opción A" style="width: 64px; text-align: center; font-size: 1.2rem;" />
               </div>
               <div id="qq-icon-a-picker" class="qq-icon-strip" aria-label="Elegir ícono para Opción A"></div>
@@ -930,7 +973,7 @@
                 </select>
               </div>
               <div class="pin-row">
-                <input id="qq-opt-b" type="text" class="input" placeholder="Ej: ¿Querés fruta?" maxlength="60" required style="flex: 1;" />
+                <input id="qq-opt-b" type="text" class="input" placeholder="Ej: ¿Querés fruta?" maxlength="60" style="flex: 1;" />
                 <input id="qq-icon-b" type="text" class="input" value="🍎" maxlength="4" aria-label="Ícono Opción B" style="width: 64px; text-align: center; font-size: 1.2rem;" />
               </div>
               <div id="qq-icon-b-picker" class="qq-icon-strip" aria-label="Elegir ícono para Opción B"></div>
@@ -944,7 +987,14 @@
         </form>
 
         <div class="panel">
-          <h2 class="panel__title">Preguntas Guardadas</h2>
+          <div class="ask-setup__header" style="margin-bottom: 12px;">
+            <h2 class="panel__title" style="margin: 0;">Preguntas Guardadas</h2>
+            <div id="qq-filter-bar" class="mode-switch" role="group" aria-label="Filtrar preguntas guardadas">
+              <button type="button" class="chip-btn is-active" data-qq-filter="all">Todas <span id="qq-count-all" class="chip-count"></span></button>
+              <button type="button" class="chip-btn" data-qq-filter="yesno">Sí / No <span id="qq-count-yesno" class="chip-count"></span></button>
+              <button type="button" class="chip-btn" data-qq-filter="choice">2 opciones <span id="qq-count-choice" class="chip-count"></span></button>
+            </div>
+          </div>
           <div id="manage-questions-list" class="manage-list"></div>
         </div>
       </section>
@@ -1844,6 +1894,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=79"></script>
+  <script type="module" src="./app.js?v=80"></script>
 </body>
 </html>

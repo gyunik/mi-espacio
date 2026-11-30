@@ -1382,3 +1382,78 @@
 #role-gate[data-theme='light'] .landing-teaser__media-overlay .material-symbols-outlined {
   color: #0284c7 !important;
 }
+
+/* ==========================================================================
+   Acceso directo "Continuar en Modo Familia" (Familia no se abre sola)
+   ========================================================================== */
+.landing-resume {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(96, 165, 250, 0.45);
+  background-color: rgba(30, 58, 138, 0.28);
+  color: #e2e8f0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.landing-resume:hover {
+  background-color: rgba(30, 58, 138, 0.42);
+  border-color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.landing-resume[hidden] {
+  display: none !important;
+}
+
+.landing-resume__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.landing-resume__text strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.landing-resume__text span {
+  font-size: 13px;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
+.landing-resume > i:last-child {
+  color: #93c5fd;
+}
+
+#role-gate[data-theme='light'] .landing-resume {
+  background-color: #eff6ff;
+  border-color: #93c5fd;
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-resume:hover {
+  background-color: #dbeafe;
+  border-color: #3b82f6;
+}
+
+#role-gate[data-theme='light'] .landing-resume__text strong {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-resume__text span,
+#role-gate[data-theme='light'] .landing-resume > i:last-child {
+  color: #1d4ed8;
+}

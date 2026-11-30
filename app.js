@@ -202,9 +202,12 @@ const state = {
   selectedHiddenIds: new Set(),
   collapsedCatGroups: new Set(), // Solo colapsa grupos visualmente en Organizar Tarjetas
   qqForm: {
+    kind: 'yesno', // 'yesno' | 'choice'
+    imageData: null,
     imageDataA: null,
     imageDataB: null
   },
+  qqFilter: 'all', // 'all' | 'yesno' | 'choice'
   commInfoSpeech: '',
   lastNotifiedEventId: null,
   pushTokenRegistered: false,
@@ -259,9 +262,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   state.usageLogs = await getTodayUsageLogs();
 
   startBoardSubscription();
+
+  // Solo el Comunicador se abre solo (es el dispositivo de la persona que usa la app).
+  // Modo Familia siempre pasa por la portada, que ofrece un acceso directo para continuar.
+  if (state.settings.role === 'family') {
+    state.settings = saveSettings({ role: null, lastRole: 'family' });
+  }
+
   applySettingsToUI();
   renderAllViews();
-  applyRoleScreen(state.settings.role);
+  applyRoleScreen(state.settings.role === 'communicator' ? 'communicator' : null);
 });
 
 function cacheDom() {
@@ -408,6 +418,19 @@ function cacheDom() {
   dom.liveChoiceA = document.getElementById('live-choice-a');
   dom.liveChoiceB = document.getElementById('live-choice-b');
   dom.liveSelectA = document.getElementById('live-select-a');
+  dom.liveQuestionLabel = document.getElementById('live-question-label');
+  dom.liveCombo = document.getElementById('live-combo');
+  dom.liveComboList = document.getElementById('live-combo-list');
+  dom.liveComboToggle = document.getElementById('live-combo-toggle');
+  dom.btnLiveSaveQuestion = document.getElementById('btn-live-save-question');
+  dom.liveSaveStatus = document.getElementById('live-save-status');
+  dom.btnResumeFamily = document.getElementById('btn-resume-family');
+  dom.landingResumeCode = document.getElementById('landing-resume-code');
+  dom.btnQqKindYesNo = document.getElementById('btn-qq-kind-yesno');
+  dom.btnQqKindChoice = document.getElementById('btn-qq-kind-choice');
+  dom.qqOptionsGrid = document.getElementById('qq-options-grid');
+  dom.qqTitleLabel = document.getElementById('qq-title-label');
+  dom.qqFilterBar = document.getElementById('qq-filter-bar');
   dom.btnClearEvents = document.getElementById('btn-clear-events');
   dom.liveEventsList = document.getElementById('live-events-list');
 
@@ -708,17 +731,25 @@ function bindRoleGate() {
   });
 
   dom.btnChooseCommunicator.addEventListener('click', () => {
-    state.settings = saveSettings({ role: 'communicator' });
+    state.settings = saveSettings({ role: 'communicator', lastRole: 'communicator' });
     applyRoleScreen('communicator');
   });
 
   dom.btnChooseFamily.addEventListener('click', () => {
     const code = dom.gatePairingInput.value.replace(/\D/g, '');
-    const updates = { role: 'family' };
+    const updates = { role: 'family', lastRole: 'family' };
     if (code.length === 6) {
       updates.pairingCode = code;
     }
     state.settings = saveSettings(updates);
+    startBoardSubscription();
+    applySettingsToUI();
+    applyRoleScreen('family');
+  });
+
+  // Acceso directo "Continuar en Modo Familia" (usa el código ya vinculado en este dispositivo)
+  dom.btnResumeFamily?.addEventListener('click', () => {
+    state.settings = saveSettings({ role: 'family', lastRole: 'family' });
     startBoardSubscription();
     applySettingsToUI();
     applyRoleScreen('family');
@@ -4045,38 +4076,46 @@ function renderCommMessagesList() {
   });
 }
 
+/**
+ * Carga una pregunta guardada (Sí/No o de 2 opciones) en el formulario "En Vivo".
+ * El campo de pregunta es único y compartido por ambos modos.
+ */
+function applySavedQuestionToLive(qq) {
+  const isChoiceQQ = Boolean(qq.optionA?.text && qq.optionB?.text);
+  const qText = qq.title || qq.optionA?.text || '¿Todo bien?';
+  const qIcon = qq.icon || qq.optionA?.icon || '❓';
+  const qImg = qq.imageData || qq.optionA?.imageData || null;
+
+  dom.liveQuestionInput.value = qText;
+  dom.liveQuestionInput.dataset.icon = qIcon;
+  dom.liveQuestionInput.dataset.image = qImg || '';
+
+  if (isChoiceQQ) {
+    dom.btnModeChoice.click();
+    dom.liveChoiceA.value = qq.optionA.text;
+    dom.liveChoiceB.value = qq.optionB.text;
+    dom.liveChoiceA.dataset.iconA = qq.optionA.icon || '🅰️';
+    dom.liveChoiceA.dataset.imgA = qq.optionA.imageData || '';
+    dom.liveChoiceB.dataset.iconB = qq.optionB.icon || '🅱️';
+    dom.liveChoiceB.dataset.imgB = qq.optionB.imageData || '';
+  } else {
+    dom.btnModeYesNo.click();
+  }
+}
+
 function renderAskDailyChips() {
   if (!dom.liveDailyChips) return;
   dom.liveDailyChips.innerHTML = '';
 
   state.quickQuestions.forEach((qq) => {
-    const isChoiceQQ = Boolean(qq.optionA?.text && qq.optionB?.text);
     const qText = qq.title || qq.optionA?.text || '¿Todo bien?';
     const qIcon = qq.icon || qq.optionA?.icon || '❓';
-    const qImg = qq.imageData || qq.optionA?.imageData || null;
 
     const liveChip = document.createElement('button');
     liveChip.type = 'button';
     liveChip.className = 'chip-btn';
     liveChip.textContent = qText.startsWith(qIcon) ? qText : `${qIcon} ${qText}`;
-    liveChip.addEventListener('click', () => {
-      if (isChoiceQQ) {
-        dom.btnModeChoice.click();
-        dom.liveChoiceA.value = qq.optionA.text;
-        dom.liveChoiceB.value = qq.optionB.text;
-        dom.liveChoiceA.dataset.title = qText;
-        dom.liveChoiceA.dataset.icon = qIcon;
-        dom.liveChoiceA.dataset.iconA = qq.optionA.icon || '🅰️';
-        dom.liveChoiceA.dataset.imgA = qq.optionA.imageData || '';
-        dom.liveChoiceB.dataset.iconB = qq.optionB.icon || '🅱️';
-        dom.liveChoiceB.dataset.imgB = qq.optionB.imageData || '';
-      } else {
-        dom.btnModeYesNo.click();
-        dom.liveQuestionInput.value = qText;
-        dom.liveQuestionInput.dataset.icon = qIcon;
-        dom.liveQuestionInput.dataset.image = qImg || '';
-      }
-    });
+    liveChip.addEventListener('click', () => applySavedQuestionToLive(qq));
     dom.liveDailyChips.appendChild(liveChip);
   });
 }
@@ -4232,32 +4271,246 @@ function bindFamilyMode() {
     }
   });
 
-  dom.btnModeYesNo.addEventListener('click', () => {
-    state.liveQuestionMode = 'yesno';
-    dom.btnModeYesNo.classList.add('is-active');
-    dom.btnModeChoice.classList.remove('is-active');
-    dom.liveYesNoFields.hidden = false;
-    dom.liveChoiceFields.hidden = true;
+  const comboNorm = (s) =>
+    String(s || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const setLiveMode = (mode) => {
+    const isChoice = mode === 'choice';
+    state.liveQuestionMode = isChoice ? 'choice' : 'yesno';
+    dom.btnModeChoice.classList.toggle('is-active', isChoice);
+    dom.btnModeYesNo.classList.toggle('is-active', !isChoice);
+    dom.liveYesNoFields.hidden = false; // el campo de pregunta es único y siempre visible
+    dom.liveChoiceFields.hidden = !isChoice;
+    if (dom.liveQuestionLabel) {
+      dom.liveQuestionLabel.textContent = isChoice
+        ? 'Pregunta (opcional)'
+        : 'Pregunta (se responde SÍ o NO)';
+    }
+    dom.liveQuestionInput.placeholder = isChoice
+      ? 'Ej: ¿Qué querés merendar?'
+      : 'Escribí una pregunta o elegí una guardada';
+  };
+
+  dom.btnModeYesNo.addEventListener('click', () => setLiveMode('yesno'));
+  dom.btnModeChoice.addEventListener('click', () => setLiveMode('choice'));
+
+  // Campo único con lista desplegable: preguntas guardadas + preguntas armadas desde las tarjetas
+  const buildComboItems = (query) => {
+    const q = comboNorm(query);
+    const match = (text) => !q || comboNorm(text).includes(q);
+
+    const saved = state.quickQuestions
+      .map((qq) => ({
+        qq,
+        text: qq.title || qq.optionA?.text || 'Pregunta',
+        icon: qq.icon || qq.optionA?.icon || '❓',
+        isChoice: Boolean(qq.optionA?.text && qq.optionB?.text)
+      }))
+      .filter((it) => match(it.text));
+
+    const fromCards = state.cards
+      .map((card) => ({
+        card,
+        text: toQuestionForm(card.text),
+        icon: card.icon || '❓'
+      }))
+      .filter((it) => match(it.text));
+
+    return { saved, fromCards };
+  };
+
+  const closeLiveCombo = () => {
+    if (!dom.liveComboList) return;
+    dom.liveComboList.hidden = true;
+    dom.liveQuestionInput.setAttribute('aria-expanded', 'false');
+    dom.liveComboToggle?.setAttribute('aria-expanded', 'false');
+  };
+
+  const openLiveCombo = (query = '') => {
+    if (!dom.liveComboList) return 0;
+    const { saved, fromCards } = buildComboItems(query);
+    dom.liveComboList.innerHTML = '';
+
+    const addGroup = (title, items, onPick, badgeFor) => {
+      if (items.length === 0) return;
+      const head = document.createElement('div');
+      head.className = 'combo__group-title';
+      head.textContent = title;
+      dom.liveComboList.appendChild(head);
+
+      items.forEach((it) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'combo__item';
+        btn.setAttribute('role', 'option');
+
+        const ico = document.createElement('span');
+        ico.className = 'combo__item-icon';
+        ico.textContent = it.icon;
+
+        const txt = document.createElement('span');
+        txt.className = 'combo__item-text';
+        txt.textContent = it.text;
+        btn.append(ico, txt);
+
+        const badge = badgeFor?.(it);
+        if (badge) {
+          const b = document.createElement('span');
+          b.className = `combo__badge ${badge.cls}`;
+          b.textContent = badge.label;
+          btn.appendChild(b);
+        }
+
+        btn.addEventListener('click', () => {
+          onPick(it);
+          closeLiveCombo();
+          dom.liveQuestionInput.focus();
+        });
+        dom.liveComboList.appendChild(btn);
+      });
+    };
+
+    addGroup(
+      'Preguntas guardadas',
+      saved,
+      (it) => applySavedQuestionToLive(it.qq),
+      (it) =>
+        it.isChoice
+          ? { label: '2 opciones', cls: 'combo__badge--choice' }
+          : { label: 'Sí / No', cls: 'combo__badge--yesno' }
+    );
+
+    addGroup('Desde tus tarjetas', fromCards, (it) => {
+      dom.liveQuestionInput.value = it.text;
+      dom.liveQuestionInput.dataset.icon = it.card.icon || '❓';
+      dom.liveQuestionInput.dataset.image = it.card.imageData || '';
+    });
+
+    const total = saved.length + fromCards.length;
+    if (total === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'combo__empty';
+      empty.textContent = 'No hay coincidencias. Podés enviar tu propia pregunta igual.';
+      dom.liveComboList.appendChild(empty);
+    }
+
+    dom.liveComboList.hidden = false;
+    dom.liveQuestionInput.setAttribute('aria-expanded', 'true');
+    dom.liveComboToggle?.setAttribute('aria-expanded', 'true');
+    return total;
+  };
+
+  dom.liveComboToggle?.addEventListener('click', () => {
+    if (dom.liveComboList.hidden) {
+      openLiveCombo('');
+    } else {
+      closeLiveCombo();
+    }
   });
 
-  dom.btnModeChoice.addEventListener('click', () => {
-    state.liveQuestionMode = 'choice';
-    dom.btnModeChoice.classList.add('is-active');
-    dom.btnModeYesNo.classList.remove('is-active');
-    dom.liveYesNoFields.hidden = true;
-    dom.liveChoiceFields.hidden = false;
+  dom.liveQuestionInput.addEventListener('input', () => {
+    const typed = dom.liveQuestionInput.value;
+    if (!typed.trim()) {
+      closeLiveCombo();
+      return;
+    }
+    const total = openLiveCombo(typed);
+    if (total === 0) closeLiveCombo();
   });
 
-  dom.liveSelectA.addEventListener('change', () => {
-    const card = state.cards.find((c) => c.id === dom.liveSelectA.value);
-    if (!card) return;
-    dom.liveQuestionInput.value = toQuestionForm(card.text);
-    dom.liveQuestionInput.dataset.icon = card.icon || '❓';
-    dom.liveQuestionInput.dataset.image = card.imageData || '';
+  dom.liveQuestionInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeLiveCombo();
+    } else if (e.key === 'ArrowDown' && dom.liveComboList.hidden) {
+      e.preventDefault();
+      openLiveCombo('');
+    }
+  });
+
+  document.addEventListener('pointerdown', (e) => {
+    if (dom.liveCombo && !dom.liveCombo.contains(e.target)) closeLiveCombo();
+  });
+
+  // ⭐ Guardar la pregunta actual (Sí/No o 2 opciones) en "Preguntas guardadas"
+  // El aviso queda visible hasta que se vuelve a editar el campo de pregunta.
+  const setLiveSaveStatus = (msg, color) => {
+    if (!dom.liveSaveStatus) return;
+    dom.liveSaveStatus.textContent = msg;
+    dom.liveSaveStatus.style.color = color;
+  };
+  dom.liveQuestionInput.addEventListener('input', () => setLiveSaveStatus('', ''));
+
+  dom.btnLiveSaveQuestion?.addEventListener('click', async () => {
+    const title = dom.liveQuestionInput.value.trim();
+    const icon = dom.liveQuestionInput.dataset.icon || '❓';
+
+    if (state.liveQuestionMode === 'choice') {
+      const a = dom.liveChoiceA.value.trim();
+      const b = dom.liveChoiceB.value.trim();
+      if (!a || !b) {
+        setLiveSaveStatus('Completá la Opción A y la Opción B para guardarla.', 'var(--rose)');
+        return;
+      }
+      const finalTitle = title || `${a} o ${b}`;
+      const duplicate = state.quickQuestions.find(
+        (q) =>
+          q.optionA?.text &&
+          q.optionB?.text &&
+          comboNorm(q.title) === comboNorm(finalTitle) &&
+          comboNorm(q.optionA.text) === comboNorm(a) &&
+          comboNorm(q.optionB.text) === comboNorm(b)
+      );
+      if (duplicate) {
+        setLiveSaveStatus('Esa pregunta ya está guardada.', 'var(--amber)');
+        return;
+      }
+      await saveQuickQuestion({
+        title: finalTitle,
+        icon,
+        optionA: {
+          text: a,
+          icon: dom.liveChoiceA.dataset.iconA || '🅰️',
+          imageData: dom.liveChoiceA.dataset.imgA || null
+        },
+        optionB: {
+          text: b,
+          icon: dom.liveChoiceB.dataset.iconB || '🅱️',
+          imageData: dom.liveChoiceB.dataset.imgB || null
+        }
+      });
+    } else {
+      if (!title) {
+        setLiveSaveStatus('Escribí la pregunta antes de guardarla.', 'var(--rose)');
+        return;
+      }
+      const duplicate = state.quickQuestions.find(
+        (q) => !(q.optionA?.text && q.optionB?.text) && comboNorm(q.title) === comboNorm(title)
+      );
+      if (duplicate) {
+        setLiveSaveStatus('Esa pregunta ya está guardada.', 'var(--amber)');
+        return;
+      }
+      await saveQuickQuestion({
+        title,
+        icon,
+        imageData: dom.liveQuestionInput.dataset.image || null,
+        optionA: null,
+        optionB: null
+      });
+    }
+
+    await refreshAllData();
+    setLiveSaveStatus('⭐ Guardada en "Preguntas del Día".', 'var(--emerald)');
   });
 
   dom.liveQuestionForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    closeLiveCombo();
 
     if (state.liveQuestionMode === 'choice') {
       const a = dom.liveChoiceA.value.trim();
@@ -4265,8 +4518,8 @@ function bindFamilyMode() {
       if (!a || !b) return;
       await sendParentQuestion({
         kind: 'choice',
-        questionText: dom.liveChoiceA.dataset.title || '¿Cuál preferís?',
-        icon: dom.liveChoiceA.dataset.icon || '❓',
+        questionText: dom.liveQuestionInput.value.trim() || '¿Cuál preferís?',
+        icon: dom.liveQuestionInput.dataset.icon || '❓',
         optionA: {
           text: a,
           icon: dom.liveChoiceA.dataset.iconA || '🅰️',
@@ -4908,6 +5161,28 @@ function bindFamilyMode() {
     state.qqForm.imageDataB = null;
   });
 
+  const setQqKind = (kind) => {
+    const isChoice = kind === 'choice';
+    state.qqForm.kind = isChoice ? 'choice' : 'yesno';
+    dom.btnQqKindYesNo?.classList.toggle('is-active', !isChoice);
+    dom.btnQqKindChoice?.classList.toggle('is-active', isChoice);
+    if (dom.qqOptionsGrid) dom.qqOptionsGrid.hidden = !isChoice;
+    if (dom.qqTitleLabel) {
+      dom.qqTitleLabel.textContent = isChoice
+        ? 'Título corto de la pregunta'
+        : 'La pregunta (se responde SÍ o NO)';
+    }
+    if (dom.qqTitle) {
+      dom.qqTitle.maxLength = isChoice ? 45 : 70;
+      dom.qqTitle.placeholder = isChoice
+        ? 'Ej: Merienda de hoy / ¿Con quién querés hablar?'
+        : 'Ej: ¿Querés salir a caminar?';
+    }
+  };
+
+  dom.btnQqKindYesNo?.addEventListener('click', () => setQqKind('yesno'));
+  dom.btnQqKindChoice?.addEventListener('click', () => setQqKind('choice'));
+
   const resetQuestionForm = () => {
     dom.questionForm?.reset();
     if (dom.qqId) dom.qqId.value = '';
@@ -4916,9 +5191,11 @@ function bindFamilyMode() {
     if (dom.qqIconB) dom.qqIconB.value = '🍎';
     if (dom.qqSelectA) dom.qqSelectA.value = '';
     if (dom.qqSelectB) dom.qqSelectB.value = '';
+    state.qqForm.imageData = null;
     state.qqForm.imageDataA = null;
     state.qqForm.imageDataB = null;
-    if (dom.qqFormHeading) dom.qqFormHeading.textContent = 'Crear Pregunta Rápida para Hoy';
+    setQqKind('yesno');
+    if (dom.qqFormHeading) dom.qqFormHeading.textContent = 'Crear pregunta guardada';
     if (dom.btnQqSubmit) dom.btnQqSubmit.textContent = '💾 Guardar pregunta';
     if (dom.btnQqCancelEdit) dom.btnQqCancelEdit.hidden = true;
     syncQqIconStrip(dom.qqIconPicker, dom.qqIcon);
@@ -4926,8 +5203,19 @@ function bindFamilyMode() {
     syncQqIconStrip(dom.qqIconBPicker, dom.qqIconB);
   };
 
+  setQqKind('yesno');
+
+  dom.qqFilterBar?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-qq-filter]');
+    if (!btn) return;
+    state.qqFilter = btn.dataset.qqFilter;
+    renderManageQuestionsList();
+  });
+
   window.__loadQuickQuestionIntoForm = (qq, { duplicate = false } = {}) => {
     if (!qq) return;
+    const isChoiceQQ = Boolean(qq.optionA?.text && qq.optionB?.text);
+    setQqKind(isChoiceQQ ? 'choice' : 'yesno');
     if (dom.qqId) dom.qqId.value = duplicate ? '' : qq.id;
     if (dom.qqTitle) dom.qqTitle.value = qq.title || '';
     if (dom.qqIcon) dom.qqIcon.value = qq.icon || '❓';
@@ -4937,6 +5225,7 @@ function bindFamilyMode() {
     if (dom.qqIconB) dom.qqIconB.value = qq.optionB?.icon || '🍎';
     if (dom.qqSelectA) dom.qqSelectA.value = '';
     if (dom.qqSelectB) dom.qqSelectB.value = '';
+    state.qqForm.imageData = isChoiceQQ ? null : qq.imageData || null;
     state.qqForm.imageDataA = qq.optionA?.imageData || null;
     state.qqForm.imageDataB = qq.optionB?.imageData || null;
     if (dom.qqFormHeading) {
@@ -5000,18 +5289,27 @@ function bindFamilyMode() {
     const optAText = (dom.qqOptA?.value || '').trim();
     const optBText = (dom.qqOptB?.value || '').trim();
 
-    if (!title || !optAText || !optBText) {
+    const isChoiceKind = state.qqForm.kind === 'choice';
+
+    if (!title || (isChoiceKind && (!optAText || !optBText))) {
       if (dom.qqFormStatus) {
-        dom.qqFormStatus.textContent = 'Completá el título, la Opción A y la Opción B.';
+        dom.qqFormStatus.textContent = isChoiceKind
+          ? 'Completá el título, la Opción A y la Opción B.'
+          : 'Escribí la pregunta para guardarla.';
         dom.qqFormStatus.style.color = 'var(--rose)';
       }
       return;
     }
 
-    // Validación anti-duplicados: no permitir guardar si título + Opción A + Opción B coinciden con otra existente
+    // Validación anti-duplicados (Sí/No: mismo texto; 2 opciones: título + A + B)
     const duplicate = state.quickQuestions.find((q) => {
       if (editingId && q.id === editingId) return false;
+      const qIsChoice = Boolean(q.optionA?.text && q.optionB?.text);
+      if (!isChoiceKind) {
+        return !qIsChoice && normQqText(q.title) === normQqText(title);
+      }
       return (
+        qIsChoice &&
         normQqText(q.title) === normQqText(title) &&
         normQqText(q.optionA?.text) === normQqText(optAText) &&
         normQqText(q.optionB?.text) === normQqText(optBText)
@@ -5021,29 +5319,41 @@ function bindFamilyMode() {
     if (duplicate) {
       if (dom.qqFormStatus) {
         dom.qqFormStatus.textContent =
-          '⚠️ Ya existe una pregunta guardada con el mismo título y opciones. Cambiá el título o alguna opción.';
+          '⚠️ Ya existe una pregunta guardada igual. Cambiá el texto, el título o alguna opción.';
         dom.qqFormStatus.style.color = 'var(--rose)';
       }
       return;
     }
 
     const existing = editingId ? state.quickQuestions.find((q) => q.id === editingId) : null;
-    await saveQuickQuestion({
-      id: editingId || undefined,
-      createdAt: existing?.createdAt || undefined,
-      title,
-      icon,
-      optionA: {
-        text: optAText,
-        icon: (dom.qqIconA?.value || '').trim() || '🅰️',
-        imageData: state.qqForm.imageDataA || null
-      },
-      optionB: {
-        text: optBText,
-        icon: (dom.qqIconB?.value || '').trim() || '🅱️',
-        imageData: state.qqForm.imageDataB || null
-      }
-    });
+    await saveQuickQuestion(
+      isChoiceKind
+        ? {
+            id: editingId || undefined,
+            createdAt: existing?.createdAt || undefined,
+            title,
+            icon,
+            optionA: {
+              text: optAText,
+              icon: (dom.qqIconA?.value || '').trim() || '🅰️',
+              imageData: state.qqForm.imageDataA || null
+            },
+            optionB: {
+              text: optBText,
+              icon: (dom.qqIconB?.value || '').trim() || '🅱️',
+              imageData: state.qqForm.imageDataB || null
+            }
+          }
+        : {
+            id: editingId || undefined,
+            createdAt: existing?.createdAt || undefined,
+            title,
+            icon,
+            imageData: state.qqForm.imageData || null,
+            optionA: null,
+            optionB: null
+          }
+    );
 
     resetQuestionForm();
     if (dom.qqFormStatus) {
@@ -6831,12 +7141,40 @@ function bindQuickQuestionPreviewModal() {
 function renderManageQuestionsList() {
   bindQuickQuestionPreviewModal();
   dom.manageQuestionsList.innerHTML = '';
+
+  const isChoiceOf = (q) => Boolean(q.optionA?.text && q.optionB?.text);
+  const counts = {
+    all: state.quickQuestions.length,
+    yesno: state.quickQuestions.filter((q) => !isChoiceOf(q)).length,
+    choice: state.quickQuestions.filter((q) => isChoiceOf(q)).length
+  };
+
+  ['all', 'yesno', 'choice'].forEach((key) => {
+    const el = document.getElementById(`qq-count-${key}`);
+    if (el) el.textContent = `(${counts[key]})`;
+  });
+  dom.qqFilterBar?.querySelectorAll('[data-qq-filter]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.qqFilter === state.qqFilter);
+  });
+
   if (state.quickQuestions.length === 0) {
     dom.manageQuestionsList.innerHTML = '<p class="muted-text">No hay preguntas guardadas todavía.</p>';
     return;
   }
 
-  state.quickQuestions.forEach((qq) => {
+  const visibleQuestions = state.quickQuestions.filter((q) => {
+    if (state.qqFilter === 'yesno') return !isChoiceOf(q);
+    if (state.qqFilter === 'choice') return isChoiceOf(q);
+    return true;
+  });
+
+  if (visibleQuestions.length === 0) {
+    dom.manageQuestionsList.innerHTML =
+      '<p class="muted-text">No hay preguntas de este tipo guardadas todavía.</p>';
+    return;
+  }
+
+  visibleQuestions.forEach((qq) => {
     const item = document.createElement('div');
     item.className = 'manage-item';
 
@@ -6851,11 +7189,11 @@ function renderManageQuestionsList() {
     info.innerHTML = isChoiceQQ
       ? `
         <div class="manage-item__text">${escapeHtml(displayTitle)}</div>
-        <div class="manage-item__cat">${escapeHtml(qq.optionA.icon || '')} ${escapeHtml(qq.optionA.text)}  vs  ${escapeHtml(qq.optionB.icon || '')} ${escapeHtml(qq.optionB.text)}</div>
+        <div class="manage-item__cat"><span class="qq-type-badge qq-type-badge--choice">2 opciones</span> ${escapeHtml(qq.optionA.icon || '')} ${escapeHtml(qq.optionA.text)}  vs  ${escapeHtml(qq.optionB.icon || '')} ${escapeHtml(qq.optionB.text)}</div>
       `
       : `
         <div class="manage-item__text">${escapeHtml(displayTitle)}</div>
-        <div class="manage-item__cat">Respuesta rápida: SÍ / NO</div>
+        <div class="manage-item__cat"><span class="qq-type-badge qq-type-badge--yesno">Sí / No</span> Respuesta rápida: SÍ o NO</div>
       `;
     info.addEventListener('click', () => openQuickQuestionPreviewModal(qq));
 
@@ -6889,27 +7227,23 @@ function renderManageQuestionsList() {
       setTimeout(() => (sendBtn.textContent = '📤 Enviar'), 1800);
     });
 
-    if (isChoiceQQ) {
-      const editBtn = document.createElement('button');
-      editBtn.type = 'button';
-      editBtn.className = 'btn btn--ghost btn--sm';
-      editBtn.textContent = '✏️ Editar';
-      editBtn.addEventListener('click', () => {
-        window.__loadQuickQuestionIntoForm?.(qq, { duplicate: false });
-      });
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'btn btn--ghost btn--sm';
+    editBtn.textContent = '✏️ Editar';
+    editBtn.addEventListener('click', () => {
+      window.__loadQuickQuestionIntoForm?.(qq, { duplicate: false });
+    });
 
-      const dupBtn = document.createElement('button');
-      dupBtn.type = 'button';
-      dupBtn.className = 'btn btn--ghost btn--sm';
-      dupBtn.textContent = '📋 Duplicar';
-      dupBtn.addEventListener('click', () => {
-        window.__loadQuickQuestionIntoForm?.(qq, { duplicate: true });
-      });
+    const dupBtn = document.createElement('button');
+    dupBtn.type = 'button';
+    dupBtn.className = 'btn btn--ghost btn--sm';
+    dupBtn.textContent = '📋 Duplicar';
+    dupBtn.addEventListener('click', () => {
+      window.__loadQuickQuestionIntoForm?.(qq, { duplicate: true });
+    });
 
-      actions.append(sendBtn, editBtn, dupBtn);
-    } else {
-      actions.append(sendBtn);
-    }
+    actions.append(sendBtn, editBtn, dupBtn);
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
@@ -7149,6 +7483,15 @@ function applySettingsToUI() {
   document.body.dataset.commTheme = commTheme;
   if (dom.roleGate) {
     dom.roleGate.dataset.theme = commTheme;
+  }
+  if (dom.btnResumeFamily) {
+    const showResume = state.settings.lastRole === 'family';
+    dom.btnResumeFamily.hidden = !showResume;
+    if (dom.landingResumeCode) {
+      const digits = String(state.settings.pairingCode || '').replace(/\D/g, '');
+      dom.landingResumeCode.textContent =
+        digits.length === 6 ? `Código ${digits.slice(0, 3)}-${digits.slice(3)}` : 'Tu panel de familia';
+    }
   }
   if (dom.landingThemeIcon) {
     dom.landingThemeIcon.className = `fa-solid ${commTheme === 'light' ? 'fa-sun' : 'fa-moon'}`;
