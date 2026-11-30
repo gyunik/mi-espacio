@@ -37,6 +37,8 @@
   background: var(--comm-bg);
   color: var(--comm-text);
   min-height: 100dvh;
+  max-width: 100%;
+  width: 100%;
 }
 
 /* Tema Claro Cálido (mismo lenguaje visual de Stitch adaptado a modo día) */
@@ -954,4 +956,227 @@
   font-weight: 600;
   text-align: center;
   line-height: 1.4;
+}
+
+/* ==========================================================================
+   Modales modernos del Comunicador (Clima, Hora, Familia, Voz, Noticias, IA)
+   Coherentes con el estilo Stitch en Dark y Light
+   ========================================================================== */
+#communicator-shell .push-modal,
+#comm-news-tv-modal,
+#comm-news-audio-modal,
+#comm-voice-assistant-modal,
+#comm-pin-modal {
+  background-color: rgba(4, 9, 18, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 16px;
+}
+
+#communicator-shell .push-modal__card,
+#comm-news-tv-modal .push-modal__card,
+#comm-news-audio-modal .push-modal__card,
+#comm-voice-assistant-modal .push-modal__card,
+#comm-pin-modal .push-modal__card {
+  background: linear-gradient(180deg, #13223b 0%, #0d192c 100%);
+  border: 2px solid #233f69;
+  border-radius: 28px;
+  padding: 24px 22px;
+  gap: 18px;
+  color: #f8fafc;
+  box-shadow: 0 28px 64px rgba(2, 6, 23, 0.65);
+  font-family: 'Lexend', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+#communicator-shell .push-modal__card--emerald {
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+#communicator-shell .push-modal__eyebrow,
+#comm-news-tv-modal .push-modal__eyebrow,
+#comm-news-audio-modal .push-modal__eyebrow,
+#comm-voice-assistant-modal .push-modal__eyebrow,
+#comm-pin-modal .push-modal__eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+#communicator-shell .push-modal__title,
+#comm-news-tv-modal .push-modal__title,
+#comm-news-audio-modal .push-modal__title,
+#comm-voice-assistant-modal .push-modal__title,
+#comm-pin-modal .push-modal__title {
+  color: #f8fafc;
+  font-family: 'Lexend', sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* Badge cuadrado redondeado Stitch para íconos en modales (sin caja oscura gigante) */
+#communicator-shell .push-modal__visual--sm,
+#comm-news-tv-modal .push-modal__visual--sm,
+#comm-news-audio-modal .push-modal__visual--sm,
+#comm-voice-assistant-modal .push-modal__visual--sm {
+  width: 96px;
+  height: 96px;
+  max-width: 96px;
+  border-radius: 24px;
+  background: rgba(14, 165, 233, 0.14);
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  font-size: 3rem;
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.25);
+}
+
+#communicator-shell .push-modal__card--emerald .push-modal__visual--sm {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+#communicator-shell .push-modal__visual {
+  border-radius: 22px;
+  border: 1.5px solid #24406b;
+  background: #0a1424;
+}
+
+#communicator-shell .push-modal__later,
+#comm-news-tv-modal .push-modal__later,
+#comm-news-audio-modal .push-modal__later,
+#comm-voice-assistant-modal .push-modal__later,
+#comm-pin-modal .push-modal__later {
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   Modales del Comunicador en TEMA CLARO CÁLIDO (Light Mode)
+   ========================================================================== */
+#communicator-shell[data-theme='light'] .push-modal,
+body[data-comm-theme='light'] #comm-news-tv-modal,
+body[data-comm-theme='light'] #comm-news-audio-modal,
+body[data-comm-theme='light'] #comm-voice-assistant-modal,
+body[data-comm-theme='light'] #comm-pin-modal {
+  background-color: rgba(15, 23, 42, 0.42);
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card,
+body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__card,
+body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__card,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__card,
+body[data-comm-theme='light'] #comm-pin-modal .push-modal__card {
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+#communicator-shell[data-theme='light'] .push-modal__title,
+body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__title,
+body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__title,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__title,
+body[data-comm-theme='light'] #comm-pin-modal .push-modal__title {
+  color: #0f172a;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__eyebrow,
+body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__eyebrow,
+body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__eyebrow,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__eyebrow,
+body[data-comm-theme='light'] #comm-pin-modal .push-modal__eyebrow {
+  color: #0284c7;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__eyebrow--emerald {
+  color: #059669;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .hint,
+body[data-comm-theme='light'] #comm-news-tv-modal .hint,
+body[data-comm-theme='light'] #comm-news-audio-modal .hint,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .hint,
+body[data-comm-theme='light'] #comm-pin-modal .hint {
+  color: #475569;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__visual,
+body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__visual,
+body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__visual,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+#communicator-shell[data-theme='light'] .push-modal__visual--sm,
+body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__visual--sm,
+body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__visual--sm,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual--sm {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card--emerald .push-modal__visual--sm {
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--ghost,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--ghost,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--ghost,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--ghost,
+body[data-comm-theme='light'] #comm-pin-modal .btn--ghost {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--ghost:hover,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--ghost:hover,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--ghost:hover,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--ghost:hover,
+body[data-comm-theme='light'] #comm-pin-modal .btn--ghost:hover {
+  background: #e2e8f0;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--accent,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--accent,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--accent,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+#communicator-shell[data-theme='light'] .push-modal__card .btn--accent:hover,
+body[data-comm-theme='light'] #comm-news-tv-modal .btn--accent:hover,
+body[data-comm-theme='light'] #comm-news-audio-modal .btn--accent:hover,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent:hover {
+  background: #1e293b;
+}
+
+#communicator-shell[data-theme='light'] .teen-transcript-box,
+body[data-comm-theme='light'] #comm-voice-assistant-modal .input,
+body[data-comm-theme='light'] #comm-pin-modal .input {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+#communicator-shell[data-theme='light'] .voice-orb {
+  background: #f0fdf4;
+  border-color: #6ee7b7;
+}
+
+#communicator-shell[data-theme='light'] .voice-ready-badge {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+#communicator-shell[data-theme='light'] .voice-ready-badge.is-ready {
+  background: #dcfce7;
+  border-color: #4ade80;
+  color: #166534;
 }

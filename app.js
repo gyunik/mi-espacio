@@ -6722,6 +6722,7 @@ function applySettingsToUI() {
   if (dom.commShell) {
     dom.commShell.dataset.theme = commTheme;
   }
+  document.body.dataset.commTheme = commTheme;
 
   // Sincronizar selector de perfil en Landing y botón chiquito 🔍 en Comunicador
   const activeProfile = state.settings.userProfile === 'senior' ? 'senior' : 'teen';
