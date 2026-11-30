@@ -815,3 +815,570 @@
   line-height: 1.5;
   color: #94A3B8;
 }
+
+
+/* ==========================================================================
+   PORTADA v79 — Pasos (1 perfil, 2 modo), badges Stitch, botón de tema
+   ========================================================================== */
+
+/* Botón de tema ☀️/🌙 en el encabezado */
+.landing-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  background-color: #162032;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.landing-theme-toggle:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.landing-theme-toggle i {
+  color: #fcd34d;
+}
+
+/* Cabecera de cada paso */
+.landing-step {
+  position: relative;
+  z-index: 2;
+}
+
+.landing-step--modes {
+  margin: 4px 0 16px;
+}
+
+.landing-step__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.landing-step__num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: #48efef;
+  color: #003737;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.landing-step__text {
+  flex: 1;
+  min-width: 220px;
+}
+
+.landing-step__title {
+  margin: 4px 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #F8FAFC;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.landing-step--modes .landing-step__title {
+  margin: 4px 0 0;
+}
+
+.landing-step__sub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #94A3B8;
+  max-width: 620px;
+}
+
+.landing-step__sub strong {
+  color: #e2e8f0;
+}
+
+.landing-profile-selector .landing-step__head {
+  margin-bottom: 18px;
+}
+
+/* Badge cuadrado redondeado con ícono (mismo lenguaje que el Comunicador) */
+.landing-icon-badge {
+  --badge-bg: rgba(8, 51, 68, 0.68);
+  --badge-border: rgba(56, 189, 248, 0.45);
+  --badge-icon: #7dd3fc;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: var(--badge-bg);
+  border: 1.5px solid var(--badge-border);
+  color: var(--badge-icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.landing-icon-badge--lg {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 1.7rem;
+}
+
+.landing-icon-badge--sky {
+  --badge-bg: rgba(12, 74, 110, 0.62);
+  --badge-border: rgba(56, 189, 248, 0.45);
+  --badge-icon: #7dd3fc;
+}
+
+.landing-icon-badge--amber {
+  --badge-bg: rgba(120, 53, 15, 0.62);
+  --badge-border: rgba(245, 158, 11, 0.5);
+  --badge-icon: #fcd34d;
+}
+
+.landing-icon-badge--emerald {
+  --badge-bg: rgba(6, 78, 59, 0.65);
+  --badge-border: rgba(16, 185, 129, 0.5);
+  --badge-icon: #6ee7b7;
+}
+
+.landing-icon-badge--indigo {
+  --badge-bg: rgba(30, 58, 138, 0.62);
+  --badge-border: rgba(96, 165, 250, 0.45);
+  --badge-icon: #93c5fd;
+}
+
+.landing-profile-card__icon.landing-icon-badge {
+  font-size: 1.25rem;
+}
+
+/* Lista de funciones del Comunicador (reemplaza el recuadro de vista previa) */
+.landing-feature-list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.landing-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.landing-feature__icon {
+  --f-bg: rgba(12, 74, 110, 0.62);
+  --f-icon: #7dd3fc;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: var(--f-bg);
+  color: var(--f-icon);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.landing-feature__icon--emerald {
+  --f-bg: rgba(6, 78, 59, 0.65);
+  --f-icon: #6ee7b7;
+}
+
+.landing-feature__icon--amber {
+  --f-bg: rgba(120, 53, 15, 0.62);
+  --f-icon: #fcd34d;
+}
+
+.landing-card-footer__note {
+  font-size: 12px;
+  color: #64748B;
+}
+
+.landing-cta-primary i {
+  font-size: 0.95rem;
+}
+
+/* El perfil Persona Mayor activo ahora es ámbar con badge propio */
+.landing-profile-card .landing-icon-badge {
+  transition: transform 160ms ease;
+}
+
+.landing-profile-card:hover .landing-icon-badge {
+  transform: scale(1.06);
+}
+
+/* ==========================================================================
+   TEMA CLARO CÁLIDO DE LA PORTADA  (#role-gate[data-theme='light'])
+   No modifica el tema oscuro: solo se activa con el atributo.
+   ========================================================================== */
+#role-gate[data-theme='light'] {
+  background: linear-gradient(180deg, #f8f6f1 0%, #f2efe7 100%);
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-header {
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 12px rgba(15, 23, 42, 0.08);
+}
+
+#role-gate[data-theme='light'] .landing-brand__icon {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+#role-gate[data-theme='light'] .landing-brand__name {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-brand__sub {
+  color: #526071;
+}
+
+#role-gate[data-theme='light'] .landing-link-badge {
+  background-color: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+#role-gate[data-theme='light'] .landing-link-badge__dot {
+  background-color: #10b981;
+}
+
+#role-gate[data-theme='light'] .landing-theme-toggle {
+  background-color: #ebe7dd;
+  border-color: transparent;
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-theme-toggle:hover {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+#role-gate[data-theme='light'] .landing-theme-toggle i {
+  color: #7c3aed;
+}
+
+#role-gate[data-theme='light'] .landing-glow--cyan {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+#role-gate[data-theme='light'] .landing-glow--emerald {
+  background: rgba(16, 185, 129, 0.1);
+}
+
+#role-gate[data-theme='light'] .landing-hero__icon {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+#role-gate[data-theme='light'] .landing-hero__title {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-hero__subtitle {
+  color: #526071;
+}
+
+/* Pasos */
+#role-gate[data-theme='light'] .landing-step__num {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+#role-gate[data-theme='light'] .landing-step__title {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-step__sub {
+  color: #526071;
+}
+
+#role-gate[data-theme='light'] .landing-step__sub strong {
+  color: #0f172a;
+}
+
+/* Tarjetas (perfil y modos) */
+#role-gate[data-theme='light'] .landing-profile-selector,
+#role-gate[data-theme='light'] .landing-mode-card {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+#role-gate[data-theme='light'] .landing-mode-card:hover {
+  background-color: #ffffff;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1), 0 3px 8px rgba(15, 23, 42, 0.06);
+}
+
+#role-gate[data-theme='light'] .landing-mode-card__title {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-mode-card__desc {
+  color: #526071;
+}
+
+#role-gate[data-theme='light'] .landing-pill--daily {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+#role-gate[data-theme='light'] .landing-pill--remote {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+#role-gate[data-theme='light'] .landing-profile-status {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+/* Perfiles */
+#role-gate[data-theme='light'] .landing-profile-card {
+  background-color: #faf8f3;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-profile-card:hover {
+  background-color: #ffffff;
+  border-color: #38bdf8;
+}
+
+#role-gate[data-theme='light'] .landing-profile-card.is-active {
+  background-color: #f0f9ff;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+}
+
+#role-gate[data-theme='light'] .landing-profile-card[data-profile-choice='senior'].is-active {
+  background-color: #fffbeb;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18);
+}
+
+#role-gate[data-theme='light'] .landing-profile-card__badge {
+  background-color: #ebe7dd;
+  color: #475569;
+}
+
+#role-gate[data-theme='light'] .landing-profile-card.is-active .landing-profile-card__badge {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+
+#role-gate[data-theme='light'] .landing-profile-card[data-profile-choice='senior'].is-active .landing-profile-card__badge {
+  background-color: #d97706;
+  color: #ffffff;
+}
+
+#role-gate[data-theme='light'] .landing-profile-card__name {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-profile-card__desc {
+  color: #526071;
+}
+
+/* Badges de ícono en claro */
+#role-gate[data-theme='light'] .landing-icon-badge--sky {
+  --badge-bg: #e0f2fe;
+  --badge-border: #7dd3fc;
+  --badge-icon: #0284c7;
+}
+
+#role-gate[data-theme='light'] .landing-icon-badge--amber {
+  --badge-bg: #fef3c7;
+  --badge-border: #fcd34d;
+  --badge-icon: #d97706;
+}
+
+#role-gate[data-theme='light'] .landing-icon-badge--emerald {
+  --badge-bg: #d1fae5;
+  --badge-border: #6ee7b7;
+  --badge-icon: #059669;
+}
+
+#role-gate[data-theme='light'] .landing-icon-badge--indigo {
+  --badge-bg: #dbeafe;
+  --badge-border: #93c5fd;
+  --badge-icon: #2563eb;
+}
+
+/* Lista de funciones */
+#role-gate[data-theme='light'] .landing-feature {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-feature__icon {
+  --f-bg: #e0f2fe;
+  --f-icon: #0284c7;
+}
+
+#role-gate[data-theme='light'] .landing-feature__icon--emerald {
+  --f-bg: #d1fae5;
+  --f-icon: #059669;
+}
+
+#role-gate[data-theme='light'] .landing-feature__icon--amber {
+  --f-bg: #fef3c7;
+  --f-icon: #d97706;
+}
+
+/* Botones y código de vinculación */
+#role-gate[data-theme='light'] .landing-cta-primary {
+  background-color: #059669;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+}
+
+#role-gate[data-theme='light'] .landing-cta-primary:hover {
+  background-color: #047857;
+}
+
+#role-gate[data-theme='light'] .landing-pairing-box {
+  background-color: #f4f1ea;
+}
+
+#role-gate[data-theme='light'] .landing-pairing-label {
+  color: #334155;
+}
+
+#role-gate[data-theme='light'] .landing-code-input {
+  background-color: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-code-input::placeholder,
+#role-gate[data-theme='light'] .landing-input-icon,
+#role-gate[data-theme='light'] .landing-pairing-hint,
+#role-gate[data-theme='light'] .landing-card-footer__note {
+  color: #64748b;
+}
+
+#role-gate[data-theme='light'] .landing-cta-enter {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+#role-gate[data-theme='light'] .landing-cta-enter:hover {
+  background-color: #1e293b;
+}
+
+#role-gate[data-theme='light'] .landing-local-link {
+  color: #334155;
+}
+
+#role-gate[data-theme='light'] .landing-local-link:hover {
+  color: #047857;
+}
+
+/* Teaser, pilares y pie */
+#role-gate[data-theme='light'] .landing-teaser {
+  background-color: #ffffff;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+#role-gate[data-theme='light'] .landing-teaser__eyebrow {
+  color: #0284c7;
+}
+
+#role-gate[data-theme='light'] .landing-teaser__title {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-teaser__desc {
+  color: #526071;
+}
+
+#role-gate[data-theme='light'] .landing-tag {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+#role-gate[data-theme='light'] .landing-teaser__media {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 60%, #d1fae5 100%);
+}
+
+#role-gate[data-theme='light'] .landing-pillar {
+  background-color: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+#role-gate[data-theme='light'] .landing-pillar__icon {
+  background-color: #f1f5f9;
+}
+
+#role-gate[data-theme='light'] .landing-pillar__title {
+  color: #0f172a;
+}
+
+#role-gate[data-theme='light'] .landing-pillar__desc {
+  color: #526071;
+}
+
+#role-gate[data-theme='light'] .landing-footer {
+  background-color: #ebe7dd;
+  box-shadow: 0 -1px 10px rgba(15, 23, 42, 0.06);
+}
+
+#role-gate[data-theme='light'] .landing-footer__inner {
+  color: #475569;
+}
+
+@media (max-width: 560px) {
+  .landing-step__title {
+    font-size: 19px;
+  }
+
+  .landing-theme-toggle span {
+    display: none;
+  }
+
+  .landing-theme-toggle {
+    padding: 0 12px;
+  }
+}
+
+/* Íconos con color inline (pilares, etiquetas, pie): más contraste en tema claro */
+#role-gate[data-theme='light'] .landing-pillar__icon {
+  color: #0284c7 !important;
+}
+
+#role-gate[data-theme='light'] .landing-pillar:nth-child(2) .landing-pillar__icon {
+  color: #059669 !important;
+}
+
+#role-gate[data-theme='light'] .landing-tag .material-symbols-outlined {
+  color: #0284c7 !important;
+}
+
+#role-gate[data-theme='light'] .landing-footer__left .material-symbols-outlined,
+#role-gate[data-theme='light'] .landing-teaser__media-overlay .material-symbols-outlined {
+  color: #0284c7 !important;
+}

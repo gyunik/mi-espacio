@@ -363,6 +363,10 @@ function cacheDom() {
   dom.commCardSearchInput = document.getElementById('comm-card-search-input');
   dom.btnCommSearchClear = document.getElementById('btn-comm-search-clear');
   dom.landingProfileBtns = document.querySelectorAll('[data-profile-choice]');
+  dom.roleGate = document.getElementById('role-gate');
+  dom.btnLandingTheme = document.getElementById('btn-landing-theme');
+  dom.landingThemeIcon = document.getElementById('landing-theme-icon');
+  dom.landingThemeLabel = document.getElementById('landing-theme-label');
   dom.landingProfileStatus = document.getElementById('landing-profile-status');
   dom.landingTeaserEyebrow = document.getElementById('landing-teaser-eyebrow');
   dom.landingTeaserTitle = document.getElementById('landing-teaser-title');
@@ -693,6 +697,14 @@ function bindRoleGate() {
         dom.btnChooseFamily.click();
       }
     });
+  });
+
+  // Botón ☀️/🌙 de la portada: comparte el tema con el Comunicador
+  dom.btnLandingTheme?.addEventListener('click', async () => {
+    const next = dom.roleGate?.dataset.theme === 'light' ? 'dark' : 'light';
+    state.settings = saveSettings({ communicatorTheme: next });
+    applySettingsToUI();
+    await saveBoardPreference({ communicatorTheme: next });
   });
 
   dom.btnChooseCommunicator.addEventListener('click', () => {
@@ -2787,7 +2799,7 @@ function bindPhraseBar() {
     await saveBoardPreference(patch);
     state.cards = await syncCardsForUserProfile(target);
     renderCardsGrid();
-    renderFamilyCardsList();
+    renderManageCardsList();
   };
 
   dom.landingProfileBtns?.forEach((btn) => {
@@ -3117,7 +3129,7 @@ async function toggleBoardItemHidden(boardId) {
   await saveCard(updated);
   state.cards = state.cards.map((c) => (c.id === boardId ? updated : c));
   renderCardsGrid();
-  renderFamilyCardsList();
+  renderManageCardsList();
 }
 
 function renderCardsGrid() {
@@ -7135,6 +7147,21 @@ function applySettingsToUI() {
     dom.commShell.dataset.theme = commTheme;
   }
   document.body.dataset.commTheme = commTheme;
+  if (dom.roleGate) {
+    dom.roleGate.dataset.theme = commTheme;
+  }
+  if (dom.landingThemeIcon) {
+    dom.landingThemeIcon.className = `fa-solid ${commTheme === 'light' ? 'fa-sun' : 'fa-moon'}`;
+  }
+  if (dom.landingThemeLabel) {
+    dom.landingThemeLabel.textContent = commTheme === 'light' ? 'Claro' : 'Oscuro';
+  }
+  if (dom.btnLandingTheme) {
+    dom.btnLandingTheme.setAttribute(
+      'aria-label',
+      commTheme === 'light' ? 'Tema claro activo. Cambiar a oscuro' : 'Tema oscuro activo. Cambiar a claro'
+    );
+  }
 
   // Sincronizar selector de perfil en Landing y botón chiquito 🔍 en Comunicador
   const activeProfile = state.settings.userProfile === 'senior' ? 'senior' : 'teen';

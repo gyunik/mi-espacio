@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/logo-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
   <link rel="stylesheet" href="./styles.css?v=71" />
-  <link rel="stylesheet" href="./landing.css" />
+  <link rel="stylesheet" href="./landing.css?v=79" />
   <link rel="stylesheet" href="./communicator.css?v=78" />
   <link rel="stylesheet" href="./family.css?v=71" />
 </head>
@@ -39,20 +39,21 @@
           </div>
         </a>
 
-        <nav class="landing-nav" aria-label="Accesos rápidos">
-          <a href="#" class="landing-nav__link is-active" aria-current="page">Espacios</a>
-          <a href="#" class="landing-nav__link" data-landing-go="communicator">Comunicador</a>
-          <a href="#" class="landing-nav__link" data-landing-go="family">Equipo &amp; Familia</a>
-        </nav>
-
         <div class="landing-header__right">
           <div id="landing-sync-badge" class="landing-link-badge" title="Sincronización bidireccional activa">
             <span class="landing-link-badge__dot" aria-hidden="true"></span>
             <span>Enlace activo</span>
           </div>
-          <div class="landing-avatar" aria-hidden="true">
-            <span class="material-symbols-outlined" style="font-size: 18px;">person</span>
-          </div>
+          <button
+            type="button"
+            id="btn-landing-theme"
+            class="landing-theme-toggle"
+            aria-label="Cambiar entre tema claro y oscuro"
+            title="Cambiar tema claro / oscuro"
+          >
+            <i id="landing-theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
+            <span id="landing-theme-label">Claro</span>
+          </button>
         </div>
       </div>
     </header>
@@ -68,73 +69,120 @@
         </div>
         <h1 class="landing-hero__title">Mi Espacio</h1>
         <p class="landing-hero__subtitle">
-          Comunicación de doble vía, previsible y colaborativa. Elegí cómo querés usar este dispositivo:
+          Comunicación de doble vía, previsible y colaborativa entre quien usa la app y su familia.
         </p>
       </div>
 
-      <!-- Selector de Modos (Bento Grid) -->
+      <!-- PASO 1: Perfil (Adolescente / TEA vs. Persona Mayor) -->
+      <section class="landing-step landing-profile-selector" aria-labelledby="landing-profile-title">
+        <div class="landing-step__head">
+          <span class="landing-step__num" aria-hidden="true">1</span>
+          <div class="landing-step__text">
+            <h2 id="landing-profile-title" class="landing-step__title">¿Quién va a usar la app?</h2>
+            <p class="landing-step__sub">
+              Elegí el perfil y Mi Espacio adapta solo las tarjetas, el tamaño del texto y los colores.
+              Después podés ajustar todo desde <strong>Modo Familia</strong>.
+            </p>
+          </div>
+          <span id="landing-profile-status" class="landing-profile-status">Perfil activo: Adolescente / TEA</span>
+        </div>
+
+        <div class="landing-profile-grid" role="group" aria-label="Elegir perfil de usuario">
+          <button type="button" class="landing-profile-card is-active" data-profile-choice="teen" aria-pressed="true">
+            <div class="landing-profile-card__top">
+              <span class="landing-profile-card__icon landing-icon-badge landing-icon-badge--sky" aria-hidden="true">
+                <i class="fa-solid fa-puzzle-piece"></i>
+              </span>
+              <span class="landing-profile-card__badge">Seleccionado</span>
+            </div>
+            <strong class="landing-profile-card__name">Adolescente / TEA</strong>
+            <p class="landing-profile-card__desc">
+              Barra para armar frases, apoyos visuales de calma, rutinas y comunicación sin sobreestimulación.
+            </p>
+          </button>
+
+          <button type="button" class="landing-profile-card" data-profile-choice="senior" aria-pressed="false">
+            <div class="landing-profile-card__top">
+              <span class="landing-profile-card__icon landing-icon-badge landing-icon-badge--amber" aria-hidden="true">
+                <i class="fa-solid fa-heart"></i>
+              </span>
+              <span class="landing-profile-card__badge">Seleccionar</span>
+            </div>
+            <strong class="landing-profile-card__name">Persona Mayor</strong>
+            <p class="landing-profile-card__desc">
+              Texto grande, noticias, TV en vivo, radio, clima, hora y búsqueda rápida de tarjetas.
+            </p>
+          </button>
+        </div>
+      </section>
+
+      <!-- PASO 2: Modo de uso (Bento) -->
+      <section class="landing-step landing-step--modes" aria-labelledby="landing-modes-title">
+        <div class="landing-step__head">
+          <span class="landing-step__num" aria-hidden="true">2</span>
+          <div class="landing-step__text">
+            <h2 id="landing-modes-title" class="landing-step__title">¿Cómo querés usar este dispositivo?</h2>
+          </div>
+        </div>
+      </section>
+
       <div class="landing-bento">
         <!-- Card 1: Modo Comunicador -->
-        <div class="landing-mode-card">
+        <div class="landing-mode-card landing-mode-card--communicator">
           <div>
             <div class="landing-mode-card__top">
+              <span class="landing-icon-badge landing-icon-badge--lg landing-icon-badge--emerald" aria-hidden="true">
+                <i class="fa-solid fa-comment-dots"></i>
+              </span>
               <span class="landing-pill landing-pill--daily">
                 <span class="landing-pill__dot" aria-hidden="true"></span>
                 Uso diario
               </span>
-              <span class="material-symbols-outlined" style="color: #64748B;" title="Autonomía directa">record_voice_over</span>
             </div>
 
             <h2 class="landing-mode-card__title">Modo Comunicador</h2>
             <p class="landing-mode-card__desc">
-              Pantalla completa para el adolescente. Libre de configuraciones, notificaciones intrusivas y distracciones.
+              Pantalla simple para la persona que usa la app, sin configuraciones ni distracciones.
             </p>
 
-            <div class="landing-preview-box">
-              <div class="landing-preview-box__head">
-                <span>Tablero de acceso táctil directo</span>
-                <span class="landing-preview-box__tts">
-                  <span class="material-symbols-outlined" style="font-size: 14px;">volume_up</span>
-                  Síntesis TTS
-                </span>
-              </div>
-              <div class="landing-preview-tiles">
-                <div class="landing-tile landing-tile--yes">
-                  <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                  <span>SÍ</span>
-                </div>
-                <div class="landing-tile landing-tile--no">
-                  <span class="material-symbols-outlined">cancel</span>
-                  <span>NO</span>
-                </div>
-                <div class="landing-tile landing-tile--voice">
-                  <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">forum</span>
-                  <span>Mi Voz</span>
-                </div>
-              </div>
-            </div>
+            <ul class="landing-feature-list">
+              <li class="landing-feature">
+                <span class="landing-feature__icon landing-feature__icon--sky"><i class="fa-solid fa-volume-high"></i></span>
+                <span>Tarjetas que hablan en voz alta</span>
+              </li>
+              <li class="landing-feature">
+                <span class="landing-feature__icon landing-feature__icon--emerald"><i class="fa-solid fa-microphone-lines"></i></span>
+                <span>Mensajes de voz a la familia</span>
+              </li>
+              <li class="landing-feature">
+                <span class="landing-feature__icon landing-feature__icon--amber"><i class="fa-solid fa-radio"></i></span>
+                <span>Radio, clima y llamadas con 1 toque</span>
+              </li>
+            </ul>
           </div>
 
           <button type="button" id="btn-choose-communicator" class="landing-cta-primary">
             <span>Ingresar al Comunicador</span>
-            <span class="material-symbols-outlined" style="font-size: 20px;">arrow_forward</span>
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
           </button>
         </div>
 
         <!-- Card 2: Modo Familia / Equipo -->
-        <div class="landing-mode-card">
+        <div class="landing-mode-card landing-mode-card--family">
           <div>
             <div class="landing-mode-card__top">
+              <span class="landing-icon-badge landing-icon-badge--lg landing-icon-badge--indigo" aria-hidden="true">
+                <i class="fa-solid fa-users"></i>
+              </span>
               <span class="landing-pill landing-pill--remote">
                 <span class="landing-pill__dot" aria-hidden="true"></span>
                 Edición remota o local
               </span>
-              <span class="material-symbols-outlined" style="color: #64748B;" title="Soporte y red de apoyo">diversity_3</span>
             </div>
 
             <h2 class="landing-mode-card__title">Modo Familia / Equipo</h2>
             <p class="landing-mode-card__desc">
-              Para padres, familiares a distancia o terapeutas: crear tarjetas, enviar preguntas y responder con tu voz.
+              Para familiares, cuidadores o terapeutas: crear y ordenar tarjetas, enviar preguntas y responder con tu voz.
             </p>
 
             <div class="landing-pairing-box">
@@ -151,11 +199,11 @@
                     class="landing-code-input"
                     placeholder="Ej: 482-915"
                   />
-                  <span class="material-symbols-outlined landing-input-icon" aria-hidden="true">key</span>
+                  <i class="fa-solid fa-key landing-input-icon" aria-hidden="true"></i>
                 </div>
                 <button type="button" id="btn-choose-family" class="landing-cta-enter">
                   <span>Entrar</span>
-                  <span class="material-symbols-outlined" style="font-size: 18px;">login</span>
+                  <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
                 </button>
               </div>
               <p class="landing-pairing-hint">
@@ -166,54 +214,13 @@
 
           <div class="landing-card-footer">
             <button type="button" class="landing-local-link" data-landing-go="family">
-              <span class="material-symbols-outlined" style="font-size: 18px;">dashboard_customize</span>
+              <i class="fa-solid fa-table-columns" aria-hidden="true"></i>
               <span>Gestionar tableros locales</span>
             </button>
-            <span style="font-size: 12px; color: #64748B;">Firebase listo</span>
+            <span class="landing-card-footer__note">Sincronización lista</span>
           </div>
         </div>
       </div>
-
-      <!-- Selector de Perfil (Adolescente / TEA vs. Persona Mayor) -->
-      <section class="landing-profile-selector" aria-labelledby="landing-profile-title">
-        <div class="landing-profile-selector__head">
-          <div>
-            <div class="landing-teaser__eyebrow">
-              <span class="material-symbols-outlined" style="font-size: 16px;">tune</span>
-              <span>CONFIGURACIÓN INICIAL EN 1 CLIC</span>
-            </div>
-            <h3 id="landing-profile-title" class="landing-profile-selector__title">¿Para quién vas a usar Mi Espacio?</h3>
-            <p class="landing-profile-selector__sub">
-              Elegí el perfil para adaptar las tarjetas, el tamaño de texto y la barra superior automáticamente. Luego podés ajustar cada opción desde <strong>Equipo &amp; Familia</strong>.
-            </p>
-          </div>
-          <span id="landing-profile-status" class="landing-profile-status">Perfil activo: Adolescente / TEA</span>
-        </div>
-
-        <div class="landing-profile-grid" role="group" aria-label="Elegir perfil de usuario">
-          <button type="button" class="landing-profile-card is-active" data-profile-choice="teen" aria-pressed="true">
-            <div class="landing-profile-card__top">
-              <span class="landing-profile-card__icon" aria-hidden="true">🧩</span>
-              <span class="landing-profile-card__badge">Seleccionado</span>
-            </div>
-            <strong class="landing-profile-card__name">Adolescente / TEA</strong>
-            <p class="landing-profile-card__desc">
-              Incluye la barra para armar frases (CAA), apoyos visuales de calma, rutinas y comunicación sin sobreestimulación.
-            </p>
-          </button>
-
-          <button type="button" class="landing-profile-card" data-profile-choice="senior" aria-pressed="false">
-            <div class="landing-profile-card__top">
-              <span class="landing-profile-card__icon" aria-hidden="true">💛</span>
-              <span class="landing-profile-card__badge">Seleccionar</span>
-            </div>
-            <strong class="landing-profile-card__name">Persona Mayor</strong>
-            <p class="landing-profile-card__desc">
-              Activa texto grande, Escuchar Noticias, TV en vivo, Radio, Clima, Hora y un botón rápido 🔍 de búsqueda (sin barra de frases).
-            </p>
-          </button>
-        </div>
-      </section>
 
       <!-- Teaser Bidireccional -->
       <div class="landing-teaser">
@@ -1837,6 +1844,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=78"></script>
+  <script type="module" src="./app.js?v=79"></script>
 </body>
 </html>
