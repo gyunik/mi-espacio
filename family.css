@@ -1050,3 +1050,124 @@
     align-items: stretch;
   }
 }
+
+/* ==========================================================================
+   ETAPA 2 — Tablero de Familia: encabezado, categorías, packs y editor en ventana
+   ========================================================================== */
+.board-panel__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.board-help {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.board-cats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 4px;
+}
+
+.board-more {
+  margin-top: 6px;
+}
+
+.board-more > summary,
+.board-packs__summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-secondary);
+  padding: 6px 2px;
+  list-style: none;
+}
+
+.board-more > summary::-webkit-details-marker,
+.board-packs__summary::-webkit-details-marker {
+  display: none;
+}
+
+.board-more > summary::before,
+.board-packs__summary::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: 8px;
+  transition: transform 0.15s ease;
+}
+
+.board-more[open] > summary::before,
+.board-packs[open] > .board-packs__summary::before {
+  transform: rotate(90deg);
+}
+
+.board-more > summary:hover,
+.board-packs__summary:hover {
+  color: var(--cyan);
+}
+
+.board-more__body {
+  padding: 10px 2px 4px;
+}
+
+.board-packs__summary {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.card-editor-modal .push-modal__card {
+  max-width: 780px;
+}
+
+.card-editor-modal .panel {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .board-panel__head .btn {
+    width: 100%;
+  }
+}
+
+/* Celular: espacios más compactos en el panel del Tablero y editor sin desborde horizontal */
+@media (max-width: 560px) {
+  .board-panel {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+.card-editor-modal .push-modal__card {
+  overflow-x: hidden;
+}
+
+.card-editor-modal .photo-upload-row {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.card-editor-modal .file-input,
+.card-editor-modal input[type='file'] {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.card-editor-modal .form-grid,
+.card-editor-modal .form-field {
+  min-width: 0;
+}

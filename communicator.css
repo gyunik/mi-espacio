@@ -1,10 +1,10 @@
 /* ==========================================================================
    communicator.css — Estilo Stitch (Interfaz Accesible y Simplificada 1 & 2)
-   Soporta dos temas vía #communicator-shell[data-theme="dark" | "light"]
-   100% aislado bajo #communicator-shell (excepto componentes de modal de voz)
+   Soporta dos temas vía :is(#communicator-shell, .board-surface)[data-theme="dark" | "light"]
+   100% aislado bajo :is(#communicator-shell, .board-surface) (excepto componentes de modal de voz)
    ========================================================================== */
 
-#communicator-shell {
+:is(#communicator-shell, .board-surface) {
   --comm-bg: #070e19;
   --comm-header-bg: rgba(10, 20, 36, 0.94);
   --comm-header-border: #1b2f4e;
@@ -42,7 +42,7 @@
 }
 
 /* Tema Claro Cálido (mismo lenguaje visual de Stitch adaptado a modo día) */
-#communicator-shell[data-theme='light'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] {
   --comm-bg: linear-gradient(180deg, #f8f6f1 0%, #f2efe7 100%);
   --comm-header-bg: rgba(255, 255, 255, 0.92);
   --comm-header-border: rgba(15, 23, 42, 0.08);
@@ -75,7 +75,7 @@
 /* ==========================================================================
    Barra superior fija (Respuestas rápidas TEA o Encabezado compacto)
    ========================================================================== */
-#communicator-shell .quick-bar {
+:is(#communicator-shell, .board-surface) .quick-bar {
   background: var(--comm-header-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -84,30 +84,30 @@
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
 }
 
-#communicator-shell[data-theme='light'] .quick-bar {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .quick-bar {
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
-#communicator-shell .quick-bar__row {
+:is(#communicator-shell, .board-surface) .quick-bar__row {
   max-width: 1180px;
   margin: 0 auto;
   gap: 10px;
 }
 
-#communicator-shell .quick-bar__grid {
+:is(#communicator-shell, .board-surface) .quick-bar__grid {
   gap: 10px;
 }
 
-#communicator-shell .quick-bar--compact {
+:is(#communicator-shell, .board-surface) .quick-bar--compact {
   padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
 }
 
-#communicator-shell .quick-bar--compact .quick-bar__row {
+:is(#communicator-shell, .board-surface) .quick-bar--compact .quick-bar__row {
   align-items: center;
   justify-content: space-between;
 }
 
-#communicator-shell .quick-bar__brand {
+:is(#communicator-shell, .board-surface) .quick-bar__brand {
   font-family: 'Lexend', sans-serif;
   font-weight: 700;
   font-size: 1.05rem;
@@ -118,7 +118,7 @@
   gap: 8px;
 }
 
-#communicator-shell .quick-bar__brand::before {
+:is(#communicator-shell, .board-surface) .quick-bar__brand::before {
   content: '';
   width: 9px;
   height: 9px;
@@ -127,12 +127,12 @@
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
 }
 
-#communicator-shell .quick-bar--compact .role-exit-btn {
+:is(#communicator-shell, .board-surface) .quick-bar--compact .role-exit-btn {
   min-height: 38px;
   padding: 6px 10px;
 }
 
-#communicator-shell .quick-btn {
+:is(#communicator-shell, .board-surface) .quick-btn {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -150,76 +150,76 @@
   transition: transform 0.12s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-#communicator-shell .quick-btn__icon {
+:is(#communicator-shell, .board-surface) .quick-btn__icon {
   font-size: 1.15rem;
 }
 
-#communicator-shell .quick-btn:active {
+:is(#communicator-shell, .board-surface) .quick-btn:active {
   transform: scale(0.96);
 }
 
-#communicator-shell .quick-btn--yes {
+:is(#communicator-shell, .board-surface) .quick-btn--yes {
   background: rgba(6, 78, 59, 0.72);
   border-color: #10b981;
   color: #6ee7b7;
 }
-#communicator-shell .quick-btn--yes:hover {
+:is(#communicator-shell, .board-surface) .quick-btn--yes:hover {
   background: rgba(6, 95, 70, 0.9);
 }
 
-#communicator-shell .quick-btn--no {
+:is(#communicator-shell, .board-surface) .quick-btn--no {
   background: rgba(136, 19, 55, 0.72);
   border-color: #f43f5e;
   color: #fda4af;
 }
-#communicator-shell .quick-btn--no:hover {
+:is(#communicator-shell, .board-surface) .quick-btn--no:hover {
   background: rgba(159, 18, 57, 0.9);
 }
 
-#communicator-shell .quick-btn--confused {
+:is(#communicator-shell, .board-surface) .quick-btn--confused {
   background: rgba(120, 53, 15, 0.72);
   border-color: #f59e0b;
   color: #fcd34d;
 }
-#communicator-shell .quick-btn--confused:hover {
+:is(#communicator-shell, .board-surface) .quick-btn--confused:hover {
   background: rgba(146, 64, 14, 0.9);
 }
 
-#communicator-shell .quick-btn--wait {
+:is(#communicator-shell, .board-surface) .quick-btn--wait {
   background: rgba(22, 78, 99, 0.72);
   border-color: #06b6d4;
   color: #67e8f9;
 }
-#communicator-shell .quick-btn--wait:hover {
+:is(#communicator-shell, .board-surface) .quick-btn--wait:hover {
   background: rgba(21, 94, 117, 0.9);
 }
 
 /* Quick buttons en tema claro */
-#communicator-shell[data-theme='light'] .quick-btn {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .quick-btn {
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
-#communicator-shell[data-theme='light'] .quick-btn--yes {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .quick-btn--yes {
   background: #dcfce7;
   border-color: #22c55e;
   color: #166534;
 }
-#communicator-shell[data-theme='light'] .quick-btn--no {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .quick-btn--no {
   background: #ffe4e6;
   border-color: #f43f5e;
   color: #9f1239;
 }
-#communicator-shell[data-theme='light'] .quick-btn--confused {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .quick-btn--confused {
   background: #fef3c7;
   border-color: #f59e0b;
   color: #92400e;
 }
-#communicator-shell[data-theme='light'] .quick-btn--wait {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .quick-btn--wait {
   background: #e0f2fe;
   border-color: #0ea5e9;
   color: #075985;
 }
 
-#communicator-shell .role-exit-btn {
+:is(#communicator-shell, .board-surface) .role-exit-btn {
   border-radius: 14px;
   background: var(--comm-pill-bg);
   border: 1.5px solid var(--comm-border-strong);
@@ -228,7 +228,7 @@
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-#communicator-shell .role-exit-btn:hover {
+:is(#communicator-shell, .board-surface) .role-exit-btn:hover {
   color: var(--comm-text);
   border-color: #38bdf8;
 }
@@ -236,14 +236,14 @@
 /* ==========================================================================
    Contenido principal y barra de estado
    ========================================================================== */
-#communicator-shell .main-content {
+:is(#communicator-shell, .board-surface) .main-content {
   max-width: 1180px;
   width: 100%;
   margin: 0 auto;
   padding: 14px 16px 104px;
 }
 
-#communicator-shell .voice-toolbar {
+:is(#communicator-shell, .board-surface) .voice-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -252,7 +252,7 @@
   margin-bottom: 12px;
 }
 
-#communicator-shell .channel-pill {
+:is(#communicator-shell, .board-surface) .channel-pill {
   background: var(--comm-pill-bg);
   border: 1px solid var(--comm-pill-border);
   color: var(--comm-text-muted);
@@ -262,18 +262,18 @@
   font-weight: 600;
 }
 
-#communicator-shell .channel-pill.is-online {
+:is(#communicator-shell, .board-surface) .channel-pill.is-online {
   border-color: rgba(16, 185, 129, 0.36);
   color: #34d399;
 }
 
-#communicator-shell[data-theme='light'] .channel-pill.is-online {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .channel-pill.is-online {
   background: #ecfdf5;
   border-color: #a7f3d0;
   color: #047857;
 }
 
-#communicator-shell .chip-btn {
+:is(#communicator-shell, .board-surface) .chip-btn {
   background: var(--comm-pill-bg);
   border: 1px solid var(--comm-pill-border);
   color: var(--comm-pill-text);
@@ -284,24 +284,24 @@
   transition: all 0.16s ease;
 }
 
-#communicator-shell .chip-btn:hover {
+:is(#communicator-shell, .board-surface) .chip-btn:hover {
   color: var(--comm-text);
   border-color: var(--comm-border-strong);
 }
 
-#communicator-shell #btn-toggle-remote-notify.is-active {
+:is(#communicator-shell, .board-surface) #btn-toggle-remote-notify.is-active {
   background: rgba(6, 78, 59, 0.42);
   border-color: rgba(16, 185, 129, 0.48);
   color: #6ee7b7;
 }
 
-#communicator-shell[data-theme='light'] #btn-toggle-remote-notify.is-active {
+:is(#communicator-shell, .board-surface)[data-theme='light'] #btn-toggle-remote-notify.is-active {
   background: #ecfdf5;
   border-color: #a7f3d0;
   color: #047857;
 }
 
-#communicator-shell .comm-search-bar__input {
+:is(#communicator-shell, .board-surface) .comm-search-bar__input {
   background: var(--comm-input-bg);
   border: 1.5px solid var(--comm-border-strong);
   color: var(--comm-text);
@@ -311,7 +311,7 @@
 /* ==========================================================================
    Tira superior de armado de frase (TEA)
    ========================================================================== */
-#communicator-shell .phrase-bar {
+:is(#communicator-shell, .board-surface) .phrase-bar {
   background: var(--comm-surface);
   border: 2px solid var(--comm-border);
   border-radius: 18px;
@@ -323,7 +323,7 @@
   margin-bottom: 14px;
 }
 
-#communicator-shell .phrase-bar__tokens {
+:is(#communicator-shell, .board-surface) .phrase-bar__tokens {
   background: var(--comm-surface-soft);
   border: 1px solid var(--comm-border);
   border-radius: 12px;
@@ -335,13 +335,13 @@
   gap: 8px;
 }
 
-#communicator-shell .phrase-bar__placeholder {
+:is(#communicator-shell, .board-surface) .phrase-bar__placeholder {
   color: var(--comm-text-muted);
   font-style: italic;
   font-size: 0.96rem;
 }
 
-#communicator-shell .phrase-token {
+:is(#communicator-shell, .board-surface) .phrase-token {
   background: rgba(14, 165, 233, 0.18);
   border: 1px solid rgba(56, 189, 248, 0.4);
   color: var(--comm-text);
@@ -350,7 +350,7 @@
   font-weight: 600;
 }
 
-#communicator-shell .phrase-bar__actions {
+:is(#communicator-shell, .board-surface) .phrase-bar__actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -359,8 +359,8 @@
   border-top: 1px solid var(--comm-border);
 }
 
-#communicator-shell #btn-backspace-phrase,
-#communicator-shell #btn-clear-phrase {
+:is(#communicator-shell, .board-surface) #btn-backspace-phrase,
+:is(#communicator-shell, .board-surface) #btn-clear-phrase {
   background: var(--comm-pill-bg);
   border: 1px solid var(--comm-border-strong);
   color: var(--comm-text);
@@ -369,7 +369,7 @@
   font-weight: 600;
 }
 
-#communicator-shell #btn-play-phrase {
+:is(#communicator-shell, .board-surface) #btn-play-phrase {
   background: #0891b2;
   border: 1px solid #22d3ee;
   color: #020617;
@@ -380,22 +380,22 @@
   box-shadow: 0 6px 18px rgba(8, 145, 178, 0.32);
 }
 
-#communicator-shell[data-theme='light'] #btn-play-phrase {
+:is(#communicator-shell, .board-surface)[data-theme='light'] #btn-play-phrase {
   color: #ffffff;
 }
 
-#communicator-shell #btn-play-phrase:hover:not(:disabled) {
+:is(#communicator-shell, .board-surface) #btn-play-phrase:hover:not(:disabled) {
   background: #06b6d4;
 }
 
-#communicator-shell #btn-play-phrase:disabled {
+:is(#communicator-shell, .board-surface) #btn-play-phrase:disabled {
   opacity: 0.45;
 }
 
 /* ==========================================================================
    Barra horizontal de categorías (Píldoras Stitch con ícono vectorial)
    ========================================================================== */
-#communicator-shell .category-bar {
+:is(#communicator-shell, .board-surface) .category-bar {
   display: flex;
   gap: 10px;
   overflow-x: auto;
@@ -403,11 +403,11 @@
   margin-bottom: 8px;
   scrollbar-width: none;
 }
-#communicator-shell .category-bar::-webkit-scrollbar {
+:is(#communicator-shell, .board-surface) .category-bar::-webkit-scrollbar {
   display: none;
 }
 
-#communicator-shell .category-bar .category-pill {
+:is(#communicator-shell, .board-surface) .category-bar .category-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -422,22 +422,22 @@
   transition: all 0.16s ease;
 }
 
-#communicator-shell .category-pill__icon {
+:is(#communicator-shell, .board-surface) .category-pill__icon {
   font-size: 0.95rem;
 }
 
-#communicator-shell .category-pill[data-cat-tone='cyan'] .category-pill__icon { color: #38bdf8; }
-#communicator-shell .category-pill[data-cat-tone='rose'] .category-pill__icon { color: #fb7185; }
-#communicator-shell .category-pill[data-cat-tone='amber'] .category-pill__icon { color: #fbbf24; }
-#communicator-shell .category-pill[data-cat-tone='purple'] .category-pill__icon { color: #c084fc; }
-#communicator-shell .category-pill[data-cat-tone='emerald'] .category-pill__icon { color: #34d399; }
+:is(#communicator-shell, .board-surface) .category-pill[data-cat-tone='cyan'] .category-pill__icon { color: #38bdf8; }
+:is(#communicator-shell, .board-surface) .category-pill[data-cat-tone='rose'] .category-pill__icon { color: #fb7185; }
+:is(#communicator-shell, .board-surface) .category-pill[data-cat-tone='amber'] .category-pill__icon { color: #fbbf24; }
+:is(#communicator-shell, .board-surface) .category-pill[data-cat-tone='purple'] .category-pill__icon { color: #c084fc; }
+:is(#communicator-shell, .board-surface) .category-pill[data-cat-tone='emerald'] .category-pill__icon { color: #34d399; }
 
-#communicator-shell .category-bar .category-pill:hover {
+:is(#communicator-shell, .board-surface) .category-bar .category-pill:hover {
   color: var(--comm-text);
   border-color: var(--comm-border-strong);
 }
 
-#communicator-shell .category-bar .category-pill.is-active {
+:is(#communicator-shell, .board-surface) .category-bar .category-pill.is-active {
   background: var(--comm-pill-active-bg);
   border-color: var(--comm-pill-active-border);
   color: var(--comm-pill-active-text);
@@ -445,27 +445,27 @@
   box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
 }
 
-#communicator-shell[data-theme='light'] .category-bar .category-pill.is-active .category-pill__icon {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .category-bar .category-pill.is-active .category-pill__icon {
   color: #ffffff;
 }
 
 /* ==========================================================================
    Grilla de tarjetas Stitch (Badges cuadrados redondeados + Subtítulos)
    ========================================================================== */
-#communicator-shell .cards-grid {
+:is(#communicator-shell, .board-surface) .cards-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
 @media (min-width: 720px) {
-  #communicator-shell .cards-grid {
+  :is(#communicator-shell, .board-surface) .cards-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 }
 
-#communicator-shell .aac-card {
+:is(#communicator-shell, .board-surface) .aac-card {
   --tone-color: #38bdf8;
   --tone-icon: #7dd3fc;
   --tone-sub: rgba(165, 243, 252, 0.78);
@@ -489,21 +489,21 @@
   transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
 }
 
-#communicator-shell .aac-card:hover {
+:is(#communicator-shell, .board-surface) .aac-card:hover {
   transform: translateY(-2px);
   background: var(--comm-card-bg-hover);
   border-color: var(--tone-color);
   box-shadow: var(--comm-shadow-card-hover), 0 0 22px rgba(56, 189, 248, 0.14);
 }
 
-#communicator-shell .aac-card:active {
+:is(#communicator-shell, .board-surface) .aac-card:active {
   transform: scale(0.97);
   border-color: var(--tone-color);
   box-shadow: 0 0 24px var(--tone-glow);
 }
 
 /* Paleta de tonos Stitch (Dark mode) */
-#communicator-shell .aac-card[data-tone='cyan'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='cyan'] {
   --tone-color: #38bdf8;
   --tone-icon: #67e8f9;
   --tone-sub: rgba(165, 243, 252, 0.76);
@@ -512,7 +512,7 @@
   --tone-glow: rgba(56, 189, 248, 0.5);
 }
 
-#communicator-shell .aac-card[data-tone='teal'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='teal'] {
   --tone-color: #2dd4bf;
   --tone-icon: #5eead4;
   --tone-sub: rgba(153, 246, 228, 0.76);
@@ -521,7 +521,7 @@
   --tone-glow: rgba(45, 212, 191, 0.48);
 }
 
-#communicator-shell .aac-card[data-tone='emerald'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='emerald'] {
   --tone-color: #10b981;
   --tone-icon: #6ee7b7;
   --tone-sub: rgba(167, 243, 208, 0.76);
@@ -530,7 +530,7 @@
   --tone-glow: rgba(16, 185, 129, 0.5);
 }
 
-#communicator-shell .aac-card[data-tone='amber'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='amber'] {
   --tone-color: #f59e0b;
   --tone-icon: #fcd34d;
   --tone-sub: rgba(253, 230, 138, 0.76);
@@ -539,7 +539,7 @@
   --tone-glow: rgba(245, 158, 11, 0.48);
 }
 
-#communicator-shell .aac-card[data-tone='orange'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='orange'] {
   --tone-color: #fb923c;
   --tone-icon: #fdba74;
   --tone-sub: rgba(254, 215, 170, 0.76);
@@ -548,7 +548,7 @@
   --tone-glow: rgba(249, 115, 22, 0.48);
 }
 
-#communicator-shell .aac-card[data-tone='indigo'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='indigo'] {
   --tone-color: #60a5fa;
   --tone-icon: #93c5fd;
   --tone-sub: rgba(191, 219, 254, 0.76);
@@ -557,7 +557,7 @@
   --tone-glow: rgba(59, 130, 246, 0.48);
 }
 
-#communicator-shell .aac-card[data-tone='sky'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='sky'] {
   --tone-color: #38bdf8;
   --tone-icon: #7dd3fc;
   --tone-sub: rgba(186, 230, 253, 0.76);
@@ -566,7 +566,7 @@
   --tone-glow: rgba(56, 189, 248, 0.48);
 }
 
-#communicator-shell .aac-card[data-tone='purple'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='purple'] {
   --tone-color: #a78bfa;
   --tone-icon: #c4b5fd;
   --tone-sub: rgba(221, 214, 254, 0.76);
@@ -575,7 +575,7 @@
   --tone-glow: rgba(139, 92, 246, 0.48);
 }
 
-#communicator-shell .aac-card[data-tone='rose'] {
+:is(#communicator-shell, .board-surface) .aac-card[data-tone='rose'] {
   --tone-color: #fb7185;
   --tone-icon: #fda4af;
   --tone-sub: rgba(254, 205, 211, 0.76);
@@ -585,58 +585,58 @@
 }
 
 /* Paleta de tonos Stitch (Light mode: badges pastel nítidos sobre tarjeta blanca) */
-#communicator-shell[data-theme='light'] .aac-card {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card {
   border-width: 1.5px;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='cyan'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='cyan'] {
   --tone-icon: #0284c7;
   --tone-sub: #0369a1;
   --tone-badge-bg: #e0f2fe;
   --tone-badge-border: #7dd3fc;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='teal'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='teal'] {
   --tone-icon: #0d9488;
   --tone-sub: #0f766e;
   --tone-badge-bg: #ccfbf1;
   --tone-badge-border: #5eead4;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='emerald'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='emerald'] {
   --tone-icon: #059669;
   --tone-sub: #047857;
   --tone-badge-bg: #d1fae5;
   --tone-badge-border: #6ee7b7;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='amber'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='amber'] {
   --tone-icon: #d97706;
   --tone-sub: #b45309;
   --tone-badge-bg: #fef3c7;
   --tone-badge-border: #fcd34d;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='orange'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='orange'] {
   --tone-icon: #ea580c;
   --tone-sub: #c2410c;
   --tone-badge-bg: #ffedd5;
   --tone-badge-border: #fdba74;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='indigo'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='indigo'] {
   --tone-icon: #2563eb;
   --tone-sub: #1d4ed8;
   --tone-badge-bg: #dbeafe;
   --tone-badge-border: #93c5fd;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='sky'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='sky'] {
   --tone-icon: #0284c7;
   --tone-sub: #0369a1;
   --tone-badge-bg: #e0f2fe;
   --tone-badge-border: #7dd3fc;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='purple'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='purple'] {
   --tone-icon: #7c3aed;
   --tone-sub: #6d28d9;
   --tone-badge-bg: #ede9fe;
   --tone-badge-border: #c4b5fd;
 }
-#communicator-shell[data-theme='light'] .aac-card[data-tone='rose'] {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card[data-tone='rose'] {
   --tone-icon: #e11d48;
   --tone-sub: #be123c;
   --tone-badge-bg: #ffe4e6;
@@ -644,29 +644,29 @@
 }
 
 /* Tarjeta destacada (Hablar a Familia) */
-#communicator-shell .aac-card--featured {
+:is(#communicator-shell, .board-surface) .aac-card--featured {
   border-color: rgba(16, 185, 129, 0.55);
   box-shadow: var(--comm-shadow-card), 0 0 0 2px rgba(16, 185, 129, 0.14);
 }
-#communicator-shell[data-theme='light'] .aac-card--featured {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card--featured {
   background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 70%);
   border-color: #6ee7b7;
 }
 
 /* Estado activo cuando suena música o radio */
-#communicator-shell .aac-card.is-music-playing {
+:is(#communicator-shell, .board-surface) .aac-card.is-music-playing {
   background: linear-gradient(180deg, rgba(6, 78, 59, 0.45) 0%, #0d1a2d 100%);
   border: 2px solid #10b981;
   box-shadow: 0 0 24px rgba(16, 185, 129, 0.3);
 }
-#communicator-shell[data-theme='light'] .aac-card.is-music-playing {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card.is-music-playing {
   background: linear-gradient(180deg, #dcfce7 0%, #ffffff 72%);
   border: 2px solid #10b981;
   box-shadow: 0 10px 24px rgba(16, 185, 129, 0.18);
 }
 
 /* Badge cuadrado redondeado Stitch con ícono Font Awesome brillante */
-#communicator-shell .aac-card__badge {
+:is(#communicator-shell, .board-surface) .aac-card__badge {
   width: 68px;
   height: 68px;
   border-radius: 18px;
@@ -681,20 +681,20 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-#communicator-shell .aac-card__badge i {
+:is(#communicator-shell, .board-surface) .aac-card__badge i {
   filter: drop-shadow(0 0 10px var(--tone-glow));
 }
 
-#communicator-shell[data-theme='light'] .aac-card__badge i {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card__badge i {
   filter: none;
 }
 
-#communicator-shell .aac-card:hover .aac-card__badge {
+:is(#communicator-shell, .board-surface) .aac-card:hover .aac-card__badge {
   transform: scale(1.08);
 }
 
 @media (min-width: 720px) {
-  #communicator-shell .aac-card__badge {
+  :is(#communicator-shell, .board-surface) .aac-card__badge {
     width: 76px;
     height: 76px;
     font-size: 2.15rem;
@@ -702,7 +702,7 @@
 }
 
 /* Foto personalizada subida por la familia */
-#communicator-shell .aac-card__visual--photo {
+:is(#communicator-shell, .board-surface) .aac-card__visual--photo {
   width: 100%;
   max-width: 148px;
   height: 84px;
@@ -712,14 +712,14 @@
   background: var(--comm-surface-soft);
 }
 
-#communicator-shell .aac-card__visual--photo img {
+:is(#communicator-shell, .board-surface) .aac-card__visual--photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
 /* Cuerpo de texto: título principal + subtítulo breve */
-#communicator-shell .aac-card__body {
+:is(#communicator-shell, .board-surface) .aac-card__body {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -727,7 +727,7 @@
   width: 100%;
 }
 
-#communicator-shell .aac-card__text {
+:is(#communicator-shell, .board-surface) .aac-card__text {
   font-family: 'Lexend', sans-serif;
   font-size: 1.06rem;
   font-weight: 700;
@@ -736,7 +736,7 @@
   text-align: center;
 }
 
-#communicator-shell .aac-card__sub {
+:is(#communicator-shell, .board-surface) .aac-card__sub {
   font-family: 'Lexend', sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
@@ -748,23 +748,23 @@
 /* ==========================================================================
    Mensajes recibidos en Comunicador
    ========================================================================== */
-#communicator-shell .comm-msg-card,
-#communicator-shell .message-card,
-#communicator-shell .empty-state {
+:is(#communicator-shell, .board-surface) .comm-msg-card,
+:is(#communicator-shell, .board-surface) .message-card,
+:is(#communicator-shell, .board-surface) .empty-state {
   background: var(--comm-msg-bg);
   border-color: var(--comm-msg-border);
   color: var(--comm-text);
 }
 
-#communicator-shell[data-theme='light'] .comm-msg-card,
-#communicator-shell[data-theme='light'] .message-card {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .comm-msg-card,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .message-card {
   box-shadow: var(--comm-shadow-card);
 }
 
 /* ==========================================================================
    Barra inferior de navegación (2 pestañas limpias con íconos Stitch)
    ========================================================================== */
-#communicator-shell .bottom-nav {
+:is(#communicator-shell, .board-surface) .bottom-nav {
   background: var(--comm-nav-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -773,7 +773,7 @@
   gap: 12px;
 }
 
-#communicator-shell .bottom-nav .nav-btn {
+:is(#communicator-shell, .board-surface) .bottom-nav .nav-btn {
   border-radius: 14px;
   padding: 8px 14px;
   border: 1.5px solid transparent;
@@ -782,11 +782,11 @@
   transition: all 0.16s ease;
 }
 
-#communicator-shell .bottom-nav .nav-btn__icon {
+:is(#communicator-shell, .board-surface) .bottom-nav .nav-btn__icon {
   font-size: 1.15rem;
 }
 
-#communicator-shell .bottom-nav .nav-btn.is-active {
+:is(#communicator-shell, .board-surface) .bottom-nav .nav-btn.is-active {
   background: var(--comm-nav-active-bg);
   border-color: var(--comm-nav-active-border);
   color: var(--comm-nav-active-text);
@@ -796,32 +796,32 @@
 /* ==========================================================================
    Modo Letra Gigante y Alto Contraste (activado desde Modo Familia → Ajustes)
    ========================================================================== */
-#communicator-shell.is-large-text .aac-card {
+:is(#communicator-shell, .board-surface).is-large-text .aac-card {
   min-height: 198px;
   padding: 24px 16px;
 }
 
-#communicator-shell.is-large-text .aac-card__badge {
+:is(#communicator-shell, .board-surface).is-large-text .aac-card__badge {
   width: 84px;
   height: 84px;
   font-size: 2.4rem;
 }
 
-#communicator-shell.is-large-text .aac-card__text {
+:is(#communicator-shell, .board-surface).is-large-text .aac-card__text {
   font-size: 1.28rem;
   font-weight: 800;
 }
 
-#communicator-shell.is-large-text .aac-card__sub {
+:is(#communicator-shell, .board-surface).is-large-text .aac-card__sub {
   font-size: 0.92rem;
 }
 
-#communicator-shell.is-large-text .quick-btn {
+:is(#communicator-shell, .board-surface).is-large-text .quick-btn {
   font-size: 1.15rem;
   min-height: 60px;
 }
 
-#communicator-shell.is-large-text .category-bar .category-pill {
+:is(#communicator-shell, .board-surface).is-large-text .category-bar .category-pill {
   font-size: 1rem;
   padding: 10px 20px;
 }
@@ -962,7 +962,7 @@
    Modales modernos del Comunicador (Clima, Hora, Familia, Voz, Noticias, IA)
    Coherentes con el estilo Stitch en Dark y Light
    ========================================================================== */
-#communicator-shell .push-modal,
+:is(#communicator-shell, .board-surface) .push-modal,
 #comm-news-tv-modal,
 #comm-news-audio-modal,
 #comm-voice-assistant-modal,
@@ -973,7 +973,7 @@
   padding: 16px;
 }
 
-#communicator-shell .push-modal__card,
+:is(#communicator-shell, .board-surface) .push-modal__card,
 #comm-news-tv-modal .push-modal__card,
 #comm-news-audio-modal .push-modal__card,
 #comm-voice-assistant-modal .push-modal__card,
@@ -988,11 +988,11 @@
   font-family: 'Lexend', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-#communicator-shell .push-modal__card--emerald {
+:is(#communicator-shell, .board-surface) .push-modal__card--emerald {
   border-color: rgba(16, 185, 129, 0.55);
 }
 
-#communicator-shell .push-modal__eyebrow,
+:is(#communicator-shell, .board-surface) .push-modal__eyebrow,
 #comm-news-tv-modal .push-modal__eyebrow,
 #comm-news-audio-modal .push-modal__eyebrow,
 #comm-voice-assistant-modal .push-modal__eyebrow,
@@ -1002,7 +1002,7 @@
   letter-spacing: 0.06em;
 }
 
-#communicator-shell .push-modal__title,
+:is(#communicator-shell, .board-surface) .push-modal__title,
 #comm-news-tv-modal .push-modal__title,
 #comm-news-audio-modal .push-modal__title,
 #comm-voice-assistant-modal .push-modal__title,
@@ -1014,7 +1014,7 @@
 }
 
 /* Badge cuadrado redondeado Stitch para íconos en modales (sin caja oscura gigante) */
-#communicator-shell .push-modal__visual--sm,
+:is(#communicator-shell, .board-surface) .push-modal__visual--sm,
 #comm-news-tv-modal .push-modal__visual--sm,
 #comm-news-audio-modal .push-modal__visual--sm,
 #comm-voice-assistant-modal .push-modal__visual--sm {
@@ -1028,18 +1028,18 @@
   box-shadow: 0 10px 26px rgba(2, 6, 23, 0.25);
 }
 
-#communicator-shell .push-modal__card--emerald .push-modal__visual--sm {
+:is(#communicator-shell, .board-surface) .push-modal__card--emerald .push-modal__visual--sm {
   background: rgba(16, 185, 129, 0.14);
   border-color: rgba(16, 185, 129, 0.4);
 }
 
-#communicator-shell .push-modal__visual {
+:is(#communicator-shell, .board-surface) .push-modal__visual {
   border-radius: 22px;
   border: 1.5px solid #24406b;
   background: #0a1424;
 }
 
-#communicator-shell .push-modal__later,
+:is(#communicator-shell, .board-surface) .push-modal__later,
 #comm-news-tv-modal .push-modal__later,
 #comm-news-audio-modal .push-modal__later,
 #comm-voice-assistant-modal .push-modal__later,
@@ -1053,7 +1053,7 @@
 /* ==========================================================================
    Modales del Comunicador en TEMA CLARO CÁLIDO (Light Mode)
    ========================================================================== */
-#communicator-shell[data-theme='light'] .push-modal,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal,
 body[data-comm-theme='light'] #comm-news-tv-modal,
 body[data-comm-theme='light'] #comm-news-audio-modal,
 body[data-comm-theme='light'] #comm-voice-assistant-modal,
@@ -1061,7 +1061,7 @@ body[data-comm-theme='light'] #comm-pin-modal {
   background-color: rgba(15, 23, 42, 0.42);
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card,
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__card,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__card,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__card,
@@ -1072,7 +1072,7 @@ body[data-comm-theme='light'] #comm-pin-modal .push-modal__card {
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
-#communicator-shell[data-theme='light'] .push-modal__title,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__title,
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__title,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__title,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__title,
@@ -1080,7 +1080,7 @@ body[data-comm-theme='light'] #comm-pin-modal .push-modal__title {
   color: #0f172a;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__eyebrow,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__eyebrow,
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__eyebrow,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__eyebrow,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__eyebrow,
@@ -1088,11 +1088,11 @@ body[data-comm-theme='light'] #comm-pin-modal .push-modal__eyebrow {
   color: #0284c7;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__eyebrow--emerald {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__eyebrow--emerald {
   color: #059669;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .hint,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .hint,
 body[data-comm-theme='light'] #comm-news-tv-modal .hint,
 body[data-comm-theme='light'] #comm-news-audio-modal .hint,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .hint,
@@ -1100,7 +1100,7 @@ body[data-comm-theme='light'] #comm-pin-modal .hint {
   color: #475569;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__visual,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__visual,
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__visual,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__visual,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual {
@@ -1108,7 +1108,7 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual {
   border-color: rgba(15, 23, 42, 0.1);
 }
 
-#communicator-shell[data-theme='light'] .push-modal__visual--sm,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__visual--sm,
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__visual--sm,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__visual--sm,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual--sm {
@@ -1117,12 +1117,12 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual--s
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card--emerald .push-modal__visual--sm {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card--emerald .push-modal__visual--sm {
   background: #fef3c7;
   border-color: #fcd34d;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--ghost,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--ghost,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--ghost,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--ghost,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--ghost,
@@ -1132,7 +1132,7 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--ghost {
   color: #0f172a;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--ghost:hover,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--ghost:hover,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--ghost:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--ghost:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--ghost:hover,
@@ -1140,7 +1140,7 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--ghost:hover {
   background: #e2e8f0;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--accent,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--accent,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--accent,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--accent,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent {
@@ -1149,14 +1149,14 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent {
   color: #ffffff;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--accent:hover,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--accent:hover,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--accent:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--accent:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent:hover {
   background: #1e293b;
 }
 
-#communicator-shell[data-theme='light'] .teen-transcript-box,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .teen-transcript-box,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .input,
 body[data-comm-theme='light'] #comm-pin-modal .input {
   background: #f8fafc;
@@ -1164,25 +1164,25 @@ body[data-comm-theme='light'] #comm-pin-modal .input {
   color: #0f172a;
 }
 
-#communicator-shell[data-theme='light'] .voice-orb {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .voice-orb {
   background: #f0fdf4;
   border-color: #6ee7b7;
 }
 
-#communicator-shell[data-theme='light'] .voice-ready-badge {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .voice-ready-badge {
   background: #fef3c7;
   border-color: #fcd34d;
   color: #92400e;
 }
 
-#communicator-shell[data-theme='light'] .voice-ready-badge.is-ready {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .voice-ready-badge.is-ready {
   background: #dcfce7;
   border-color: #4ade80;
   color: #166534;
 }
 
 /* Contraste alto en botones semánticos y textos de todos los modales (Light Mode) */
-#communicator-shell[data-theme='light'] .push-modal__card .btn--danger,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--danger,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--danger,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--danger,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--danger,
@@ -1193,7 +1193,7 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--danger {
   font-weight: 700;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--danger:hover,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--danger:hover,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--danger:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--danger:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--danger:hover,
@@ -1202,7 +1202,7 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--danger:hover {
   color: #7f1d1d;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--emerald,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--emerald,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--emerald,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--emerald,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--emerald,
@@ -1214,7 +1214,7 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--emerald {
   box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--emerald:hover,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--emerald:hover,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--emerald:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--emerald:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--emerald:hover,
@@ -1223,7 +1223,7 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--emerald:hover {
   border-color: #047857;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--primary,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--primary,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--primary,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--primary,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--primary,
@@ -1234,14 +1234,14 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--primary {
   font-weight: 700;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .btn--primary:hover,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--primary:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--primary:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--primary:hover,
 body[data-comm-theme='light'] #comm-pin-modal .btn--primary:hover {
   background: #0369a1;
 }
 
-#communicator-shell[data-theme='light'] .push-modal__card .muted-text,
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .muted-text,
 body[data-comm-theme='light'] #comm-news-tv-modal .muted-text,
 body[data-comm-theme='light'] #comm-news-audio-modal .muted-text,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .muted-text,
@@ -1311,13 +1311,13 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
 }
 
 /* Botones de respuesta Sí/No en Pregunta de Familia (Light Mode) */
-#communicator-shell[data-theme='light'] .push-answer-btn--yes {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--yes {
   background: #dcfce7;
   border-color: #22c55e;
   color: #166534;
 }
 
-#communicator-shell[data-theme='light'] .push-answer-btn--no {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--no {
   background: #fee2e2;
   border-color: #f43f5e;
   color: #991b1b;
@@ -1326,14 +1326,14 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
 /* ==========================================================================
    Modo Organizar en vivo (reordenar y ocultar/mostrar tarjetas en Comunicador)
    ========================================================================== */
-#communicator-shell .chip-btn--organize {
+:is(#communicator-shell, .board-surface) .chip-btn--organize {
   position: relative;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
 }
 
-#communicator-shell .chip-btn__hold-fill {
+:is(#communicator-shell, .board-surface) .chip-btn__hold-fill {
   position: absolute;
   inset: 0;
   width: 0%;
@@ -1342,7 +1342,7 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   transition: width 0.04s linear;
 }
 
-#communicator-shell .chip-btn__content {
+:is(#communicator-shell, .board-surface) .chip-btn__content {
   position: relative;
   z-index: 1;
   display: inline-flex;
@@ -1350,13 +1350,13 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   gap: 6px;
 }
 
-#communicator-shell .chip-btn--organize.is-active {
+:is(#communicator-shell, .board-surface) .chip-btn--organize.is-active {
   background: #0284c7;
   border-color: #38bdf8;
   color: #ffffff;
 }
 
-#communicator-shell .comm-organize-bar {
+:is(#communicator-shell, .board-surface) .comm-organize-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1369,22 +1369,22 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   border: 1.5px solid rgba(56, 189, 248, 0.45);
 }
 
-#communicator-shell[data-theme='light'] .comm-organize-bar {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .comm-organize-bar {
   background: #e0f2fe;
   border-color: #7dd3fc;
 }
 
-#communicator-shell .comm-organize-bar[hidden] {
+:is(#communicator-shell, .board-surface) .comm-organize-bar[hidden] {
   display: none !important;
 }
 
-#communicator-shell .comm-organize-bar__info {
+:is(#communicator-shell, .board-surface) .comm-organize-bar__info {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-#communicator-shell .comm-organize-bar__title {
+:is(#communicator-shell, .board-surface) .comm-organize-bar__title {
   font-size: 0.96rem;
   font-weight: 700;
   color: var(--comm-text);
@@ -1393,25 +1393,25 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   gap: 7px;
 }
 
-#communicator-shell .comm-organize-bar__desc {
+:is(#communicator-shell, .board-surface) .comm-organize-bar__desc {
   font-size: 0.8rem;
   color: var(--comm-text-muted);
 }
 
-#communicator-shell .comm-organize-bar__actions {
+:is(#communicator-shell, .board-surface) .comm-organize-bar__actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-#communicator-shell #btn-comm-show-hidden.is-active {
+:is(#communicator-shell, .board-surface) #btn-comm-show-hidden.is-active {
   background: var(--comm-pill-active-bg);
   border-color: var(--comm-pill-active-border);
   color: var(--comm-pill-active-text);
 }
 
-#communicator-shell #btn-comm-organize-done {
+:is(#communicator-shell, .board-surface) #btn-comm-organize-done {
   background: #059669;
   border-color: #059669;
   color: #ffffff;
@@ -1420,38 +1420,38 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   padding: 8px 18px;
 }
 
-#communicator-shell #btn-comm-organize-done:hover {
+:is(#communicator-shell, .board-surface) #btn-comm-organize-done:hover {
   background: #047857;
 }
 
-#communicator-shell .aac-card-slot {
+:is(#communicator-shell, .board-surface) .aac-card-slot {
   position: relative;
   display: flex;
   flex-direction: column;
 }
 
-#communicator-shell .aac-card-slot .aac-card {
+:is(#communicator-shell, .board-surface) .aac-card-slot .aac-card {
   width: 100%;
   height: 100%;
   padding-top: 56px;
   cursor: default;
 }
 
-#communicator-shell .aac-card.is-organizing {
+:is(#communicator-shell, .board-surface) .aac-card.is-organizing {
   border-style: dashed;
   border-color: rgba(56, 189, 248, 0.55);
 }
 
-#communicator-shell .aac-card.is-organizing:hover {
+:is(#communicator-shell, .board-surface) .aac-card.is-organizing:hover {
   transform: none;
 }
 
-#communicator-shell .aac-card.is-card-hidden {
+:is(#communicator-shell, .board-surface) .aac-card.is-card-hidden {
   opacity: 0.45;
   filter: grayscale(0.5);
 }
 
-#communicator-shell .aac-card__org-controls {
+:is(#communicator-shell, .board-surface) .aac-card__org-controls {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -1463,7 +1463,7 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   gap: 6px;
 }
 
-#communicator-shell .aac-card__org-btn {
+:is(#communicator-shell, .board-surface) .aac-card__org-btn {
   flex: 1;
   height: 36px;
   border-radius: 10px;
@@ -1478,46 +1478,46 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
-#communicator-shell .aac-card__org-btn:hover:not(:disabled) {
+:is(#communicator-shell, .board-surface) .aac-card__org-btn:hover:not(:disabled) {
   background: #0284c7;
   border-color: #38bdf8;
   color: #ffffff;
 }
 
-#communicator-shell .aac-card__org-btn:active:not(:disabled) {
+:is(#communicator-shell, .board-surface) .aac-card__org-btn:active:not(:disabled) {
   transform: scale(0.94);
 }
 
-#communicator-shell .aac-card__org-btn:disabled {
+:is(#communicator-shell, .board-surface) .aac-card__org-btn:disabled {
   opacity: 0.32;
   cursor: not-allowed;
 }
 
-#communicator-shell .aac-card__org-btn--eye.is-hidden-state {
+:is(#communicator-shell, .board-surface) .aac-card__org-btn--eye.is-hidden-state {
   background: #e11d48;
   border-color: #fb7185;
   color: #ffffff;
 }
 
-#communicator-shell[data-theme='light'] .aac-card__org-btn {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card__org-btn {
   background: #f1f5f9;
   border-color: #cbd5e1;
   color: #0f172a;
 }
 
-#communicator-shell[data-theme='light'] .aac-card__org-btn:hover:not(:disabled) {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card__org-btn:hover:not(:disabled) {
   background: #0f172a;
   border-color: #0f172a;
   color: #ffffff;
 }
 
-#communicator-shell[data-theme='light'] .aac-card__org-btn--eye.is-hidden-state {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card__org-btn--eye.is-hidden-state {
   background: #fee2e2;
   border-color: #f87171;
   color: #991b1b;
 }
 
-#communicator-shell .aac-card__hidden-tag {
+:is(#communicator-shell, .board-surface) .aac-card__hidden-tag {
   position: absolute;
   bottom: 10px;
   right: 12px;
@@ -1533,27 +1533,27 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
 }
 
 /* Tocar para mover + Drag & Drop (feedback visual) */
-#communicator-shell .aac-card-slot .aac-card.is-organizing {
+:is(#communicator-shell, .board-surface) .aac-card-slot .aac-card.is-organizing {
   cursor: pointer;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #communicator-shell .aac-card-slot[draggable='true'] .aac-card.is-organizing {
+  :is(#communicator-shell, .board-surface) .aac-card-slot[draggable='true'] .aac-card.is-organizing {
     cursor: grab;
   }
-  #communicator-shell .aac-card-slot.is-dragging .aac-card {
+  :is(#communicator-shell, .board-surface) .aac-card-slot.is-dragging .aac-card {
     cursor: grabbing;
   }
 }
 
-#communicator-shell .aac-card-slot.is-move-source .aac-card {
+:is(#communicator-shell, .board-surface) .aac-card-slot.is-move-source .aac-card {
   border: 3px solid #0ea5e9;
   border-style: solid;
   box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.25), var(--comm-shadow-card-hover);
   transform: translateY(-3px);
 }
 
-#communicator-shell .aac-card-slot.is-move-source::after {
+:is(#communicator-shell, .board-surface) .aac-card-slot.is-move-source .aac-card::after {
   content: 'Seleccionada';
   position: absolute;
   bottom: 10px;
@@ -1569,22 +1569,119 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   color: #ffffff;
 }
 
-#communicator-shell .aac-card-slot.is-move-candidate .aac-card {
+:is(#communicator-shell, .board-surface) .aac-card-slot.is-move-candidate .aac-card {
   border-color: rgba(16, 185, 129, 0.6);
 }
 
-#communicator-shell .aac-card-slot.is-move-candidate .aac-card:hover {
+:is(#communicator-shell, .board-surface) .aac-card-slot.is-move-candidate .aac-card:hover {
   border-color: #10b981;
   box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
 }
 
-#communicator-shell .aac-card-slot.is-dragging {
+:is(#communicator-shell, .board-surface) .aac-card-slot.is-dragging {
   opacity: 0.4;
 }
 
-#communicator-shell .aac-card-slot.is-drop-target .aac-card {
+:is(#communicator-shell, .board-surface) .aac-card-slot.is-drop-target .aac-card {
   border: 3px solid #10b981;
   border-style: solid;
   box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.25);
   transform: scale(1.02);
+}
+
+/* ==========================================================================
+   ETAPA 2 — Pie de edición en el Tablero de Familia (editar / borrar / configurar)
+   ========================================================================== */
+:is(#communicator-shell, .board-surface) .aac-card-slot--editable {
+  gap: 8px;
+}
+
+:is(#communicator-shell, .board-surface) .aac-card__org-footer {
+  display: flex;
+  gap: 8px;
+}
+
+:is(#communicator-shell, .board-surface) .aac-card__org-action {
+  flex: 1;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--comm-border-strong);
+  background: var(--comm-pill-bg);
+  color: var(--comm-text);
+  font-family: 'Lexend', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+:is(#communicator-shell, .board-surface) .aac-card__org-action:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+:is(#communicator-shell, .board-surface) .aac-card__org-action--danger {
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, 0.5);
+}
+
+:is(#communicator-shell, .board-surface) .aac-card__org-action--danger:hover {
+  background: rgba(244, 63, 94, 0.14);
+  border-color: #f43f5e;
+  color: #f43f5e;
+}
+
+:is(#communicator-shell, .board-surface)[data-theme='light'] .aac-card__org-action--danger {
+  color: #be123c;
+}
+
+/* En Modo Organizar las tarjetas reservan un renglón inferior para las etiquetas "Oculta" / "Seleccionada" */
+:is(#communicator-shell, .board-surface) .aac-card.is-organizing {
+  padding-bottom: 38px;
+}
+
+/* Celular: pie de edición apilado y espacios más compactos para que nada se desborde */
+@media (max-width: 560px) {
+  :is(#communicator-shell, .board-surface) .aac-card__org-footer {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  :is(#communicator-shell, .board-surface) .aac-card__org-action {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  #family-board-surface {
+    padding: 10px;
+  }
+
+  #family-board-surface .cards-grid {
+    gap: 10px;
+  }
+}
+
+/* ==========================================================================
+   Superficie del Tablero dentro del panel de Familia
+   ========================================================================== */
+#family-board-surface {
+  min-height: 0;
+  padding: 16px;
+  margin: 8px 0 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+#family-board-surface .cards-grid {
+  gap: 14px;
 }

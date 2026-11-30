@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
   <link rel="stylesheet" href="./styles.css?v=71" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=78" />
-  <link rel="stylesheet" href="./family.css?v=80" />
+  <link rel="stylesheet" href="./communicator.css?v=82" />
+  <link rel="stylesheet" href="./family.css?v=82" />
 </head>
 <body>
 
@@ -679,9 +679,8 @@
       <!-- Sub-navegación del equipo -->
       <div class="family-tabs" role="tablist">
         <button type="button" class="category-pill is-active" data-fam-tab="live">🟢 En Vivo <span id="live-badge" class="tab-badge" hidden>0</span></button>
-        <button type="button" class="category-pill" data-fam-tab="cards">🗂️ Tarjetas y Voces</button>
+        <button type="button" class="category-pill" data-fam-tab="cards">🧩 Tablero</button>
         <button type="button" class="category-pill" data-fam-tab="questions">❓ Preguntas del Día</button>
-        <button type="button" class="category-pill" data-fam-tab="templates">📦 Plantillas</button>
         <button type="button" class="category-pill" data-fam-tab="history">🕒 Historial</button>
         <button type="button" class="category-pill" data-fam-tab="settings">⚙️ Ajustes Generales</button>
       </div>
@@ -766,10 +765,15 @@
 
       <!-- Sub-vista 1: Tarjetas y Notas de Voz -->
       <section id="fam-view-cards" class="tab-view" hidden>
+        <div id="card-editor-modal" class="push-modal card-editor-modal" role="dialog" aria-modal="true" aria-labelledby="form-title" hidden>
+        <div class="push-modal__card">
         <form id="card-form" class="panel">
           <div class="ask-setup__header" style="margin-bottom: 14px;">
             <h2 id="form-title" class="panel__title" style="margin: 0;">Nueva Tarjeta</h2>
-            <button type="submit" class="btn btn--emerald btn--sm">💾 Guardar tarjeta</button>
+            <div class="form-actions__buttons">
+              <button type="button" id="btn-close-card-editor" class="btn btn--ghost btn--sm" aria-label="Cerrar editor de tarjeta">✕ Cerrar</button>
+              <button type="submit" class="btn btn--emerald btn--sm">💾 Guardar tarjeta</button>
+            </div>
           </div>
           <input type="hidden" id="card-id" value="" />
 
@@ -854,57 +858,54 @@
             <button type="submit" class="btn btn--emerald">Guardar tarjeta</button>
           </div>
         </form>
+        </div>
+        </div>
 
-        <div class="panel">
-          <div class="cards-board-header">
+        <div class="panel board-panel">
+          <div class="board-panel__head">
             <div>
-              <h2 class="panel__title" style="margin: 0;">Organizar Tarjetas (<span id="cards-count">0</span>)</h2>
-              <p class="muted-text" style="margin: 4px 0 0; font-size: 0.82rem;">
-                Arrastrá tarjetas entre columnas o tocá <strong>Ocultar / Mostrar</strong> sin borrarlas. Se sincroniza al instante en el Comunicador.
-              </p>
+              <h2 class="panel__title" style="margin: 0;">Tablero del Comunicador</h2>
+              <p id="family-board-summary" class="muted-text" style="margin: 4px 0 0; font-size: 0.85rem;">Cargando tarjetas…</p>
             </div>
+            <button type="button" id="btn-new-card" class="btn btn--emerald">＋ Nueva tarjeta</button>
           </div>
+
+          <p id="family-board-help" class="board-help">
+            Tocá una tarjeta y después el lugar donde la querés. En PC también podés arrastrarla. Con el ojo la ocultás o la mostrás, y con ✏️ la editás. Se ve igual que en el Comunicador y se sincroniza al instante.
+          </p>
 
           <div class="cards-search-row">
             <input id="manage-cards-search" type="text" class="input" placeholder="🔍 Buscar tarjeta..." autocomplete="off" />
           </div>
 
-          <div class="cards-action-order-row">
-            <div class="pin-row" style="flex-wrap: wrap;">
-              <button type="button" id="btn-show-all-cards" class="btn btn--ghost btn--sm">👁️ Hacer visibles todas</button>
-              <button type="button" id="btn-hide-all-cards" class="btn btn--danger btn--sm">🙈 Ocultar todas las tarjetas</button>
-            </div>
-            <div id="manage-cat-order-bar" class="cat-order-bar" aria-label="Arrastrá las categorías para elegir su orden en el Comunicador" title="Arrastrá horizontalmente para ordenar las categorías en el Comunicador"></div>
+          <div id="family-board-cats" class="board-cats" role="group" aria-label="Filtrar tarjetas por categoría"></div>
+
+          <div id="family-board-surface" class="board-surface" data-theme="dark">
+            <div id="family-cards-grid" class="cards-grid"></div>
           </div>
 
-          <div class="cards-split-grid">
-            <!-- Columna 1: Visibles en el Comunicador -->
-            <div id="dropzone-visible" class="cards-dropzone cards-dropzone--visible" data-drop-target="visible">
-              <div class="cards-dropzone__head">
-                <span>👁️ Visibles en el Comunicador</span>
-                <span id="visible-cards-count" class="stitch-pill stitch-pill--green">0</span>
+          <details class="board-more">
+            <summary>Más opciones del tablero</summary>
+            <div class="board-more__body">
+              <div class="pin-row" style="flex-wrap: wrap;">
+                <button type="button" id="btn-show-all-cards" class="btn btn--ghost btn--sm">👁️ Hacer visibles todas</button>
+                <button type="button" id="btn-hide-all-cards" class="btn btn--danger btn--sm">🙈 Ocultar todas las tarjetas</button>
               </div>
-              <div class="cards-col-bulkbar">
-                <button type="button" id="btn-select-all-visible" class="btn btn--ghost btn--sm">☑️ Sel. todas</button>
-                <button type="button" id="btn-move-selected-hide" class="btn btn--accent btn--sm" hidden>🙈 Ocultar seleccionadas (0)</button>
-              </div>
-              <div id="manage-visible-list" class="manage-list cards-dropzone__list"></div>
+              <p class="muted-text" style="margin: 14px 0 6px; font-size: 0.82rem;">
+                Orden de las categorías en el Comunicador (arrastrá para cambiarlo):
+              </p>
+              <div id="manage-cat-order-bar" class="cat-order-bar" aria-label="Arrastrá las categorías para elegir su orden en el Comunicador" title="Arrastrá horizontalmente para ordenar las categorías en el Comunicador"></div>
             </div>
-
-            <!-- Columna 2: Ocultas / Guardadas -->
-            <div id="dropzone-hidden" class="cards-dropzone cards-dropzone--hidden" data-drop-target="hidden">
-              <div class="cards-dropzone__head">
-                <span>🙈 Ocultas / Guardadas</span>
-                <span id="hidden-cards-count" class="stitch-pill stitch-pill--sky">0</span>
-              </div>
-              <div class="cards-col-bulkbar">
-                <button type="button" id="btn-select-all-hidden" class="btn btn--ghost btn--sm">☑️ Sel. todas</button>
-                <button type="button" id="btn-move-selected-show" class="btn btn--emerald btn--sm" hidden>👁️ Mostrar seleccionadas (0)</button>
-              </div>
-              <div id="manage-hidden-list" class="manage-list cards-dropzone__list"></div>
-            </div>
-          </div>
+          </details>
         </div>
+
+        <details class="panel board-packs">
+          <summary class="board-packs__summary">📦 Agregar tarjetas desde un pack</summary>
+          <p class="muted-text" style="margin: 10px 0 14px;">
+            Importá paquetes de tarjetas listos para usar con un toque, sin borrar ni duplicar las actuales.
+          </p>
+          <div id="templates-grid" class="templates-grid"></div>
+        </details>
       </section>
 
       <!-- Sub-vista 2: Preguntas Rápidas del Día -->
@@ -997,17 +998,6 @@
           </div>
           <div id="manage-questions-list" class="manage-list"></div>
         </div>
-      </section>
-
-      <!-- Sub-vista 2b: Plantillas (Packs de tarjetas) -->
-      <section id="fam-view-templates" class="tab-view" hidden>
-        <div class="templates-header">
-          <h2 class="section-title">Plantillas de Tarjetas</h2>
-          <p class="muted-text">
-            Importá paquetes de tarjetas listos para usar con un toque, sin borrar ni duplicar las actuales.
-          </p>
-        </div>
-        <div id="templates-grid" class="templates-grid"></div>
       </section>
 
       <!-- Sub-vista 3: Historial Simple de Uso -->
@@ -1894,6 +1884,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=80"></script>
+  <script type="module" src="./app.js?v=82"></script>
 </body>
 </html>
