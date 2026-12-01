@@ -1070,6 +1070,19 @@ body[data-comm-theme='light'] {
   margin-bottom: 10px;
 }
 
+.board-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#family-shell #btn-family-show-hidden.is-active {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+}
+
 .board-help {
   margin: 0 0 14px;
   padding: 10px 14px;
@@ -1146,8 +1159,11 @@ body[data-comm-theme='light'] {
 }
 
 @media (max-width: 560px) {
-  .board-panel__head .btn {
+  .board-panel__actions {
     width: 100%;
+  }
+  .board-panel__head .btn {
+    flex: 1;
   }
 }
 
@@ -1466,6 +1482,12 @@ body[data-comm-theme='light'] {
   background-color: #e0f2fe;
   border-color: #0284c7;
   color: #0369a1;
+}
+
+#family-shell[data-theme='light'] #btn-family-show-hidden.is-active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
 }
 
 /* Secciones numeradas y subtarjetas en Ajustes Generales */

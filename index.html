@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
   <link rel="stylesheet" href="./styles.css?v=71" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=83" />
-  <link rel="stylesheet" href="./family.css?v=83" />
+  <link rel="stylesheet" href="./communicator.css?v=84" />
+  <link rel="stylesheet" href="./family.css?v=84" />
 </head>
 <body>
 
@@ -410,7 +410,7 @@
             <span id="comm-organize-desc" class="comm-organize-bar__desc">Tocá una tarjeta y después el lugar donde la querés. En PC también podés arrastrarla. El ojo la oculta o la muestra.</span>
           </div>
           <div class="comm-organize-bar__actions">
-            <button type="button" id="btn-comm-show-hidden" class="chip-btn" aria-pressed="false">
+            <button type="button" id="btn-comm-show-hidden" class="chip-btn is-active" aria-pressed="true">
               <i class="fa-solid fa-eye" aria-hidden="true"></i> <span id="comm-hidden-count-label">Ver ocultas</span>
             </button>
             <button type="button" id="btn-comm-organize-done" class="btn btn--emerald btn--sm">
@@ -868,7 +868,7 @@
               <h2 class="panel__title" style="margin: 0;">Tablero del Comunicador</h2>
               <p id="family-board-summary" class="muted-text" style="margin: 4px 0 0; font-size: 0.85rem;">Cargando tarjetas…</p>
             </div>
-            <button type="button" id="btn-new-card" class="btn btn--emerald">＋ Nueva tarjeta</button>
+            <div class="board-panel__actions"><button type="button" id="btn-family-show-hidden" class="chip-btn is-active" aria-pressed="true"><i class="fa-solid fa-eye" aria-hidden="true"></i> <span id="family-hidden-count-label">Ver ocultas</span></button><button type="button" id="btn-new-card" class="btn btn--emerald">＋ Nueva tarjeta</button></div>
           </div>
 
           <p id="family-board-help" class="board-help">
@@ -1885,6 +1885,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=83"></script>
+  <script type="module" src="./app.js?v=84"></script>
 </body>
 </html>

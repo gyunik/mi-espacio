@@ -1595,6 +1595,9 @@ body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn--no .push-a
 /* Tocar para mover + Drag & Drop (feedback visual) */
 :is(#communicator-shell, .board-surface) .aac-card-slot .aac-card.is-organizing {
   cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1611,6 +1614,7 @@ body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn--no .push-a
   border-style: solid;
   box-shadow: 0 0 0 5px rgba(14, 165, 233, 0.25), var(--comm-shadow-card-hover);
   transform: translateY(-3px);
+  touch-action: none;
 }
 
 :is(#communicator-shell, .board-surface) .aac-card-slot.is-move-source .aac-card::after {
@@ -1627,6 +1631,7 @@ body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn--no .push-a
   letter-spacing: 0.04em;
   background: #0284c7;
   color: #ffffff;
+  pointer-events: none;
 }
 
 :is(#communicator-shell, .board-surface) .aac-card-slot.is-move-candidate .aac-card {

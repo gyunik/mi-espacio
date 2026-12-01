@@ -217,9 +217,10 @@ const state = {
   famTab: 'live',
   activeCategory: 'all',
   familyCategory: 'all',
+  familyShowHidden: true,
   familyMoveSourceId: null,
   organizeMode: false,
-  showHiddenInOrganize: false,
+  showHiddenInOrganize: true,
   organizeMoveSourceId: null,
   phraseTokens: [],
   ask: {
@@ -443,6 +444,8 @@ function cacheDom() {
   dom.cardEditorModal = document.getElementById('card-editor-modal');
   dom.btnCloseCardEditor = document.getElementById('btn-close-card-editor');
   dom.btnNewCard = document.getElementById('btn-new-card');
+  dom.btnFamilyShowHidden = document.getElementById('btn-family-show-hidden');
+  dom.familyHiddenCountLabel = document.getElementById('family-hidden-count-label');
   dom.familyCardsGrid = document.getElementById('family-cards-grid');
   dom.familyBoardSurface = document.getElementById('family-board-surface');
   dom.familyBoardCats = document.getElementById('family-board-cats');
@@ -3029,7 +3032,7 @@ function bindCommOrganizeMode() {
 
   const exitOrganizeMode = () => {
     state.organizeMode = false;
-    state.showHiddenInOrganize = false;
+    state.showHiddenInOrganize = true;
     state.organizeMoveSourceId = null;
     updateOrganizeUI();
     renderCardsGrid();
@@ -3168,6 +3171,17 @@ async function toggleBoardItemHidden(boardId) {
   state.cards = state.cards.map((c) => (c.id === boardId ? updated : c));
   renderCardsGrid();
   renderManageCardsList();
+}
+
+function isPredefinedBoardCard(card) {
+  if (!card) return false;
+  const id = String(card.id || '');
+  return (
+    id.startsWith('tpl-') ||
+    id.startsWith('sys:') ||
+    card.authorRole === 'template' ||
+    card.authorRole === 'system'
+  );
 }
 
 function renderBoardInto(cfg) {
@@ -3748,7 +3762,7 @@ function renderBoardInto(cfg) {
     empty.className = 'empty-state';
     empty.textContent =
       totalHiddenInCat > 0
-        ? 'Todas las tarjetas de esta categoría están ocultas. Activá "Ver ocultas" en Modo Organizar para restaurarlas.'
+        ? 'Todas las tarjetas de esta categoría están ocultas. Activá "Ver ocultas" para verlas y restaurarlas.'
         : 'No hay tarjetas visibles en esta categoría.';
     gridEl.appendChild(empty);
     return;
@@ -3765,15 +3779,141 @@ function renderBoardInto(cfg) {
     const boardId = cardEl.dataset.boardId || '';
     const isHidden = cardEl.dataset.boardHidden === 'true';
 
-    // Bloquear clic normal de la tarjeta mientras se organiza y usarlo para "Tocar para mover"
+    // Bloquear clic normal de la tarjeta mientras se organiza y usar "Tocar para mover" / arrastre táctil
     cardEl.classList.add('is-organizing');
     if (isHidden) cardEl.classList.add('is-card-hidden');
+
+    const slot = document.createElement('div');
+    slot.className = `aac-card-slot ${isHidden ? 'is-card-hidden' : ''}`;
+    slot.dataset.boardId = boardId;
+    if (getMoveSource() === boardId) {
+      slot.classList.add('is-move-source');
+    } else if (getMoveSource()) {
+      slot.classList.add('is-move-candidate');
+    }
+
+    let suppressNextClick = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isTouchDragging = false;
+    let holdDragTimer = null;
+    let activeDropTargetId = null;
+
+    const clearTouchDragState = () => {
+      if (holdDragTimer) {
+        clearTimeout(holdDragTimer);
+        holdDragTimer = null;
+      }
+      slot.classList.remove('is-dragging');
+      gridEl
+        .querySelectorAll('.aac-card-slot.is-drop-target')
+        .forEach((el) => el.classList.remove('is-drop-target'));
+    };
+
+    cardEl.addEventListener(
+      'touchstart',
+      (e) => {
+        if (!organizeMode || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        isTouchDragging = false;
+        activeDropTargetId = null;
+
+        if (getMoveSource() !== boardId) {
+          holdDragTimer = setTimeout(() => {
+            holdDragTimer = null;
+            isTouchDragging = true;
+            slot.classList.add('is-dragging', 'is-move-source');
+            if (typeof navigator !== 'undefined' && navigator.vibrate) {
+              navigator.vibrate(15);
+            }
+          }, 220);
+        }
+      },
+      { passive: true }
+    );
+
+    cardEl.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!organizeMode || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const dist = Math.hypot(touch.clientX - touchStartX, touch.clientY - touchStartY);
+
+        if (!isTouchDragging) {
+          if (getMoveSource() === boardId && dist > 8) {
+            isTouchDragging = true;
+            slot.classList.add('is-dragging');
+          } else {
+            if (dist > 10 && holdDragTimer) {
+              clearTimeout(holdDragTimer);
+              holdDragTimer = null;
+            }
+            return;
+          }
+        }
+
+        e.preventDefault();
+        const hit = document.elementFromPoint(touch.clientX, touch.clientY);
+        const targetSlot = hit?.closest?.('.aac-card-slot');
+        gridEl
+          .querySelectorAll('.aac-card-slot.is-drop-target')
+          .forEach((el) => el.classList.remove('is-drop-target'));
+
+        if (
+          targetSlot &&
+          gridEl.contains(targetSlot) &&
+          targetSlot.dataset.boardId &&
+          targetSlot.dataset.boardId !== boardId
+        ) {
+          targetSlot.classList.add('is-drop-target');
+          activeDropTargetId = targetSlot.dataset.boardId;
+        } else {
+          activeDropTargetId = null;
+        }
+      },
+      { passive: false }
+    );
+
+    const finishTouchDrag = (e, cancelled) => {
+      if (holdDragTimer) {
+        clearTimeout(holdDragTimer);
+        holdDragTimer = null;
+      }
+      if (!isTouchDragging) return;
+      const dropTarget = activeDropTargetId;
+      const wasSelected = getMoveSource() === boardId;
+      isTouchDragging = false;
+      activeDropTargetId = null;
+      suppressNextClick = true;
+      setTimeout(() => {
+        suppressNextClick = false;
+      }, 350);
+      clearTouchDragState();
+      if (!wasSelected) slot.classList.remove('is-move-source');
+      if (cancelled) return;
+      if (e.cancelable) e.preventDefault();
+
+      if (dropTarget && dropTarget !== boardId) {
+        setMoveSource(null);
+        reorderBoardItemTo(boardId, dropTarget, orderedVisibleIds);
+      } else if (!wasSelected) {
+        setMoveSource(boardId);
+        cfg.rerender();
+      }
+    };
+
+    cardEl.addEventListener('touchend', (e) => finishTouchDrag(e, false));
+    cardEl.addEventListener('touchcancel', (e) => finishTouchDrag(e, true));
+
     cardEl.addEventListener(
       'click',
       (e) => {
         if (!organizeMode) return;
         e.preventDefault();
         e.stopImmediatePropagation();
+        if (suppressNextClick) return;
         const source = getMoveSource();
         if (!source) {
           setMoveSource(boardId);
@@ -3788,14 +3928,6 @@ function renderBoardInto(cfg) {
       },
       true
     );
-
-    const slot = document.createElement('div');
-    slot.className = `aac-card-slot ${isHidden ? 'is-card-hidden' : ''}`;
-    if (getMoveSource() === boardId) {
-      slot.classList.add('is-move-source');
-    } else if (getMoveSource()) {
-      slot.classList.add('is-move-candidate');
-    }
 
     // Drag & Drop nativo (solo Desktop con mouse; en táctil se usa "Tocar para mover")
     slot.draggable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -3902,25 +4034,29 @@ function renderBoardInto(cfg) {
             startEditingCard(boardCard);
           });
 
-          const btnDel = document.createElement('button');
-          btnDel.type = 'button';
-          btnDel.className = 'aac-card__org-action aac-card__org-action--danger';
-          btnDel.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i> Borrar';
-          btnDel.addEventListener('click', async (e) => {
-            e.stopPropagation();
-            const ok = await askConfirm({
-              title: '¿Eliminar tarjeta?',
-              message: `¿Seguro que querés eliminar definitivamente «${boardCard.text}»? Esta acción no se puede deshacer (si solo querés sacarla del Comunicador, usá el ojo para ocultarla).`,
-              confirmText: 'Sí, eliminar',
-              danger: true
-            });
-            if (!ok) return;
-            state.cards = state.cards.filter((c) => c.id !== boardCard.id);
-            renderAllViews();
-            await removeCard(boardCard.id);
-          });
+          footer.append(btnEdit);
 
-          footer.append(btnEdit, btnDel);
+          if (!isPredefinedBoardCard(boardCard)) {
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'aac-card__org-action aac-card__org-action--danger';
+            btnDel.innerHTML = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i> Borrar';
+            btnDel.addEventListener('click', async (e) => {
+              e.stopPropagation();
+              const ok = await askConfirm({
+                title: '¿Eliminar tarjeta?',
+                message: `¿Seguro que querés eliminar definitivamente «${boardCard.text}»? Esta acción no se puede deshacer (si solo querés sacarla del Comunicador, usá el ojo para ocultarla).`,
+                confirmText: 'Sí, eliminar',
+                danger: true
+              });
+              if (!ok) return;
+              state.cards = state.cards.filter((c) => c.id !== boardCard.id);
+              renderAllViews();
+              await removeCard(boardCard.id);
+            });
+
+            footer.append(btnDel);
+          }
         }
       }
       slot.appendChild(footer);
@@ -3992,31 +4128,39 @@ function renderFamilyBoardCategories() {
 function renderFamilyBoard() {
   if (!dom.familyCardsGrid) return;
   renderFamilyBoardCategories();
+  if (dom.btnFamilyShowHidden) {
+    dom.btnFamilyShowHidden.classList.toggle('is-active', state.familyShowHidden);
+    dom.btnFamilyShowHidden.setAttribute('aria-pressed', String(state.familyShowHidden));
+  }
   renderBoardInto({
     target: dom.familyCardsGrid,
     category: state.familyCategory,
     query: (dom.manageCardsSearch?.value || '').trim(),
     organize: true,
-    includeHidden: true,
+    includeHidden: state.familyShowHidden,
     allowEdit: true,
     getMoveSource: () => state.familyMoveSourceId,
     setMoveSource: (v) => {
       state.familyMoveSourceId = v;
     },
     rerender: renderFamilyBoard,
-    onMeta: ({ hasMoveSource }) => {
+    onMeta: ({ hiddenCount, hasMoveSource }) => {
       const hiddenAac = state.cards.filter((c) => c.hidden).length;
       const hiddenSys = Array.isArray(state.settings.hiddenSystemCards)
         ? state.settings.hiddenSystemCards.length
         : 0;
+      if (dom.familyHiddenCountLabel) {
+        dom.familyHiddenCountLabel.textContent =
+          hiddenCount > 0 ? `Ver ocultas (${hiddenCount})` : 'Ver ocultas';
+      }
       if (dom.familyBoardSummary) {
         const hiddenTotal = hiddenAac + hiddenSys;
         dom.familyBoardSummary.textContent = `${state.cards.length} tarjetas propias · ${hiddenTotal} ocultas`;
       }
       if (dom.familyBoardHelp) {
         dom.familyBoardHelp.textContent = hasMoveSource
-          ? '👉 Ahora tocá la tarjeta en cuyo lugar querés ponerla (o tocála de nuevo para cancelar).'
-          : 'Tocá una tarjeta y después el lugar donde la querés. En PC también podés arrastrarla. Con el ojo la ocultás o la mostrás, y con ✏️ la editás. Se ve igual que en el Comunicador y se sincroniza al instante.';
+          ? '👉 Ahora tocá o arrastrá hacia la tarjeta en cuyo lugar querés ponerla (o tocála de nuevo para cancelar).'
+          : 'Tocá una tarjeta y después el lugar donde la querés (en PC o celular también podés arrastrarla). Con el ojo la ocultás o la mostrás, y con ✏️ la editás. Se ve igual que en el Comunicador y se sincroniza al instante.';
       }
     }
   });
@@ -5153,7 +5297,7 @@ function bindFamilyMode() {
       audioData: state.form.audioData,
       hidden: Boolean(existingCard?.hidden),
       order: typeof existingCard?.order === 'number' ? existingCard.order : undefined,
-      authorRole: 'family'
+      authorRole: existingCard?.authorRole || 'family'
     });
 
     const idx = state.cards.findIndex((c) => c.id === saved.id);
@@ -5181,6 +5325,11 @@ function bindFamilyMode() {
     openCardEditor();
   });
   dom.btnCloseCardEditor?.addEventListener('click', resetCardForm);
+  dom.btnFamilyShowHidden?.addEventListener('click', () => {
+    state.familyShowHidden = !state.familyShowHidden;
+    state.familyMoveSourceId = null;
+    renderFamilyBoard();
+  });
   dom.btnShowAllCards?.addEventListener('click', async () => {
     const ids = state.cards.filter((c) => c.hidden).map((c) => c.id);
     if (ids.length === 0) return;
