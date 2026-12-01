@@ -16,10 +16,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/logo-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
-  <link rel="stylesheet" href="./styles.css?v=71" />
+  <link rel="stylesheet" href="./styles.css?v=85" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=84" />
-  <link rel="stylesheet" href="./family.css?v=84" />
+  <link rel="stylesheet" href="./communicator.css?v=85" />
+  <link rel="stylesheet" href="./family.css?v=85" />
 </head>
 <body>
 
@@ -1012,569 +1012,584 @@
         </div>
       </section>
 
-      <!-- Sub-vista 4: Ajustes Generales (Diseño Stitch Accesible y Simplificado) -->
+      <!-- Sub-vista 4: Ajustes Generales (Sub-pestañas limpias y accesibles) -->
       <section id="fam-view-settings" class="tab-view" hidden>
-        <!-- SECCIÓN 1: Voz que hablará por tu familiar -->
-        <div class="stitch-section">
-          <div class="stitch-section__head">
-            <h2 class="stitch-section__title">
-              <span class="stitch-num stitch-num--sky">1</span>
-              <span>Voz que hablará por tu familiar</span>
-            </h2>
-            <p class="stitch-section__sub">
-              Configurá la entonación y velocidad para que se sienta natural, clara y sin estrés.
-            </p>
-          </div>
+        <div class="settings-subtabs" role="tablist" aria-label="Secciones de Ajustes Generales">
+          <button type="button" class="settings-subtab is-active" data-settings-tab="voice" role="tab" aria-selected="true">
+            🗣️ Voz y Apariencia
+          </button>
+          <button type="button" class="settings-subtab" data-settings-tab="assist" role="tab" aria-selected="false">
+            📻 Música, Clima y Medios
+          </button>
+          <button type="button" class="settings-subtab" data-settings-tab="safety" role="tab" aria-selected="false">
+            🔒 Contactos y Seguridad
+          </button>
+        </div>
 
-          <div class="stitch-grid-12">
-            <!-- Columna izquierda: Selector de voz + Consejo familiar -->
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-              <label for="setting-voice" class="field-label">Seleccioná la voz en español:</label>
-              <div class="pin-row">
-                <select id="setting-voice" class="select" style="flex: 1;">
-                  <option value="">Automática (es-AR / Latino)</option>
-                </select>
-                <button type="button" id="btn-test-setting-voice" class="btn btn--ghost btn--sm" style="white-space: nowrap;">
-                  🔊 Escuchar prueba
-                </button>
+        <!-- SUB-PESTAÑA 1: Voz y Apariencia -->
+        <div id="settings-panel-voice" class="settings-subpanel">
+          <div class="stitch-section">
+            <div class="stitch-section__head">
+              <h2 class="stitch-section__title">
+                <span class="stitch-num stitch-num--sky">1</span>
+                <span>Voz que hablará por tu familiar</span>
+              </h2>
+              <p class="stitch-section__sub">
+                Configurá la entonación, velocidad y apariencia visual para que sea clara y sin estrés.
+              </p>
+            </div>
+
+            <div class="stitch-grid-12">
+              <!-- Columna izquierda: Selector de voz + Consejo familiar -->
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <label for="setting-voice" class="field-label">Seleccioná la voz en español:</label>
+                <div class="pin-row">
+                  <select id="setting-voice" class="select" style="flex: 1;">
+                    <option value="">Automática (es-AR / Latino)</option>
+                  </select>
+                  <button type="button" id="btn-test-setting-voice" class="btn btn--ghost btn--sm" style="white-space: nowrap;">
+                    🔊 Escuchar prueba
+                  </button>
+                </div>
+                <div class="stitch-tip">
+                  💡 <strong>Consejo familiar:</strong> La voz "Elena" (en Microsoft Edge) o "Google español de Estados Unidos" (en Chrome) suelen percibirse con mayor calidez por adultos mayores y chicos sensibles a tonos robóticos.
+                </div>
               </div>
-              <div class="stitch-tip">
-                💡 <strong>Consejo familiar:</strong> La voz "Elena" (en Microsoft Edge) o "Google español de Estados Unidos" (en Chrome) suelen percibirse con mayor calidez por adultos mayores y chicos sensibles a tonos robóticos.
+
+              <!-- Columna derecha: Velocidad al hablar + presets -->
+              <div class="stitch-subcard">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                  <label for="setting-rate" class="stitch-inline-label">Velocidad al hablar:</label>
+                  <span id="rate-value" class="stitch-badge-val">0.95x</span>
+                </div>
+                <input id="setting-rate" type="range" min="0.75" max="1.15" step="0.05" value="0.95" class="range-input" />
+                <div class="stitch-speed-presets" role="group" aria-label="Velocidad rápida">
+                  <button type="button" class="stitch-speed-btn" data-speed-preset="0.80">Despacio</button>
+                  <button type="button" class="stitch-speed-btn is-active" data-speed-preset="0.95">Ideal</button>
+                  <button type="button" class="stitch-speed-btn" data-speed-preset="1.15">Rápido</button>
+                </div>
+                <span class="muted-text" style="font-size: 0.76rem;">Una velocidad pausada facilita la comprensión auditiva.</span>
               </div>
             </div>
 
-            <!-- Columna derecha: Velocidad al hablar + presets -->
-            <div class="stitch-subcard">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                <label for="setting-rate" class="stitch-inline-label">Velocidad al hablar:</label>
-                <span id="rate-value" class="stitch-badge-val">0.95x</span>
-              </div>
-              <input id="setting-rate" type="range" min="0.75" max="1.15" step="0.05" value="0.95" class="range-input" />
-              <div class="stitch-speed-presets" role="group" aria-label="Velocidad rápida">
-                <button type="button" class="stitch-speed-btn" data-speed-preset="0.80">Despacio</button>
-                <button type="button" class="stitch-speed-btn is-active" data-speed-preset="0.95">Ideal</button>
-                <button type="button" class="stitch-speed-btn" data-speed-preset="1.15">Rápido</button>
-              </div>
-              <span class="muted-text" style="font-size: 0.76rem;">Una velocidad pausada facilita la comprensión auditiva.</span>
-            </div>
-          </div>
-
-          <!-- Toggles visuales del Comunicador -->
-          <div class="stitch-toggle-grid">
-            <label class="stitch-toggle-card" for="setting-phrase-bar">
-              <input id="setting-phrase-bar" type="checkbox" checked />
-              <div>
-                <span class="stitch-toggle-card__title">Mostrar tira superior de frase ("Mi Voz")</span>
-                <span class="stitch-toggle-card__desc">Permite acumular varias tarjetas para armar oraciones (ideal TEA). En Persona Mayor conviene desactivarla para ganar espacio.</span>
-              </div>
-            </label>
-
-            <label class="stitch-toggle-card" for="setting-quick-bar">
-              <input id="setting-quick-bar" type="checkbox" checked />
-              <div>
-                <span class="stitch-toggle-card__title">Mostrar barra rápida superior (SÍ / NO / NO ENTIENDO / ESPERA)</span>
-                <span class="stitch-toggle-card__desc">Botones fijos para responder en persona (activo por defecto en TEA; oculto en Persona Mayor para ganar espacio).</span>
-              </div>
-            </label>
-
-            <div class="stitch-toggle-card" style="flex-direction: column; gap: 10px; cursor: default;">
-              <div>
-                <span class="stitch-toggle-card__title">Tema visual (Claro / Oscuro)</span>
-                <span class="stitch-toggle-card__desc">Elegí entre claro cálido (ideal de día y para personas mayores) u oscuro cálido (descanso visual). Aplica a Familia y Comunicador.</span>
-              </div>
-              <select id="setting-comm-theme" class="select" aria-label="Tema visual del Comunicador" style="width: 100%; font-size: 0.84rem;">
-                <option value="light">☀️ Claro cálido (fondo marfil, tarjetas blancas)</option>
-                <option value="dark">🌙 Oscuro cálido (descanso visual / noche)</option>
-              </select>
-            </div>
-
-            <div class="stitch-toggle-card" style="flex-direction: column; gap: 10px; cursor: default;">
-              <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; width: 100%;" for="setting-teen-voice-msg">
-                <input id="setting-teen-voice-msg" type="checkbox" checked />
+            <!-- Toggles visuales del Comunicador -->
+            <div class="stitch-toggle-grid">
+              <label class="stitch-toggle-card" for="setting-phrase-bar">
+                <input id="setting-phrase-bar" class="stitch-switch" type="checkbox" checked />
                 <div>
-                  <span class="stitch-toggle-card__title">Mostrar tarjeta "🎙️ Hablar a Familia"</span>
-                  <span class="stitch-toggle-card__desc">Tarjeta grande en la grilla para mandar un mensaje hablado corto a la familia con 1 toque.</span>
+                  <span class="stitch-toggle-card__title">Mostrar tira superior de frase ("Mi Voz")</span>
+                  <span class="stitch-toggle-card__desc">Permite acumular varias tarjetas para armar oraciones (ideal TEA). En Persona Mayor conviene desactivarla para ganar espacio.</span>
                 </div>
               </label>
-              <select id="setting-teen-voice-mode" class="select" aria-label="Modo de Hablar a Familia" style="width: 100%; font-size: 0.84rem;">
-                <option value="audio">🎙️ Nota de voz (audio real + barras animadas)</option>
-                <option value="transcript">🗣️ Voz a texto (transcripción en vivo en pantalla)</option>
-              </select>
+
+              <label class="stitch-toggle-card" for="setting-quick-bar">
+                <input id="setting-quick-bar" class="stitch-switch" type="checkbox" checked />
+                <div>
+                  <span class="stitch-toggle-card__title">Mostrar barra rápida superior (SÍ / NO / NO ENTIENDO / ESPERA)</span>
+                  <span class="stitch-toggle-card__desc">Botones fijos para responder en persona (activo por defecto en TEA; oculto en Persona Mayor para ganar espacio).</span>
+                </div>
+              </label>
+
+              <label class="stitch-toggle-card" for="setting-large-text">
+                <input id="setting-large-text" class="stitch-switch" type="checkbox" aria-label="Activar letra gigante y alto contraste" />
+                <div>
+                  <span class="stitch-toggle-card__title">Aa Letra Gigante y Alto Contraste</span>
+                  <span class="stitch-toggle-card__desc">Amplía el texto de las tarjetas y refuerza bordes en el Comunicador para facilitar la lectura.</span>
+                </div>
+              </label>
+
+              <div class="stitch-toggle-card" style="flex-direction: column; gap: 10px; cursor: default;">
+                <div>
+                  <span class="stitch-toggle-card__title">Tema visual (Claro / Oscuro)</span>
+                  <span class="stitch-toggle-card__desc">Elegí entre claro cálido (ideal de día y para personas mayores) u oscuro cálido (descanso visual). Aplica a Familia y Comunicador.</span>
+                </div>
+                <select id="setting-comm-theme" class="select" aria-label="Tema visual del Comunicador" style="width: 100%; font-size: 0.84rem;">
+                  <option value="light">☀️ Claro cálido (fondo marfil, tarjetas blancas)</option>
+                  <option value="dark">🌙 Oscuro cálido (descanso visual / noche)</option>
+                </select>
+              </div>
+
+              <div class="stitch-toggle-card stitch-span-2" style="flex-direction: column; gap: 10px; cursor: default;">
+                <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; width: 100%;" for="setting-teen-voice-msg">
+                  <input id="setting-teen-voice-msg" class="stitch-switch" type="checkbox" checked />
+                  <div>
+                    <span class="stitch-toggle-card__title">Mostrar tarjeta "🎙️ Hablar a Familia"</span>
+                    <span class="stitch-toggle-card__desc">Tarjeta grande en la grilla para mandar un mensaje hablado corto a la familia con 1 toque.</span>
+                  </div>
+                </label>
+                <select id="setting-teen-voice-mode" class="select" aria-label="Modo de Hablar a Familia" style="width: 100%; font-size: 0.84rem;">
+                  <option value="audio">🎙️ Nota de voz (audio real + barras animadas)</option>
+                  <option value="transcript">🗣️ Voz a texto (transcripción en vivo en pantalla)</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- SECCIÓN 2: Música y sonidos para momentos de calma -->
-        <div class="stitch-section">
-          <div class="stitch-section__head">
-            <h2 class="stitch-section__title">
-              <span class="stitch-num stitch-num--indigo">2</span>
-              <span>Música y sonidos para momentos de calma</span>
-            </h2>
-            <p class="stitch-section__sub">
-              Acompañamiento sonoro para regular la sobrecarga sensorial o momentos de ansiedad.
-            </p>
-          </div>
-
-          <div class="stitch-grid-12">
-            <div style="display: flex; flex-direction: column; gap: 10px; justify-content: center;">
-              <label for="setting-music-category" class="field-label">Lista musical activa en el Comunicador:</label>
-              <div class="pin-row">
-                <select id="setting-music-category" class="select" style="flex: 1;">
-                  <option value="calma">🌊 Calma y Regulación (5 temas offline)</option>
-                  <option value="ritmo">🎧 Ritmo Suave / Enfoque (5 temas offline)</option>
-                  <option value="noche">🌙 Descanso y Noche (5 temas offline)</option>
-                  <option value="stream">🎶 Estación musical temática en vivo (sin URL)</option>
-                  <option value="off">Ocultar tarjeta de música</option>
-                </select>
-                <button type="button" id="btn-test-music" class="btn btn--accent btn--sm">▶ Probar</button>
-              </div>
-              <div id="music-stream-picker" class="stitch-inner-box" hidden>
-                <label for="setting-music-genre" class="field-label">Elegí el estilo musical (suena automático con 1 toque):</label>
-                <select id="setting-music-genre" class="select">
-                  <option value="chillout">🧘 Calma, Piano y Relax</option>
-                  <option value="classical">🎻 Música Clásica e Instrumental</option>
-                  <option value="tango">💃 Tango y Milonga</option>
-                  <option value="folklore">🪘 Folklore Argentino</option>
-                  <option value="rock_ar">🎸 Rock Nacional / en Español</option>
-                  <option value="jazz">🎷 Jazz y Bossa Nova</option>
-                  <option value="80s">📼 Clásicos de los 70s y 80s</option>
-                  <option value="romantic">💕 Melódica y Romántica</option>
-                  <option value="cumbia">🎉 Cumbia y Latinos</option>
-                  <option value="lofi">🎧 Lo-Fi y Concentración</option>
-                </select>
-                <label for="setting-music-station" class="field-label">Estación:</label>
-                <select id="setting-music-station" class="select"></select>
-                <span id="music-stream-active" class="stitch-status-teal"></span>
-              </div>
-              <span id="music-preview-status" class="muted-text" style="font-size: 0.78rem;"></span>
-            </div>
-
-            <div class="stitch-subcard">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                <label for="setting-music-volume" class="stitch-inline-label">🔊 Volumen de música y radio:</label>
-                <span id="music-volume-value" class="stitch-badge-val stitch-badge-val--indigo">65%</span>
-              </div>
-              <input id="setting-music-volume" type="range" min="0.1" max="1" step="0.05" value="0.65" class="range-input" />
-              <span class="muted-text" style="font-size: 0.76rem;">Se sincroniza en tiempo real en el celular o tablet del familiar.</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- SECCIÓN 3: Funciones de Asistencia y Bienestar -->
-        <div class="stitch-section">
-          <div class="stitch-section__head">
-            <h2 class="stitch-section__title">
-              <span class="stitch-num stitch-num--teal">3</span>
-              <span>Funciones de Asistencia y Bienestar</span>
-              <span class="stitch-pill stitch-pill--teal">Opcional</span>
-            </h2>
-            <p class="stitch-section__sub">
-              Activá solo las tarjetas que necesite la persona. Ideales para adultos mayores o autonomía diaria.
-            </p>
-          </div>
-
-          <div class="stitch-assist-grid">
-            <!-- 3.1 Radio AM/FM (ocupa 2 columnas en escritorio) -->
-            <div class="stitch-feature-card stitch-span-2">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--sky">📻</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">
-                      <span>Radio AM/FM en el Comunicador</span>
-                      <span class="stitch-pill stitch-pill--sky">Favorito de usuarios</span>
-                    </h3>
-                    <p class="stitch-feature-card__desc">Muestra la tarjeta "📻 Escuchar radio" para reproducir emisoras en vivo con un solo toque.</p>
-                  </div>
-                </div>
-                <input id="setting-enable-radio" type="checkbox" aria-label="Activar tarjeta de radio" />
-              </div>
-
-              <div class="stitch-inner-box">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                  <span class="stitch-filter-label">Filtro de banda:</span>
-                  <div class="mode-switch" role="group" aria-label="Filtrar por banda AM o FM">
-                    <button type="button" class="chip-btn is-active" data-radio-band="all">Todas</button>
-                    <button type="button" class="chip-btn" data-radio-band="AM">AM</button>
-                    <button type="button" class="chip-btn" data-radio-band="FM">FM</button>
-                  </div>
-                </div>
-
-                <div class="pin-row">
-                  <input id="radio-search-input" type="text" class="input" placeholder="Escribí para filtrar (ej: Mitre, Aspen, 100, 790...)" style="flex: 1;" autocomplete="off" />
-                  <button type="button" id="btn-search-radio" class="btn btn--accent btn--sm">Buscar</button>
-                </div>
-
-                <div class="pin-row" id="radio-results-row" hidden>
-                  <select id="radio-results-select" class="select" style="flex: 1;"></select>
-                  <button type="button" id="btn-save-radio" class="btn btn--emerald btn--sm">Usar esta</button>
-                </div>
-
-                <div class="stitch-feature-card__foot">
-                  <span id="radio-active-label" class="stitch-status-teal">Radio activa: ninguna seleccionada</span>
-                  <button type="button" id="btn-test-radio" class="btn btn--ghost btn--sm" disabled>▶ Probar radio</button>
-                </div>
-                <span id="radio-search-status" class="muted-text" style="font-size: 0.76rem;"></span>
-              </div>
-            </div>
-
-            <!-- 3.2 Pronóstico del Clima -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--teal">🌤️</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">Pronóstico del Clima</h3>
-                    <p class="stitch-feature-card__desc">Tarjeta "🌤️ ¿Cómo está el tiempo?"</p>
-                  </div>
-                </div>
-                <input id="setting-enable-weather" type="checkbox" aria-label="Activar tarjeta de clima" />
-              </div>
-
-              <div class="stitch-inner-box">
-                <div class="pin-row">
-                  <input id="weather-city-input" type="text" class="input" placeholder="Escribí para filtrar ciudad (ej: Córdoba, Pilar...)" style="flex: 1;" autocomplete="off" />
-                  <button type="button" id="btn-search-city" class="btn btn--accent btn--sm">Buscar</button>
-                </div>
-
-                <div class="pin-row" id="weather-results-row" hidden>
-                  <select id="weather-city-results" class="select" style="flex: 1;"></select>
-                  <button type="button" id="btn-save-city" class="btn btn--emerald btn--sm">Guardar</button>
-                </div>
-
-                <div class="stitch-feature-card__foot">
-                  <span id="weather-active-label" class="stitch-status-muted">Ciudad activa: Buenos Aires</span>
-                  <button type="button" id="btn-test-weather" class="btn btn--ghost btn--sm">🔊 Probar clima</button>
-                </div>
-                <span id="weather-search-status" class="muted-text" style="font-size: 0.76rem;"></span>
-              </div>
-            </div>
-
-            <!-- 3.3 Reloj y Fecha Parlante -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--indigo">🕒</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">
-                      <span>Reloj y Fecha Parlante</span>
-                      <span class="stitch-pill stitch-pill--green">Sin internet</span>
-                    </h3>
-                    <p class="stitch-feature-card__desc">Tarjeta "🕒 ¿Qué día y hora es?"</p>
-                  </div>
-                </div>
-                <input id="setting-enable-datetime" type="checkbox" aria-label="Activar tarjeta de día y hora" />
-              </div>
-              <p class="stitch-feature-card__desc stitch-desc-box">
-                Al tocarla muestra la hora y la fecha en tamaño grande y la lee en voz alta en español.
+        <!-- SUB-PESTAÑA 2: Música, Clima y Medios -->
+        <div id="settings-panel-assist" class="settings-subpanel" hidden>
+          <div class="stitch-section">
+            <div class="stitch-section__head">
+              <h2 class="stitch-section__title">
+                <span class="stitch-num stitch-num--indigo">2</span>
+                <span>Música y sonidos para momentos de calma</span>
+              </h2>
+              <p class="stitch-section__sub">
+                Acompañamiento sonoro para regular la sobrecarga sensorial o momentos de ansiedad.
               </p>
-              <div class="stitch-feature-card__foot">
-                <span>Formato claro en español</span>
-                <span class="stitch-status-green">✓ Sincronizado</span>
-              </div>
             </div>
 
-            <!-- 3.4 Letra Gigante y Alto Contraste (real y funcional) -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--amber">Aa</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">Letra Gigante y Alto Contraste</h3>
-                    <p class="stitch-feature-card__desc">Amplía el texto de las tarjetas y refuerza bordes en el Comunicador para facilitar la lectura.</p>
-                  </div>
+            <div class="stitch-grid-12">
+              <div style="display: flex; flex-direction: column; gap: 10px; justify-content: center;">
+                <label for="setting-music-category" class="field-label">Lista musical activa en el Comunicador:</label>
+                <div class="pin-row">
+                  <select id="setting-music-category" class="select" style="flex: 1;">
+                    <option value="calma">🌊 Calma y Regulación (5 temas offline)</option>
+                    <option value="ritmo">🎧 Ritmo Suave / Enfoque (5 temas offline)</option>
+                    <option value="noche">🌙 Descanso y Noche (5 temas offline)</option>
+                    <option value="stream">🎶 Estación musical temática en vivo (sin URL)</option>
+                    <option value="off">Ocultar tarjeta de música</option>
+                  </select>
+                  <button type="button" id="btn-test-music" class="btn btn--accent btn--sm">▶ Probar</button>
                 </div>
-                <input id="setting-large-text" type="checkbox" aria-label="Activar letra gigante y alto contraste" />
+                <div id="music-stream-picker" class="stitch-inner-box" hidden>
+                  <label for="setting-music-genre" class="field-label">Elegí el estilo musical (suena automático con 1 toque):</label>
+                  <select id="setting-music-genre" class="select">
+                    <option value="chillout">🧘 Calma, Piano y Relax</option>
+                    <option value="classical">🎻 Música Clásica e Instrumental</option>
+                    <option value="tango">💃 Tango y Milonga</option>
+                    <option value="folklore">🪘 Folklore Argentino</option>
+                    <option value="rock_ar">🎸 Rock Nacional / en Español</option>
+                    <option value="jazz">🎷 Jazz y Bossa Nova</option>
+                    <option value="80s">📼 Clásicos de los 70s y 80s</option>
+                    <option value="romantic">💕 Melódica y Romántica</option>
+                    <option value="cumbia">🎉 Cumbia y Latinos</option>
+                    <option value="lofi">🎧 Lo-Fi y Concentración</option>
+                  </select>
+                  <label for="setting-music-station" class="field-label">Estación:</label>
+                  <select id="setting-music-station" class="select"></select>
+                  <span id="music-stream-active" class="stitch-status-teal"></span>
+                </div>
+                <span id="music-preview-status" class="muted-text" style="font-size: 0.78rem;"></span>
               </div>
-              <div class="stitch-feature-card__foot">
-                <span>Ideal para visión disminuida</span>
-                <span class="stitch-status-amber">Visual</span>
+
+              <div class="stitch-subcard">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                  <label for="setting-music-volume" class="stitch-inline-label">🔊 Volumen de música y radio:</label>
+                  <span id="music-volume-value" class="stitch-badge-val stitch-badge-val--indigo">65%</span>
+                </div>
+                <input id="setting-music-volume" type="range" min="0.1" max="1" step="0.05" value="0.65" class="range-input" />
+                <span class="muted-text" style="font-size: 0.76rem;">Se sincroniza en tiempo real en el celular o tablet del familiar.</span>
               </div>
             </div>
+          </div>
 
-            <!-- 3.5 Llamada directa a Persona de Contacto -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--green">📞</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">Persona de Contacto</h3>
-                    <p class="stitch-feature-card__desc">Llamada directa a familiar o referente (ej: Alicia).</p>
-                  </div>
-                </div>
-                <input id="setting-enable-contact-call" type="checkbox" aria-label="Activar llamada a persona de contacto" />
-              </div>
-
-              <div class="stitch-inner-box">
-                <div class="pin-row">
-                  <input id="contact-call-name" type="text" class="input" placeholder="Nombre (ej: Alicia)" maxlength="30" style="flex: 1;" />
-                  <input id="contact-call-phone" type="tel" class="input" placeholder="Teléfono (ej: 1155554444)" maxlength="24" style="flex: 1;" />
-                </div>
-                <div class="pin-row">
-                  <select id="contact-call-mode" class="select" style="flex: 1;">
-                    <option value="tel">📞 Llamada (sin internet)</option>
-                    <option value="whatsapp">💬 WhatsApp (solo Wi-Fi)</option>
-                  </select>
-                  <button type="button" id="btn-save-contact-call" class="btn btn--emerald btn--sm">Guardar</button>
-                </div>
-                <span id="contact-call-status" class="muted-text" style="font-size: 0.76rem;"></span>
-              </div>
+          <div class="stitch-section">
+            <div class="stitch-section__head">
+              <h2 class="stitch-section__title">
+                <span class="stitch-num stitch-num--teal">3</span>
+                <span>Tarjetas de Bienestar, Clima y Medios</span>
+                <span class="stitch-pill stitch-pill--teal">Opcional</span>
+              </h2>
+              <p class="stitch-section__sub">
+                Activá solo las tarjetas que necesite la persona. Al activarlas se muestran sus opciones debajo.
+              </p>
             </div>
 
-            <!-- 3.6 Llamada directa a Obra Social / Salud -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--rose">🏥</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">Obra Social / Salud</h3>
-                    <p class="stitch-feature-card__desc">Llamada directa sin internet (ej: PAMI 138, OSDE, 107).</p>
-                  </div>
-                </div>
-                <input id="setting-enable-health-call" type="checkbox" aria-label="Activar llamada a obra social" />
-              </div>
-
-              <div class="stitch-inner-box">
-                <div class="pin-row">
-                  <input id="health-call-name" type="text" class="input" placeholder="Escribí obra social (ej: PAMI, OSDE...)" maxlength="36" style="flex: 1;" autocomplete="off" />
-                  <input id="health-call-phone" type="tel" class="input" placeholder="Teléfono (editable)" maxlength="24" style="flex: 1;" />
-                </div>
-                <div class="pin-row" id="health-suggestions-row" hidden>
-                  <select id="health-suggestions-select" class="select" style="flex: 1;"></select>
-                  <button type="button" id="btn-apply-health-suggestion" class="btn btn--ghost btn--sm">Elegir</button>
-                </div>
-                <div class="pin-row" style="justify-content: flex-end;">
-                  <button type="button" id="btn-save-health-call" class="btn btn--emerald btn--sm">Guardar</button>
-                </div>
-                <span id="health-call-status" class="muted-text" style="font-size: 0.76rem;"></span>
-              </div>
-            </div>
-
-            <!-- 3.7 TV / Noticias en vivo (YouTube integrado sin salir de la app) -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--sky">📺</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">
-                      <span>TV / Noticias en vivo</span>
-                      <span class="stitch-pill stitch-pill--sky">Sin salir de la app</span>
-                    </h3>
-                    <p class="stitch-feature-card__desc">Tarjeta grande para ver canales de noticias en vivo (TN, A24, C5N, France 24, DW) directo en pantalla.</p>
-                  </div>
-                </div>
-                <input id="setting-enable-news-tv" type="checkbox" aria-label="Activar tarjeta de TV y Noticias en vivo" />
-              </div>
-
-              <div class="stitch-inner-box">
-                <label for="setting-news-tv-channel" class="field-label">Canal inicial al abrir:</label>
-                <div class="pin-row">
-                  <select id="setting-news-tv-channel" class="select" style="flex: 1;">
-                    <option value="tn">📺 TN (Todo Noticias)</option>
-                    <option value="a24">📺 A24</option>
-                    <option value="c5n">📺 C5N</option>
-                    <option value="france24">📺 France 24 Español</option>
-                    <option value="dw">📺 DW Español</option>
-                  </select>
-                  <button type="button" id="btn-test-news-tv" class="btn btn--accent btn--sm">▶ Probar</button>
-                </div>
-                <span id="news-tv-status" class="muted-text" style="font-size: 0.76rem;"></span>
-              </div>
-            </div>
-
-            <!-- 3.7b Escuchar Noticias (Resumen de titulares leídos en voz alta) -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--amber">📰</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">
-                      <span>Escuchar Noticias</span>
-                      <span class="stitch-pill stitch-pill--amber">Resumen hablado</span>
-                    </h3>
-                    <p class="stitch-feature-card__desc">Lee en voz alta los titulares del día en español, sin tandas ni publicidades, con botones grandes para avanzar o detener.</p>
-                  </div>
-                </div>
-                <input id="setting-enable-news-audio" type="checkbox" aria-label="Activar tarjeta para escuchar noticias" />
-              </div>
-
-              <div class="stitch-inner-box">
-                <label for="setting-news-audio-topic" class="field-label">Temática principal:</label>
-                <div class="pin-row">
-                  <select id="setting-news-audio-topic" class="select" style="flex: 1;">
-                    <option value="argentina">🇦🇷 Noticias de Argentina (Portada)</option>
-                    <option value="nacional">🏛️ Actualidad Nacional</option>
-                    <option value="mundo">🌎 Noticias del Mundo</option>
-                    <option value="deportes">⚽ Deportes</option>
-                    <option value="cultura">🎭 Cultura y Espectáculos</option>
-                    <option value="salud">🩺 Salud y Bienestar</option>
-                    <option value="ciencia">🔬 Ciencia y Tecnología</option>
-                  </select>
-                </div>
-                <div class="pin-row" style="margin-top: 8px;">
-                  <label for="setting-news-audio-count" class="field-label" style="margin: 0; white-space: nowrap;">Titulares:</label>
-                  <select id="setting-news-audio-count" class="select" style="width: auto; min-width: 110px;">
-                    <option value="3">3 noticias</option>
-                    <option value="5" selected>5 noticias</option>
-                    <option value="8">8 noticias</option>
-                  </select>
-                  <button type="button" id="btn-test-news-audio" class="btn btn--accent btn--sm" style="margin-left: auto;">🔊 Probar</button>
-                </div>
-                <span id="news-audio-status" class="muted-text" style="font-size: 0.76rem;"></span>
-              </div>
-            </div>
-
-            <!-- 3.7b Asistente de Voz (Híbrido: comandos locales gratis + IA opcional) -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--cyan">🎙️</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">
-                      <span>Asistente de Voz</span>
-                      <span class="stitch-pill stitch-pill--cyan">Persona Mayor</span>
-                    </h3>
-                    <p class="stitch-feature-card__desc">Botón grande para hablar con naturalidad: llamar a contactos autorizados (con confirmación), clima, hora, noticias, radio o avisar a la familia.</p>
-                  </div>
-                </div>
-                <input id="setting-enable-voice-assistant" type="checkbox" aria-label="Activar tarjeta de Asistente de Voz" />
-              </div>
-
-              <div class="stitch-inner-box">
-                <label for="setting-voice-assistant-mode" class="field-label">Modo de funcionamiento:</label>
-                <div class="pin-row">
-                  <select id="setting-voice-assistant-mode" class="select" style="flex: 1;">
-                    <option value="local">⚡ Solo comandos locales (100% gratis)</option>
-                    <option value="ai">✨ Comandos locales + IA conversacional</option>
-                  </select>
-                </div>
-
-                <div id="voice-assistant-ai-limit-row" class="pin-row" style="margin-top: 8px;" hidden>
-                  <label for="setting-voice-assistant-limit" class="field-label" style="margin: 0; white-space: nowrap;">Límite IA diario:</label>
-                  <select id="setting-voice-assistant-limit" class="select" style="width: auto; min-width: 120px;">
-                    <option value="5">5 / día</option>
-                    <option value="10" selected>10 / día</option>
-                    <option value="20">20 / día</option>
-                    <option value="50">50 / día</option>
-                  </select>
-                  <span id="voice-assistant-ai-usage" class="muted-text" style="font-size: 0.76rem; margin-left: auto;">Hoy: 0 / 10</span>
-                </div>
-
-                <div class="va-contacts-config" style="margin-top: 12px;">
-                  <span class="field-label" style="display: block; margin-bottom: 6px;">Agenda de contactos autorizados para llamadas por voz:</span>
-                  <div class="va-contact-form-grid">
-                    <input id="va-contact-name" type="text" class="input" placeholder="Nombre (ej: Martín)" maxlength="40" />
-                    <input id="va-contact-phone" type="tel" class="input" placeholder="Teléfono (ej: 1155554444)" maxlength="24" />
-                    <input id="va-contact-aliases" type="text" class="input" placeholder="Alias de voz (ej: hijo, Tincho)" maxlength="80" />
-                    <div class="pin-row">
-                      <select id="va-contact-mode" class="select" style="flex: 1;">
-                        <option value="tel">📞 Llamada</option>
-                        <option value="whatsapp">💬 WhatsApp</option>
-                      </select>
-                      <button type="button" id="btn-add-va-contact" class="btn btn--primary btn--sm">+ Agregar</button>
+            <div class="stitch-assist-grid">
+              <!-- Radio AM/FM -->
+              <div class="stitch-feature-card stitch-span-2" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--sky">📻</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Radio AM/FM en el Comunicador</span>
+                        <span class="stitch-pill stitch-pill--sky">Favorito de usuarios</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Muestra la tarjeta "📻 Escuchar radio" para reproducir emisoras en vivo con un solo toque.</p>
                     </div>
                   </div>
-                  <div id="va-contacts-list" class="va-contacts-list"></div>
+                  <input id="setting-enable-radio" class="stitch-switch" type="checkbox" aria-label="Activar tarjeta de radio" />
                 </div>
 
-                <div class="pin-row" style="margin-top: 10px;">
-                  <span id="voice-assistant-status" class="muted-text" style="font-size: 0.76rem; flex: 1;"></span>
-                  <button type="button" id="btn-test-voice-assistant" class="btn btn--accent btn--sm">🎙️ Probar</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3.8 Protección del Comunicador: PIN de salida + Anti-rebote táctil -->
-            <div class="stitch-feature-card">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--indigo">🔒</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">
-                      <span>Bloqueo con PIN y Anti-rebote</span>
-                      <span class="stitch-pill stitch-pill--indigo">Ideal TEA</span>
-                    </h3>
-                    <p class="stitch-feature-card__desc">Evita salidas accidentales del Comunicador (PIN de 4 dígitos) y toques repetidos involuntarios.</p>
+                <div class="stitch-inner-box">
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <span class="stitch-filter-label">Filtro de banda:</span>
+                    <div class="mode-switch" role="group" aria-label="Filtrar por banda AM o FM">
+                      <button type="button" class="chip-btn is-active" data-radio-band="all">Todas</button>
+                      <button type="button" class="chip-btn" data-radio-band="AM">AM</button>
+                      <button type="button" class="chip-btn" data-radio-band="FM">FM</button>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div class="stitch-inner-box">
-                <label for="setting-exit-pin" class="field-label">PIN de 4 dígitos para salir del Comunicador (opcional):</label>
-                <div class="pin-row">
-                  <input id="setting-exit-pin" type="password" inputmode="numeric" maxlength="4" class="input input--code" placeholder="Ej: 1234" autocomplete="off" />
-                  <button type="button" id="btn-save-exit-pin" class="btn btn--emerald btn--sm">Guardar</button>
-                  <button type="button" id="btn-clear-exit-pin" class="btn btn--ghost btn--sm" hidden>Quitar</button>
-                </div>
-                <span id="exit-pin-status" class="muted-text" style="font-size: 0.76rem;"></span>
-
-                <label for="setting-tap-cooldown" class="field-label" style="margin-top: 6px;">Espera entre toques (anti-rebote táctil):</label>
-                <select id="setting-tap-cooldown" class="select">
-                  <option value="0">Desactivado (respuesta inmediata)</option>
-                  <option value="700">0.7 segundos (recomendado para evitar dobles toques)</option>
-                  <option value="1200">1.2 segundos (pausa moderada)</option>
-                  <option value="2000">2.0 segundos (pausa larga)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- 3.9 Tablero Primero -> Después + Temporizador visual -->
-            <div class="stitch-feature-card stitch-span-2">
-              <div class="stitch-feature-card__top">
-                <div class="stitch-feature-card__meta">
-                  <div class="stitch-icon-box stitch-icon-box--teal">⏱️</div>
-                  <div>
-                    <h3 class="stitch-feature-card__title">
-                      <span>Primero → Después + Temporizador visual</span>
-                      <span class="stitch-pill stitch-pill--teal">Transiciones TEA</span>
-                    </h3>
-                    <p class="stitch-feature-card__desc">Anticipa una actividad y muestra visualmente cuánto falta en el Comunicador para reducir la ansiedad.</p>
+                  <div class="pin-row">
+                    <input id="radio-search-input" type="text" class="input" placeholder="Escribí para filtrar (ej: Mitre, Aspen, 100, 790...)" style="flex: 1;" autocomplete="off" />
+                    <button type="button" id="btn-search-radio" class="btn btn--accent btn--sm">Buscar</button>
                   </div>
+
+                  <div class="pin-row" id="radio-results-row" hidden>
+                    <select id="radio-results-select" class="select" style="flex: 1;"></select>
+                    <button type="button" id="btn-save-radio" class="btn btn--emerald btn--sm">Usar esta</button>
+                  </div>
+
+                  <div class="stitch-feature-card__foot">
+                    <span id="radio-active-label" class="stitch-status-teal">Radio activa: ninguna seleccionada</span>
+                    <button type="button" id="btn-test-radio" class="btn btn--ghost btn--sm" disabled>▶ Probar radio</button>
+                  </div>
+                  <span id="radio-search-status" class="muted-text" style="font-size: 0.76rem;"></span>
                 </div>
               </div>
 
-              <div class="stitch-inner-box">
-                <div class="ask-presets">
-                  <button type="button" class="btn btn--ghost btn--sm" data-ft-first="🪥 Cepillarse los dientes" data-ft-then="📺 Ver tele">🪥 Dientes → 📺 Tele</button>
-                  <button type="button" class="btn btn--ghost btn--sm" data-ft-first="🧹 Guardar juguetes" data-ft-then="🎮 Jugar">🧹 Ordenar → 🎮 Jugar</button>
-                  <button type="button" class="btn btn--ghost btn--sm" data-ft-first="🍽️ Terminar de comer" data-ft-then="🍦 Postre">🍽️ Comer → 🍦 Postre</button>
-                  <button type="button" class="btn btn--ghost btn--sm" data-ft-first="⏳ Esperar un ratito" data-ft-then="🏞️ Ir al parque">⏳ Esperar → 🏞️ Parque</button>
+              <!-- Pronóstico del Clima (Geolocalización automática + ciudad respaldo) -->
+              <div class="stitch-feature-card" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--teal">🌤️</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">Pronóstico del Clima</h3>
+                      <p class="stitch-feature-card__desc">Tarjeta "🌤️ ¿Cómo está el tiempo?"</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-weather" class="stitch-switch" type="checkbox" aria-label="Activar tarjeta de clima" />
                 </div>
 
-                <div class="form-grid" style="gap: 8px;">
-                  <input id="ft-input-first" type="text" class="input" placeholder="1. Primero (ej: Guardar juguetes)" maxlength="48" />
-                  <input id="ft-input-then" type="text" class="input" placeholder="2. Después (ej: Jugar o ver tele)" maxlength="48" />
+                <div class="stitch-inner-box">
+                  <label class="stitch-geo-row" for="setting-weather-geolocation">
+                    <input id="setting-weather-geolocation" class="stitch-switch" type="checkbox" checked />
+                    <span>
+                      <strong class="stitch-geo-row__title">📍 Usar ubicación actual automáticamente</strong>
+                      <span class="muted-text" style="font-size: 0.74rem; display: block;">Detecta dónde está quien consulta (si no hay permiso, usa la ciudad elegida abajo).</span>
+                    </span>
+                  </label>
+
+                  <div class="pin-row">
+                    <input id="weather-city-input" type="text" class="input" placeholder="Ciudad respaldo (ej: Córdoba, Pilar...)" style="flex: 1;" autocomplete="off" />
+                    <button type="button" id="btn-search-city" class="btn btn--accent btn--sm">Buscar</button>
+                  </div>
+
+                  <div class="pin-row" id="weather-results-row" hidden>
+                    <select id="weather-city-results" class="select" style="flex: 1;"></select>
+                    <button type="button" id="btn-save-city" class="btn btn--emerald btn--sm">Guardar</button>
+                  </div>
+
+                  <div class="stitch-feature-card__foot">
+                    <span id="weather-active-label" class="stitch-status-muted">Ciudad respaldo: Buenos Aires</span>
+                    <button type="button" id="btn-test-weather" class="btn btn--ghost btn--sm">🔊 Probar clima</button>
+                  </div>
+                  <span id="weather-search-status" class="muted-text" style="font-size: 0.76rem;"></span>
+                </div>
+              </div>
+
+              <!-- Reloj y Fecha Parlante -->
+              <div class="stitch-feature-card">
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--indigo">🕒</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Reloj y Fecha Parlante</span>
+                        <span class="stitch-pill stitch-pill--green">Sin internet</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Tarjeta "🕒 ¿Qué día y hora es?" — muestra la hora en grande y la lee en voz alta.</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-datetime" class="stitch-switch" type="checkbox" aria-label="Activar tarjeta de día y hora" />
+                </div>
+                <div class="stitch-feature-card__foot">
+                  <span>Formato claro en español</span>
+                  <span class="stitch-status-green">✓ Offline</span>
+                </div>
+              </div>
+
+              <!-- TV / Noticias en vivo -->
+              <div class="stitch-feature-card" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--sky">📺</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>TV / Noticias en vivo</span>
+                        <span class="stitch-pill stitch-pill--sky">Sin salir de la app</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Canales en vivo (TN, A24, C5N, France 24, DW) con logos y pantalla completa al girar el celular.</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-news-tv" class="stitch-switch" type="checkbox" aria-label="Activar tarjeta de TV y Noticias en vivo" />
                 </div>
 
-                <div class="pin-row" style="flex-wrap: wrap;">
-                  <select id="ft-input-minutes" class="select" style="flex: 1; min-width: 160px;">
-                    <option value="0">Sin temporizador (solo visual)</option>
-                    <option value="1">⏱️ 1 minuto</option>
-                    <option value="2">⏱️ 2 minutos</option>
-                    <option value="3">⏱️ 3 minutos</option>
-                    <option value="5" selected>⏱️ 5 minutos</option>
-                    <option value="10">⏱️ 10 minutos</option>
-                    <option value="15">⏱️ 15 minutos</option>
-                  </select>
-                  <button type="button" id="btn-start-first-then" class="btn btn--emerald btn--sm">🚀 Mostrar en Comunicador</button>
-                  <button type="button" id="btn-stop-first-then" class="btn btn--danger btn--sm" hidden>✕ Quitar</button>
+                <div class="stitch-inner-box">
+                  <label for="setting-news-tv-channel" class="field-label">Canal inicial al abrir:</label>
+                  <div class="pin-row">
+                    <select id="setting-news-tv-channel" class="select" style="flex: 1;">
+                      <option value="tn">TN (Todo Noticias)</option>
+                      <option value="a24">A24</option>
+                      <option value="c5n">C5N</option>
+                      <option value="france24">France 24 Español</option>
+                      <option value="dw">DW Español</option>
+                    </select>
+                    <button type="button" id="btn-test-news-tv" class="btn btn--accent btn--sm">▶ Probar</button>
+                  </div>
+                  <span id="news-tv-status" class="muted-text" style="font-size: 0.76rem;"></span>
                 </div>
-                <span id="ft-family-status" class="muted-text" style="font-size: 0.78rem;"></span>
+              </div>
+
+              <!-- Escuchar Noticias (solo Argentina) -->
+              <div class="stitch-feature-card" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--amber">📰</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Escuchar Noticias</span>
+                        <span class="stitch-pill stitch-pill--amber">Argentina</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Lee en voz alta los titulares recientes de Argentina, sin tandas ni publicidades.</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-news-audio" class="stitch-switch" type="checkbox" aria-label="Activar tarjeta para escuchar noticias" />
+                </div>
+
+                <div class="stitch-inner-box">
+                  <div class="pin-row">
+                    <label for="setting-news-audio-count" class="field-label" style="margin: 0; white-space: nowrap;">Titulares a leer:</label>
+                    <select id="setting-news-audio-count" class="select" style="width: auto; min-width: 115px;">
+                      <option value="3">3 noticias</option>
+                      <option value="5" selected>5 noticias</option>
+                      <option value="8">8 noticias</option>
+                    </select>
+                    <button type="button" id="btn-test-news-audio" class="btn btn--accent btn--sm" style="margin-left: auto;">🔊 Probar</button>
+                  </div>
+                  <span id="news-audio-status" class="muted-text" style="font-size: 0.76rem;"></span>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Vincular a otro dispositivo -->
-        <div class="stitch-link-bar">
-          <div>
-            <h3 class="stitch-link-bar__title">¿Tenés otra tablet o teléfono para conectar?</h3>
-            <p class="muted-text" style="margin: 3px 0 0; font-size: 0.78rem;">Si tu familiar cambió de dispositivo, ingresá su código de 6 dígitos acá.</p>
+        <!-- SUB-PESTAÑA 3: Contactos, Seguridad y Vínculo -->
+        <div id="settings-panel-safety" class="settings-subpanel" hidden>
+          <div class="stitch-section">
+            <div class="stitch-section__head">
+              <h2 class="stitch-section__title">
+                <span class="stitch-num stitch-num--indigo">4</span>
+                <span>Contactos, Asistente y Protección</span>
+              </h2>
+              <p class="stitch-section__sub">
+                Configurá llamadas en un toque, asistente de voz, PIN de salida y rutinas de transición.
+              </p>
+            </div>
+
+            <div class="stitch-assist-grid">
+              <!-- Llamada directa a Persona de Contacto -->
+              <div class="stitch-feature-card" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--green">📞</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">Persona de Contacto</h3>
+                      <p class="stitch-feature-card__desc">Llamada directa a familiar o referente (ej: Alicia).</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-contact-call" class="stitch-switch" type="checkbox" aria-label="Activar llamada a persona de contacto" />
+                </div>
+
+                <div class="stitch-inner-box">
+                  <div class="pin-row">
+                    <input id="contact-call-name" type="text" class="input" placeholder="Nombre (ej: Alicia)" maxlength="30" style="flex: 1;" />
+                    <input id="contact-call-phone" type="tel" class="input" placeholder="Teléfono (ej: 1155554444)" maxlength="24" style="flex: 1;" />
+                  </div>
+                  <div class="pin-row">
+                    <select id="contact-call-mode" class="select" style="flex: 1;">
+                      <option value="tel">📞 Llamada (sin internet)</option>
+                      <option value="whatsapp">💬 WhatsApp (solo Wi-Fi)</option>
+                    </select>
+                    <button type="button" id="btn-save-contact-call" class="btn btn--emerald btn--sm">Guardar</button>
+                  </div>
+                  <span id="contact-call-status" class="muted-text" style="font-size: 0.76rem;"></span>
+                </div>
+              </div>
+
+              <!-- Llamada directa a Obra Social / Salud -->
+              <div class="stitch-feature-card" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--rose">🏥</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">Obra Social / Salud</h3>
+                      <p class="stitch-feature-card__desc">Llamada directa sin internet (ej: PAMI 138, OSDE, 107).</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-health-call" class="stitch-switch" type="checkbox" aria-label="Activar llamada a obra social" />
+                </div>
+
+                <div class="stitch-inner-box">
+                  <div class="pin-row">
+                    <input id="health-call-name" type="text" class="input" placeholder="Escribí obra social (ej: PAMI, OSDE...)" maxlength="36" style="flex: 1;" autocomplete="off" />
+                    <input id="health-call-phone" type="tel" class="input" placeholder="Teléfono (editable)" maxlength="24" style="flex: 1;" />
+                  </div>
+                  <div class="pin-row" id="health-suggestions-row" hidden>
+                    <select id="health-suggestions-select" class="select" style="flex: 1;"></select>
+                    <button type="button" id="btn-apply-health-suggestion" class="btn btn--ghost btn--sm">Elegir</button>
+                  </div>
+                  <div class="pin-row" style="justify-content: flex-end;">
+                    <button type="button" id="btn-save-health-call" class="btn btn--emerald btn--sm">Guardar</button>
+                  </div>
+                  <span id="health-call-status" class="muted-text" style="font-size: 0.76rem;"></span>
+                </div>
+              </div>
+
+              <!-- Bloqueo con PIN + Anti-rebote táctil -->
+              <div class="stitch-feature-card">
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--indigo">🔒</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Bloqueo con PIN y Anti-rebote</span>
+                        <span class="stitch-pill stitch-pill--indigo">Ideal TEA</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Evita salidas accidentales del Comunicador (PIN de 4 dígitos) y toques repetidos involuntarios.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stitch-inner-box">
+                  <label for="setting-exit-pin" class="field-label">PIN de 4 dígitos para salir del Comunicador (opcional):</label>
+                  <div class="pin-row">
+                    <input id="setting-exit-pin" type="password" inputmode="numeric" maxlength="4" class="input input--code" placeholder="Ej: 1234" autocomplete="off" />
+                    <button type="button" id="btn-save-exit-pin" class="btn btn--emerald btn--sm">Guardar</button>
+                    <button type="button" id="btn-clear-exit-pin" class="btn btn--ghost btn--sm" hidden>Quitar</button>
+                  </div>
+                  <span id="exit-pin-status" class="muted-text" style="font-size: 0.76rem;"></span>
+
+                  <label for="setting-tap-cooldown" class="field-label" style="margin-top: 6px;">Espera entre toques (anti-rebote táctil):</label>
+                  <select id="setting-tap-cooldown" class="select">
+                    <option value="0">Desactivado (respuesta inmediata)</option>
+                    <option value="700">0.7 segundos (recomendado para evitar dobles toques)</option>
+                    <option value="1200">1.2 segundos (pausa moderada)</option>
+                    <option value="2000">2.0 segundos (pausa larga)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Asistente de Voz -->
+              <div class="stitch-feature-card stitch-span-2" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--cyan">🎙️</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Asistente de Voz</span>
+                        <span class="stitch-pill stitch-pill--sky">Persona Mayor</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Botón grande para hablar con naturalidad: llamar a contactos autorizados (con confirmación), clima, hora, noticias, radio o avisar a la familia.</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-voice-assistant" class="stitch-switch" type="checkbox" aria-label="Activar tarjeta de Asistente de Voz" />
+                </div>
+
+                <div class="stitch-inner-box">
+                  <label for="setting-voice-assistant-mode" class="field-label">Modo de funcionamiento:</label>
+                  <div class="pin-row">
+                    <select id="setting-voice-assistant-mode" class="select" style="flex: 1;">
+                      <option value="local">⚡ Solo comandos locales (100% gratis)</option>
+                      <option value="ai">✨ Comandos locales + IA conversacional</option>
+                    </select>
+                  </div>
+
+                  <div id="voice-assistant-ai-limit-row" class="pin-row" style="margin-top: 8px;" hidden>
+                    <label for="setting-voice-assistant-limit" class="field-label" style="margin: 0; white-space: nowrap;">Límite IA diario:</label>
+                    <select id="setting-voice-assistant-limit" class="select" style="width: auto; min-width: 120px;">
+                      <option value="5">5 / día</option>
+                      <option value="10" selected>10 / día</option>
+                      <option value="20">20 / día</option>
+                      <option value="50">50 / día</option>
+                    </select>
+                    <span id="voice-assistant-ai-usage" class="muted-text" style="font-size: 0.76rem; margin-left: auto;">Hoy: 0 / 10</span>
+                  </div>
+
+                  <div class="va-contacts-config" style="margin-top: 12px;">
+                    <span class="field-label" style="display: block; margin-bottom: 6px;">Agenda de contactos autorizados para llamadas por voz:</span>
+                    <div class="va-contact-form-grid">
+                      <input id="va-contact-name" type="text" class="input" placeholder="Nombre (ej: Martín)" maxlength="40" />
+                      <input id="va-contact-phone" type="tel" class="input" placeholder="Teléfono (ej: 1155554444)" maxlength="24" />
+                      <input id="va-contact-aliases" type="text" class="input" placeholder="Alias de voz (ej: hijo, Tincho)" maxlength="80" />
+                      <div class="pin-row">
+                        <select id="va-contact-mode" class="select" style="flex: 1;">
+                          <option value="tel">📞 Llamada</option>
+                          <option value="whatsapp">💬 WhatsApp</option>
+                        </select>
+                        <button type="button" id="btn-add-va-contact" class="btn btn--primary btn--sm">+ Agregar</button>
+                      </div>
+                    </div>
+                    <div id="va-contacts-list" class="va-contacts-list"></div>
+                  </div>
+
+                  <div class="pin-row" style="margin-top: 10px;">
+                    <span id="voice-assistant-status" class="muted-text" style="font-size: 0.76rem; flex: 1;"></span>
+                    <button type="button" id="btn-test-voice-assistant" class="btn btn--accent btn--sm">🎙️ Probar</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Primero -> Después + Temporizador visual -->
+              <div class="stitch-feature-card">
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--teal">⏱️</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Primero → Después</span>
+                        <span class="stitch-pill stitch-pill--teal">Transiciones TEA</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Anticipa una actividad y muestra visualmente cuánto falta en el Comunicador para reducir la ansiedad.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stitch-inner-box">
+                  <div class="ask-presets">
+                    <button type="button" class="btn btn--ghost btn--sm" data-ft-first="🪥 Cepillarse los dientes" data-ft-then="📺 Ver tele">🪥 Dientes → 📺 Tele</button>
+                    <button type="button" class="btn btn--ghost btn--sm" data-ft-first="🧹 Guardar juguetes" data-ft-then="🎮 Jugar">🧹 Ordenar → 🎮 Jugar</button>
+                    <button type="button" class="btn btn--ghost btn--sm" data-ft-first="🍽️ Terminar de comer" data-ft-then="🍦 Postre">🍽️ Comer → 🍦 Postre</button>
+                    <button type="button" class="btn btn--ghost btn--sm" data-ft-first="⏳ Esperar un ratito" data-ft-then="🏞️ Ir al parque">⏳ Esperar → 🏞️ Parque</button>
+                  </div>
+
+                  <div class="form-grid" style="gap: 8px;">
+                    <input id="ft-input-first" type="text" class="input" placeholder="1. Primero (ej: Guardar juguetes)" maxlength="48" />
+                    <input id="ft-input-then" type="text" class="input" placeholder="2. Después (ej: Jugar o ver tele)" maxlength="48" />
+                  </div>
+
+                  <div class="pin-row" style="flex-wrap: wrap;">
+                    <select id="ft-input-minutes" class="select" style="flex: 1; min-width: 160px;">
+                      <option value="0">Sin temporizador (solo visual)</option>
+                      <option value="1">⏱️ 1 minuto</option>
+                      <option value="2">⏱️ 2 minutos</option>
+                      <option value="3">⏱️ 3 minutos</option>
+                      <option value="5" selected>⏱️ 5 minutos</option>
+                      <option value="10">⏱️ 10 minutos</option>
+                      <option value="15">⏱️ 15 minutos</option>
+                    </select>
+                    <button type="button" id="btn-start-first-then" class="btn btn--emerald btn--sm">🚀 Mostrar</button>
+                    <button type="button" id="btn-stop-first-then" class="btn btn--danger btn--sm" hidden>✕ Quitar</button>
+                  </div>
+                  <span id="ft-family-status" class="muted-text" style="font-size: 0.78rem;"></span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="pin-row">
-            <input id="join-code-input" type="text" inputmode="numeric" maxlength="7" class="input input--code" placeholder="Ej: 482-915" />
-            <button type="button" id="btn-join-code" class="btn btn--accent btn--sm">Vincular</button>
+
+          <!-- Vincular a otro dispositivo -->
+          <div class="stitch-link-bar">
+            <div>
+              <h3 class="stitch-link-bar__title">¿Tenés otra tablet o teléfono para conectar?</h3>
+              <p class="muted-text" style="margin: 3px 0 0; font-size: 0.78rem;">Si tu familiar cambió de dispositivo, ingresá su código de 6 dígitos acá.</p>
+            </div>
+            <div class="pin-row">
+              <input id="join-code-input" type="text" inputmode="numeric" maxlength="7" class="input input--code" placeholder="Ej: 482-915" />
+              <button type="button" id="btn-join-code" class="btn btn--accent btn--sm">Vincular</button>
+            </div>
           </div>
         </div>
 
@@ -1658,9 +1673,14 @@
           <span class="news-tv-live-dot" aria-hidden="true"></span>
           <h2 id="news-tv-title" class="news-tv-modal__title">TN (Todo Noticias)</h2>
         </div>
-        <button type="button" id="btn-close-news-tv" class="btn btn--danger">
-          ✕ Cerrar
-        </button>
+        <div class="news-tv-modal__actions">
+          <button type="button" id="btn-news-tv-fullscreen" class="btn btn--ghost btn--sm" aria-label="Ver en pantalla completa" title="Pantalla completa">
+            ⛶ Pantalla completa
+          </button>
+          <button type="button" id="btn-close-news-tv" class="btn btn--danger">
+            ✕ Cerrar
+          </button>
+        </div>
       </div>
 
       <div class="news-tv-player">
@@ -1721,7 +1741,11 @@
         </button>
       </div>
 
-      <div id="news-audio-topics-bar" class="news-tv-channels" role="group" aria-label="Cambiar temática de noticias"></div>
+      <div class="news-tv-channels">
+        <button type="button" id="btn-news-audio-refresh" class="btn btn--ghost btn--sm">
+          🔄 Actualizar noticias
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1885,6 +1909,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=84"></script>
+  <script type="module" src="./app.js?v=85"></script>
 </body>
 </html>

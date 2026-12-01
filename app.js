@@ -38,6 +38,7 @@ import {
   filterCitiesLocal,
   searchCities,
   filterHealthPlans,
+  getCurrentDeviceLocation,
   fetchWeatherSummary,
   getDateTimeSummary,
   fetchNewsHeadlines
@@ -565,6 +566,7 @@ function cacheDom() {
   dom.radioSearchStatus = document.getElementById('radio-search-status');
 
   dom.settingEnableWeather = document.getElementById('setting-enable-weather');
+  dom.settingWeatherGeolocation = document.getElementById('setting-weather-geolocation');
   dom.weatherCityInput = document.getElementById('weather-city-input');
   dom.btnSearchCity = document.getElementById('btn-search-city');
   dom.weatherResultsRow = document.getElementById('weather-results-row');
@@ -600,10 +602,10 @@ function cacheDom() {
   dom.newsTvTitle = document.getElementById('news-tv-title');
   dom.newsTvIframe = document.getElementById('news-tv-iframe');
   dom.newsTvChannelsBar = document.getElementById('news-tv-channels-bar');
+  dom.btnNewsTvFullscreen = document.getElementById('btn-news-tv-fullscreen');
   dom.btnCloseNewsTv = document.getElementById('btn-close-news-tv');
 
   dom.settingEnableNewsAudio = document.getElementById('setting-enable-news-audio');
-  dom.settingNewsAudioTopic = document.getElementById('setting-news-audio-topic');
   dom.settingNewsAudioCount = document.getElementById('setting-news-audio-count');
   dom.btnTestNewsAudio = document.getElementById('btn-test-news-audio');
   dom.newsAudioStatus = document.getElementById('news-audio-status');
@@ -617,8 +619,15 @@ function cacheDom() {
   dom.btnNewsAudioReplay = document.getElementById('btn-news-audio-replay');
   dom.btnNewsAudioNext = document.getElementById('btn-news-audio-next');
   dom.btnNewsAudioStop = document.getElementById('btn-news-audio-stop');
-  dom.newsAudioTopicsBar = document.getElementById('news-audio-topics-bar');
+  dom.btnNewsAudioRefresh = document.getElementById('btn-news-audio-refresh');
   dom.btnCloseNewsAudio = document.getElementById('btn-close-news-audio');
+
+  dom.settingsSubtabs = document.querySelectorAll('[data-settings-tab]');
+  dom.settingsSubpanels = {
+    voice: document.getElementById('settings-panel-voice'),
+    assist: document.getElementById('settings-panel-assist'),
+    safety: document.getElementById('settings-panel-safety')
+  };
 
   dom.settingEnableVoiceAssistant = document.getElementById('setting-enable-voice-assistant');
   dom.settingVoiceAssistantMode = document.getElementById('setting-voice-assistant-mode');
@@ -1007,6 +1016,9 @@ function startBoardSubscription() {
       }
       if (typeof remoteSettings.enableWeatherCard === 'boolean') {
         updates.enableWeatherCard = remoteSettings.enableWeatherCard;
+      }
+      if (typeof remoteSettings.weatherUseGeolocation === 'boolean') {
+        updates.weatherUseGeolocation = remoteSettings.weatherUseGeolocation;
       }
       if (typeof remoteSettings.weatherCity === 'string') {
         updates.weatherCity = remoteSettings.weatherCity;
@@ -2029,23 +2041,44 @@ function bindPhraseBar() {
     if (dom.commInfoModal) dom.commInfoModal.hidden = true;
   });
 
+  const resolveActiveWeatherTarget = async () => {
+    const fallback = {
+      city: state.settings.weatherCity || 'Buenos Aires',
+      lat: typeof state.settings.weatherLat === 'number' ? state.settings.weatherLat : -34.6037,
+      lon: typeof state.settings.weatherLon === 'number' ? state.settings.weatherLon : -58.3816,
+      fromGeolocation: false
+    };
+    if (state.settings.weatherUseGeolocation === false) return fallback;
+    try {
+      const geo = await getCurrentDeviceLocation();
+      return { ...geo, fromGeolocation: true };
+    } catch {
+      return fallback;
+    }
+  };
+  window.__resolveActiveWeatherTarget = resolveActiveWeatherTarget;
+
   window.__openWeatherCard = async () => {
-    const city = state.settings.weatherCity || 'Buenos Aires';
-    const lat = typeof state.settings.weatherLat === 'number' ? state.settings.weatherLat : -34.6037;
-    const lon = typeof state.settings.weatherLon === 'number' ? state.settings.weatherLon : -58.3816;
+    const useGeo = state.settings.weatherUseGeolocation !== false;
+    const fallbackCity = state.settings.weatherCity || 'Buenos Aires';
 
     openCommInfoModal({
-      eyebrow: `Clima en ${city}`,
+      eyebrow: useGeo ? 'Clima en tu ubicación' : `Clima en ${fallbackCity}`,
       icon: '🌤️',
       headline: 'Consultando el tiempo...',
-      details: 'Un segundo por favor',
+      details: useGeo ? 'Detectando ubicación actual...' : 'Un segundo por favor',
       speechText: ''
     });
 
     try {
-      const summary = await fetchWeatherSummary({ city, lat, lon });
+      const target = await resolveActiveWeatherTarget();
+      const summary = await fetchWeatherSummary({
+        city: target.city,
+        lat: target.lat,
+        lon: target.lon
+      });
       openCommInfoModal({
-        eyebrow: `Clima en ${city}`,
+        eyebrow: `Clima en ${target.city}`,
         icon: summary.icon,
         headline: summary.headline,
         details: summary.details,
@@ -2053,7 +2086,7 @@ function bindPhraseBar() {
       });
     } catch {
       openCommInfoModal({
-        eyebrow: `Clima en ${city}`,
+        eyebrow: `Clima en ${fallbackCity}`,
         icon: '📡',
         headline: 'Sin conexión',
         details: 'No se pudo consultar el clima en este momento.',
@@ -2109,17 +2142,41 @@ function bindPhraseBar() {
       btn.type = 'button';
       btn.className = 'news-tv-ch-btn';
       btn.dataset.channelId = ch.id;
-      btn.textContent = `📺 ${ch.shortName}`;
+      btn.innerHTML = `${ch.logoSvg || ''}<span>${ch.shortName}</span>`;
       btn.addEventListener('click', () => loadNewsTvChannel(ch.id));
       dom.newsTvChannelsBar.appendChild(btn);
     });
   };
 
+  const toggleNewsTvFullscreen = async () => {
+    const modal = dom.commNewsTvModal;
+    if (!modal) return;
+    const card = modal.querySelector('.news-tv-modal__card');
+    if (document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => {});
+      modal.classList.remove('is-tv-fullscreen');
+      return;
+    }
+    if (card?.requestFullscreen) {
+      try {
+        await card.requestFullscreen();
+        return;
+      } catch {
+        // Fallback CSS fullscreen (p. ej. iOS Safari)
+      }
+    }
+    modal.classList.toggle('is-tv-fullscreen');
+  };
+
   const closeNewsTvModal = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
     if (dom.newsTvIframe) {
       dom.newsTvIframe.src = 'about:blank';
     }
     if (dom.commNewsTvModal) {
+      dom.commNewsTvModal.classList.remove('is-tv-fullscreen');
       dom.commNewsTvModal.hidden = true;
     }
   };
@@ -2154,6 +2211,7 @@ function bindPhraseBar() {
     }
   };
 
+  dom.btnNewsTvFullscreen?.addEventListener('click', toggleNewsTvFullscreen);
   dom.btnCloseNewsTv?.addEventListener('click', closeNewsTvModal);
   dom.commNewsTvModal?.addEventListener('click', (e) => {
     if (e.target === dom.commNewsTvModal) closeNewsTvModal();
@@ -2280,10 +2338,10 @@ function bindPhraseBar() {
     }
   };
 
-  const loadNewsAudioTopic = async (topicId, limit) => {
+  const loadNewsAudioTopic = async (limit, { forceRefresh = false } = {}) => {
     const mySession = ++newsAudioState.sessionId;
     stopAllAudio();
-    newsAudioState.topicId = topicId || 'argentina';
+    newsAudioState.topicId = 'argentina';
     newsAudioState.limit = Math.max(3, Math.min(8, Number(limit) || 5));
     newsAudioState.items = [];
     newsAudioState.currentIndex = 0;
@@ -2293,9 +2351,9 @@ function bindPhraseBar() {
 
     try {
       const data = await fetchNewsHeadlines({
-        topic: newsAudioState.topicId,
         limit: newsAudioState.limit,
-        workerUrl: pushConfig?.workerUrl || ''
+        workerUrl: pushConfig?.workerUrl || '',
+        forceRefresh
       });
       if (newsAudioState.sessionId !== mySession) return;
 
@@ -2321,22 +2379,7 @@ function bindPhraseBar() {
     }
   };
 
-  const renderNewsAudioTopicButtons = () => {
-    if (!dom.newsAudioTopicsBar || dom.newsAudioTopicsBar.children.length > 0) return;
-    NEWS_AUDIO_TOPICS.forEach((topic) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'news-tv-ch-btn';
-      btn.dataset.topicId = topic.id;
-      btn.textContent = topic.shortName;
-      btn.addEventListener('click', () => {
-        loadNewsAudioTopic(topic.id, newsAudioState.limit);
-      });
-      dom.newsAudioTopicsBar.appendChild(btn);
-    });
-  };
-
-  window.__openNewsAudioModal = (overrideTopic, overrideCount) => {
+  window.__openNewsAudioModal = (_overrideTopic, overrideCount) => {
     // Pausar radio, música y cualquier locución previa
     stopAllAudio();
     stopMusicPreview();
@@ -2358,15 +2401,17 @@ function bindPhraseBar() {
       renderCardsGrid();
     }
 
-    renderNewsAudioTopicButtons();
     if (dom.commNewsAudioModal) {
       dom.commNewsAudioModal.hidden = false;
     }
 
-    const topicId = overrideTopic || state.settings.newsAudioTopic || 'argentina';
     const count = Number(overrideCount) || Number(state.settings.newsAudioCount) || 5;
-    loadNewsAudioTopic(topicId, count);
+    loadNewsAudioTopic(count);
   };
+
+  dom.btnNewsAudioRefresh?.addEventListener('click', () => {
+    loadNewsAudioTopic(newsAudioState.limit, { forceRefresh: true });
+  });
 
   dom.btnCloseNewsAudio?.addEventListener('click', closeNewsAudioModal);
   dom.commNewsAudioModal?.addEventListener('click', (e) => {
@@ -2540,15 +2585,23 @@ function bindPhraseBar() {
       return;
     }
 
-    // 5. Clima (Open-Meteo, 0 tokens)
+    // 5. Clima (Geolocalización o ciudad respaldo -> Open-Meteo, 0 tokens)
     if (intent.type === 'weather') {
       vaState.thinking = true;
       setVaButtonState('thinking');
       try {
+        const target =
+          typeof window.__resolveActiveWeatherTarget === 'function'
+            ? await window.__resolveActiveWeatherTarget()
+            : {
+                city: state.settings.weatherCity || 'Buenos Aires',
+                lat: Number(state.settings.weatherLat) || -34.6037,
+                lon: Number(state.settings.weatherLon) || -58.3816
+              };
         const summary = await fetchWeatherSummary({
-          city: state.settings.weatherCity || 'Buenos Aires',
-          lat: Number(state.settings.weatherLat) || -34.6037,
-          lon: Number(state.settings.weatherLon) || -58.3816
+          city: target.city,
+          lat: target.lat,
+          lon: target.lon
         });
         setVaReply(`${summary.icon} ${summary.headline}. ${summary.speechText}`);
       } catch {
@@ -4020,6 +4073,13 @@ function renderBoardInto(cfg) {
         btnCfg.addEventListener('click', (e) => {
           e.stopPropagation();
           document.querySelector('[data-fam-tab="settings"]')?.click();
+          const targetSubTab =
+            boardId === 'sys:voice'
+              ? 'voice'
+              : boardId === 'sys:contact' || boardId === 'sys:health' || boardId === 'sys:voice_assistant'
+                ? 'safety'
+                : 'assist';
+          document.querySelector(`[data-settings-tab="${targetSubTab}"]`)?.click();
         });
         footer.appendChild(btnCfg);
       } else {
@@ -6153,6 +6213,13 @@ function bindFamilyMode() {
     await saveBoardPreference({ enableWeatherCard: enabled });
   });
 
+  dom.settingWeatherGeolocation?.addEventListener('change', async () => {
+    const enabled = dom.settingWeatherGeolocation.checked;
+    state.settings = saveSettings({ weatherUseGeolocation: enabled });
+    applySettingsToUI();
+    await saveBoardPreference({ weatherUseGeolocation: enabled });
+  });
+
   const renderCityOptions = (list, statusMsg) => {
     state.weather.searchResults = list;
     if (!dom.weatherCityResults || !dom.weatherResultsRow) return;
@@ -6270,12 +6337,24 @@ function bindFamilyMode() {
   });
 
   dom.btnTestWeather?.addEventListener('click', async () => {
-    const city = state.settings.weatherCity || 'Buenos Aires';
-    const lat = typeof state.settings.weatherLat === 'number' ? state.settings.weatherLat : -34.6037;
-    const lon = typeof state.settings.weatherLon === 'number' ? state.settings.weatherLon : -58.3816;
-    if (dom.weatherSearchStatus) dom.weatherSearchStatus.textContent = `Consultando clima en ${city}...`;
+    const target =
+      typeof window.__resolveActiveWeatherTarget === 'function'
+        ? await window.__resolveActiveWeatherTarget()
+        : {
+            city: state.settings.weatherCity || 'Buenos Aires',
+            lat: typeof state.settings.weatherLat === 'number' ? state.settings.weatherLat : -34.6037,
+            lon: typeof state.settings.weatherLon === 'number' ? state.settings.weatherLon : -58.3816,
+            fromGeolocation: false
+          };
+    if (dom.weatherSearchStatus) {
+      dom.weatherSearchStatus.textContent = `Consultando clima en ${target.city}${target.fromGeolocation ? ' (GPS)' : ''}...`;
+    }
     try {
-      const summary = await fetchWeatherSummary({ city, lat, lon });
+      const summary = await fetchWeatherSummary({
+        city: target.city,
+        lat: target.lat,
+        lon: target.lon
+      });
       if (dom.weatherSearchStatus) dom.weatherSearchStatus.textContent = `${summary.icon} ${summary.headline} (${summary.details})`;
       speak(summary.speechText, ttsOptions());
     } catch {
@@ -6433,21 +6512,29 @@ function bindFamilyMode() {
     }
   });
 
-  // Escuchar Noticias (Resumen hablado de titulares)
+  // Sub-pestañas de Ajustes Generales
+  dom.settingsSubtabs?.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.settingsTab;
+      if (!tabId) return;
+      dom.settingsSubtabs.forEach((b) => {
+        const active = b.dataset.settingsTab === tabId;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      Object.entries(dom.settingsSubpanels || {}).forEach(([key, panel]) => {
+        if (panel) panel.hidden = key !== tabId;
+      });
+    });
+  });
+
+  // Escuchar Noticias (Resumen hablado de titulares de Argentina)
   dom.settingEnableNewsAudio?.addEventListener('change', async () => {
     const enabled = dom.settingEnableNewsAudio.checked;
     state.settings = saveSettings({ enableNewsAudioCard: enabled });
     applySettingsToUI();
     renderCardsGrid();
     await saveBoardPreference({ enableNewsAudioCard: enabled });
-  });
-
-  dom.settingNewsAudioTopic?.addEventListener('change', async () => {
-    const topicId = dom.settingNewsAudioTopic.value || 'argentina';
-    state.settings = saveSettings({ newsAudioTopic: topicId });
-    applySettingsToUI();
-    renderCardsGrid();
-    await saveBoardPreference({ newsAudioTopic: topicId });
   });
 
   dom.settingNewsAudioCount?.addEventListener('change', async () => {
@@ -6458,10 +6545,9 @@ function bindFamilyMode() {
   });
 
   dom.btnTestNewsAudio?.addEventListener('click', () => {
-    const topicId = dom.settingNewsAudioTopic?.value || state.settings.newsAudioTopic || 'argentina';
     const count = Number(dom.settingNewsAudioCount?.value) || Number(state.settings.newsAudioCount) || 5;
     if (typeof window.__openNewsAudioModal === 'function') {
-      window.__openNewsAudioModal(topicId, count);
+      window.__openNewsAudioModal('argentina', count);
     }
   });
 
@@ -7615,8 +7701,13 @@ function applySettingsToUI() {
   if (dom.btnTestRadio) dom.btnTestRadio.disabled = !state.settings.radioUrl;
 
   if (dom.settingEnableWeather) dom.settingEnableWeather.checked = Boolean(state.settings.enableWeatherCard);
+  const useWeatherGeo = state.settings.weatherUseGeolocation !== false;
+  if (dom.settingWeatherGeolocation) dom.settingWeatherGeolocation.checked = useWeatherGeo;
   if (dom.weatherActiveLabel) {
-    dom.weatherActiveLabel.textContent = `Ciudad activa: ${state.settings.weatherCity || 'Buenos Aires'}`;
+    const fallbackCity = state.settings.weatherCity || 'Buenos Aires';
+    dom.weatherActiveLabel.textContent = useWeatherGeo
+      ? `Ubicación automática (respaldo: ${fallbackCity})`
+      : `Ciudad activa: ${fallbackCity}`;
   }
 
   if (dom.settingEnableDateTime) dom.settingEnableDateTime.checked = Boolean(state.settings.enableDateTimeCard);
@@ -7665,20 +7756,14 @@ function applySettingsToUI() {
   if (dom.settingEnableNewsAudio) {
     dom.settingEnableNewsAudio.checked = Boolean(state.settings.enableNewsAudioCard);
   }
-  const activeNewsAudioTopicId = state.settings.newsAudioTopic || 'argentina';
   const activeNewsAudioCount = Number(state.settings.newsAudioCount) || 5;
-  if (dom.settingNewsAudioTopic) {
-    dom.settingNewsAudioTopic.value = activeNewsAudioTopicId;
-  }
   if (dom.settingNewsAudioCount) {
     dom.settingNewsAudioCount.value = String(activeNewsAudioCount);
   }
   if (dom.newsAudioStatus) {
-    const activeTopic =
-      NEWS_AUDIO_TOPICS.find((t) => t.id === activeNewsAudioTopicId) || NEWS_AUDIO_TOPICS[0];
     dom.newsAudioStatus.textContent = state.settings.enableNewsAudioCard
-      ? `Activo: ${activeTopic.shortName} (${activeNewsAudioCount} titulares) ✓`
-      : 'Activá la casilla para mostrar la tarjeta "Escuchar Noticias" en el Comunicador.';
+      ? `Activo: Argentina (${activeNewsAudioCount} titulares) ✓`
+      : 'Activá la opción para mostrar "Escuchar Noticias" en el Comunicador.';
   }
 
   // Sincronizar UI de Asistente de Voz (Modo Familia)
@@ -7800,6 +7885,13 @@ function applySettingsToUI() {
   dom.speedPresetBtns?.forEach((btn) => {
     const target = parseFloat(btn.dataset.speedPreset);
     btn.classList.toggle('is-active', Math.abs(target - Number(state.settings.speechRate)) < 0.03);
+  });
+
+  document.querySelectorAll('#fam-view-settings [data-feature-card]').forEach((card) => {
+    const toggle = card.querySelector('.stitch-feature-card__top input[type="checkbox"]');
+    if (toggle) {
+      card.dataset.enabled = toggle.checked ? 'true' : 'false';
+    }
   });
 
   renderPhraseBar();

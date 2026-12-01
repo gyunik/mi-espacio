@@ -78,11 +78,51 @@ export const MUSIC_THEMATIC_GENRES = [
 ];
 
 export const NEWS_TV_CHANNELS = [
-  { id: 'tn', name: 'TN (Todo Noticias)', shortName: 'TN', channelId: 'UCj6PcyLvpnIRT_2W_mwa9Aw', handle: '@todonoticias' },
-  { id: 'a24', name: 'A24', shortName: 'A24', channelId: 'UCR9120YBAqMfntqgRTKmkjQ', handle: '@A24com' },
-  { id: 'c5n', name: 'C5N', shortName: 'C5N', channelId: 'UCFgk2Q2mVO1BklRQhSv6p0w', handle: '@c5n' },
-  { id: 'france24', name: 'France 24 Español', shortName: 'France 24', channelId: 'UCUdOoVWuWmgo1wByzcsyKDQ', handle: '@FRANCE24Espanol' },
-  { id: 'dw', name: 'DW Español', shortName: 'DW', channelId: 'UCT4Jg8h03dD0iN3Pb5L0PMA', handle: '@dwespanol' }
+  {
+    id: 'tn',
+    name: 'TN (Todo Noticias)',
+    shortName: 'TN',
+    channelId: 'UCj6PcyLvpnIRT_2W_mwa9Aw',
+    handle: '@todonoticias',
+    logoSvg:
+      '<svg class="news-tv-ch-logo" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" rx="5" fill="#1d4ed8"/><rect x="0" y="19" width="36" height="5" rx="2" fill="#ef4444"/><text x="18" y="15.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11.5" font-weight="900" letter-spacing="-0.4">TN</text></svg>'
+  },
+  {
+    id: 'a24',
+    name: 'A24',
+    shortName: 'A24',
+    channelId: 'UCR9120YBAqMfntqgRTKmkjQ',
+    handle: '@A24com',
+    logoSvg:
+      '<svg class="news-tv-ch-logo" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" rx="5" fill="#dc2626"/><text x="18" y="16" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11.5" font-weight="900" letter-spacing="-0.4">A24</text></svg>'
+  },
+  {
+    id: 'c5n',
+    name: 'C5N',
+    shortName: 'C5N',
+    channelId: 'UCFgk2Q2mVO1BklRQhSv6p0w',
+    handle: '@c5n',
+    logoSvg:
+      '<svg class="news-tv-ch-logo" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" rx="5" fill="#0369a1"/><rect x="0" y="0" width="36" height="4" rx="2" fill="#38bdf8"/><text x="18" y="16.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="900" letter-spacing="-0.3">C5N</text></svg>'
+  },
+  {
+    id: 'france24',
+    name: 'France 24 Español',
+    shortName: 'France 24',
+    channelId: 'UCUdOoVWuWmgo1wByzcsyKDQ',
+    handle: '@FRANCE24Espanol',
+    logoSvg:
+      '<svg class="news-tv-ch-logo" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" rx="5" fill="#0ea5e9"/><text x="18" y="15.8" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="10.5" font-weight="900">F24</text></svg>'
+  },
+  {
+    id: 'dw',
+    name: 'DW Español',
+    shortName: 'DW',
+    channelId: 'UCT4Jg8h03dD0iN3Pb5L0PMA',
+    handle: '@dwespanol',
+    logoSvg:
+      '<svg class="news-tv-ch-logo" viewBox="0 0 36 24" aria-hidden="true"><rect width="36" height="24" rx="5" fill="#0f172a"/><rect x="1" y="1" width="34" height="22" rx="4" fill="none" stroke="#38bdf8" stroke-width="1.5"/><text x="18" y="15.8" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="900">DW</text></svg>'
+  }
 ];
 
 export const NEWS_AUDIO_TOPICS = [
@@ -91,42 +131,6 @@ export const NEWS_AUDIO_TOPICS = [
     label: '🇦🇷 Noticias de Argentina (Portada)',
     shortName: 'Argentina',
     rssUrl: 'https://news.google.com/rss?hl=es-419&gl=AR&ceid=AR:es-419'
-  },
-  {
-    id: 'nacional',
-    label: '🏛️ Actualidad Nacional',
-    shortName: 'País',
-    rssUrl: 'https://news.google.com/rss/headlines/section/topic/NATION?hl=es-419&gl=AR&ceid=AR:es-419'
-  },
-  {
-    id: 'mundo',
-    label: '🌎 Noticias del Mundo',
-    shortName: 'Mundo',
-    rssUrl: 'https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=AR&ceid=AR:es-419'
-  },
-  {
-    id: 'deportes',
-    label: '⚽ Deportes',
-    shortName: 'Deportes',
-    rssUrl: 'https://news.google.com/rss/headlines/section/topic/SPORTS?hl=es-419&gl=AR&ceid=AR:es-419'
-  },
-  {
-    id: 'cultura',
-    label: '🎭 Cultura y Espectáculos',
-    shortName: 'Cultura',
-    rssUrl: 'https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=es-419&gl=AR&ceid=AR:es-419'
-  },
-  {
-    id: 'salud',
-    label: '🩺 Salud y Bienestar',
-    shortName: 'Salud',
-    rssUrl: 'https://news.google.com/rss/headlines/section/topic/HEALTH?hl=es-419&gl=AR&ceid=AR:es-419'
-  },
-  {
-    id: 'ciencia',
-    label: '🔬 Ciencia y Tecnología',
-    shortName: 'Ciencia',
-    rssUrl: 'https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=es-419&gl=AR&ceid=AR:es-419'
   }
 ];
 
@@ -453,6 +457,64 @@ function describeWmoCode(code) {
   return { text: 'templado', icon: '🌤️' };
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let cachedDeviceLocation = null;
+
+/**
+ * Obtiene las coordenadas actuales del dispositivo vía Geolocation API (con caché de 10 min)
+ * e intenta resolver el nombre de la localidad para anunciarlo de forma natural.
+ */
+export async function getCurrentDeviceLocation({ maxAgeMs = 10 * 60 * 1000 } = {}) {
+  if (cachedDeviceLocation && Date.now() - cachedDeviceLocation.ts < maxAgeMs) {
+    return cachedDeviceLocation.data;
+  }
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    throw new Error('Geolocalización no disponible en este dispositivo.');
+  }
+
+  const pos = await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: false,
+      timeout: 6500,
+      maximumAge: maxAgeMs
+    });
+  });
+
+  const lat = Number(pos.coords.latitude);
+  const lon = Number(pos.coords.longitude);
+  let city = 'tu ubicación actual';
+
+  try {
+    const geoRes = await fetchWithTimeout(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=es`,
+      { headers: { Accept: 'application/json' } },
+      3500
+    );
+    if (geoRes.ok) {
+      const geoData = await geoRes.json();
+      const resolved = geoData.city || geoData.locality || geoData.principalSubdivision;
+      if (resolved && typeof resolved === 'string') {
+        city = resolved.trim();
+      }
+    }
+  } catch {
+    // Continuar con "tu ubicación actual"
+  }
+
+  const data = { lat, lon, city };
+  cachedDeviceLocation = { ts: Date.now(), data };
+  return data;
+}
+
 /**
  * Obtiene el clima actual y resumen del día desde Open-Meteo.
  */
@@ -464,7 +526,7 @@ export async function fetchWeatherSummary({ city, lat, lon }) {
     `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
     `&timezone=auto&forecast_days=1`;
 
-  const res = await fetch(url);
+  const res = await fetchWithTimeout(url, {}, 6000);
   if (!res.ok) throw new Error('No se pudo consultar el clima');
   const data = await res.json();
 
@@ -602,13 +664,15 @@ function parseRssXmlInBrowser(xmlText) {
  * 1) Intenta primero el Cloudflare Worker propio (/news) si está configurado y actualizado.
  * 2) Si el Worker aún no tiene /news o falla, usa fallbacks gratuitos (rss2json / allorigins).
  */
-export async function fetchNewsHeadlines({ topic = 'argentina', limit = 5, workerUrl = '' } = {}) {
-  const topicObj = NEWS_AUDIO_TOPICS.find((t) => t.id === topic) || NEWS_AUDIO_TOPICS[0];
+export async function fetchNewsHeadlines({ limit = 5, workerUrl = '', forceRefresh = false } = {}) {
+  const topicObj = NEWS_AUDIO_TOPICS[0];
   const safeLimit = Math.min(10, Math.max(1, Number(limit) || 5));
   const cacheKey = `${topicObj.id}:${safeLimit}`;
-  const cached = newsHeadlinesCache.get(cacheKey);
-  if (cached && Date.now() - cached.ts < NEWS_CACHE_TTL_MS) {
-    return cached.data;
+  if (!forceRefresh) {
+    const cached = newsHeadlinesCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < NEWS_CACHE_TTL_MS) {
+      return cached.data;
+    }
   }
 
   let items = [];
@@ -618,7 +682,7 @@ export async function fetchNewsHeadlines({ topic = 'argentina', limit = 5, worke
   if (cleanWorker) {
     try {
       const workerEndpoint = `${cleanWorker}/news?topic=${encodeURIComponent(topicObj.id)}&limit=${safeLimit}`;
-      const res = await fetch(workerEndpoint, { headers: { Accept: 'application/json' } });
+      const res = await fetchWithTimeout(workerEndpoint, { headers: { Accept: 'application/json' } }, 4500);
       if (res.ok) {
         const json = await res.json();
         if (json?.ok && Array.isArray(json.items) && json.items.length > 0) {
@@ -626,36 +690,36 @@ export async function fetchNewsHeadlines({ topic = 'argentina', limit = 5, worke
         }
       }
     } catch {
-      // Continuar al fallback automáticamente
+      // Continuar a los fallbacks automáticamente
     }
   }
 
-  // 2) Fallback gratuito 1: rss2json
+  // 2) Fallbacks en paralelo (rss2json y allorigins) con timeout corto para que cargue rápido
   if (items.length === 0) {
-    try {
+    const tryRss2Json = async () => {
       const rss2JsonUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(topicObj.rssUrl)}`;
-      const res = await fetch(rss2JsonUrl, { headers: { Accept: 'application/json' } });
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.status === 'ok' && Array.isArray(json.items) && json.items.length > 0) {
-          items = normalizeNewsList(json.items, safeLimit);
-        }
+      const res = await fetchWithTimeout(rss2JsonUrl, { headers: { Accept: 'application/json' } }, 4500);
+      if (!res.ok) throw new Error('rss2json error');
+      const json = await res.json();
+      if (json?.status !== 'ok' || !Array.isArray(json.items) || json.items.length === 0) {
+        throw new Error('rss2json empty');
       }
-    } catch {
-      // Continuar al siguiente fallback
-    }
-  }
+      return normalizeNewsList(json.items, safeLimit);
+    };
 
-  // 3) Fallback gratuito 2: allorigins + DOMParser
-  if (items.length === 0) {
-    try {
+    const tryAllOrigins = async () => {
       const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(topicObj.rssUrl)}`;
-      const res = await fetch(proxyUrl);
-      if (res.ok) {
-        const xmlText = await res.text();
-        const parsed = parseRssXmlInBrowser(xmlText);
-        items = normalizeNewsList(parsed, safeLimit);
-      }
+      const res = await fetchWithTimeout(proxyUrl, {}, 4500);
+      if (!res.ok) throw new Error('allorigins error');
+      const xmlText = await res.text();
+      const parsed = parseRssXmlInBrowser(xmlText);
+      const list = normalizeNewsList(parsed, safeLimit);
+      if (list.length === 0) throw new Error('allorigins empty');
+      return list;
+    };
+
+    try {
+      items = await Promise.any([tryRss2Json(), tryAllOrigins()]);
     } catch {
       // Sin resultados
     }

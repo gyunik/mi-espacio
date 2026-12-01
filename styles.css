@@ -2123,6 +2123,13 @@ select:focus-visible {
   min-width: 0;
 }
 
+.news-tv-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .news-tv-live-dot {
   width: 12px;
   height: 12px;
@@ -2169,7 +2176,11 @@ select:focus-visible {
 }
 
 .news-tv-ch-btn {
-  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
   min-height: 44px;
   border-radius: 12px;
   border: 1.5px solid var(--border-strong);
@@ -2179,6 +2190,14 @@ select:focus-visible {
   font-weight: 700;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.news-tv-ch-logo {
+  width: 34px;
+  height: 22px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .news-tv-ch-btn:hover {
@@ -2209,6 +2228,134 @@ select:focus-visible {
 
 .news-tv-ext-link:hover {
   text-decoration: underline;
+}
+
+/* Bloquear scroll del fondo mientras un modal está abierto */
+html:has(.push-modal:not([hidden])),
+body:has(.push-modal:not([hidden])) {
+  overflow: hidden;
+}
+
+/* TV a pantalla completa: al rotar el celular a horizontal o tocar "Pantalla completa" */
+#comm-news-tv-modal.is-tv-fullscreen {
+  padding: 0;
+  background-color: #000000;
+}
+
+#comm-news-tv-modal.is-tv-fullscreen .news-tv-modal__card,
+#comm-news-tv-modal .news-tv-modal__card:fullscreen {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  padding: 8px 12px;
+  gap: 8px;
+  background: #020617;
+  color: #f8fafc;
+}
+
+#comm-news-tv-modal.is-tv-fullscreen .news-tv-modal__title,
+#comm-news-tv-modal .news-tv-modal__card:fullscreen .news-tv-modal__title {
+  color: #f8fafc;
+}
+
+#comm-news-tv-modal.is-tv-fullscreen .news-tv-player,
+#comm-news-tv-modal .news-tv-modal__card:fullscreen .news-tv-player {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 10px;
+  border: none;
+}
+
+#comm-news-tv-modal.is-tv-fullscreen .news-tv-modal__foot,
+#comm-news-tv-modal .news-tv-modal__card:fullscreen .news-tv-modal__foot {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  html body #comm-news-tv-modal.push-modal {
+    padding: 0;
+    overflow: hidden;
+    background-color: #000000;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-modal__card {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    border: 0;
+    padding: 6px 10px;
+    gap: 6px;
+    background: #020617;
+    color: #f8fafc;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-modal__title {
+    font-size: 1rem;
+    color: #f8fafc;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-modal__actions .btn {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-player {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 8px;
+    border: none;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-channels {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding-bottom: 2px;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-ch-btn {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-ch-btn:hover {
+    background: #334155;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-ch-btn.is-active {
+    background: #059669;
+    border-color: #10b981;
+    color: #ffffff;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-ch-btn.is-active:hover {
+    background: #047857;
+    border-color: #34d399;
+    color: #ffffff;
+  }
+
+  html body #comm-news-tv-modal.push-modal .news-tv-modal__foot {
+    display: none;
+  }
 }
 
 /* ==========================================================================

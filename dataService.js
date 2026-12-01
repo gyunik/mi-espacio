@@ -63,6 +63,7 @@ export const DEFAULT_SETTINGS = {
   radioName: '',
   radioUrl: '',
   enableWeatherCard: false,
+  weatherUseGeolocation: true,
   weatherCity: 'Buenos Aires',
   weatherLat: -34.6037,
   weatherLon: -58.3816,
