@@ -395,6 +395,9 @@ function cacheDom() {
 
   // Familia / Equipo
   dom.btnSwitchToComm = document.getElementById('btn-switch-to-comm');
+  dom.btnFamilyTheme = document.getElementById('btn-family-theme');
+  dom.familyThemeIcon = document.getElementById('family-theme-icon');
+  dom.familyThemeLabel = document.getElementById('family-theme-label');
   dom.displayPairingCode = document.getElementById('display-pairing-code');
   dom.syncStatusPill = document.getElementById('sync-status-pill');
   dom.btnEnableNotifications = document.getElementById('btn-enable-notifications');
@@ -720,13 +723,19 @@ function bindRoleGate() {
     });
   });
 
-  // Botón ☀️/🌙 de la portada: comparte el tema con el Comunicador
-  dom.btnLandingTheme?.addEventListener('click', async () => {
-    const next = dom.roleGate?.dataset.theme === 'light' ? 'dark' : 'light';
+  // Botón ☀️/🌙 de portada y familia: comparte el tema en toda la aplicación
+  const handleThemeToggle = async () => {
+    const current =
+      document.body.dataset.commTheme === 'light' || dom.roleGate?.dataset.theme === 'light'
+        ? 'light'
+        : 'dark';
+    const next = current === 'light' ? 'dark' : 'light';
     state.settings = saveSettings({ communicatorTheme: next });
     applySettingsToUI();
     await saveBoardPreference({ communicatorTheme: next });
-  });
+  };
+  dom.btnLandingTheme?.addEventListener('click', handleThemeToggle);
+  dom.btnFamilyTheme?.addEventListener('click', handleThemeToggle);
 
   dom.btnChooseCommunicator.addEventListener('click', () => {
     state.settings = saveSettings({ role: 'communicator', lastRole: 'communicator' });
@@ -7226,11 +7235,17 @@ function applySettingsToUI() {
   const code = state.settings.pairingCode || '000000';
   const formattedCode = `${code.slice(0, 3)}-${code.slice(3)}`;
   dom.displayPairingCode.textContent = formattedCode;
-  dom.syncStatusPill.textContent = state.firebaseReady
-    ? '● Conectado a Firebase en tiempo real'
-    : isFirebaseConfigured()
-      ? '● Sin conexión (modo local)'
-      : '● Modo Local (sincroniza entre pestañas)';
+  if (dom.syncStatusPill) {
+    if (state.firebaseReady) {
+      dom.syncStatusPill.hidden = true;
+      dom.syncStatusPill.textContent = '';
+    } else {
+      dom.syncStatusPill.hidden = false;
+      dom.syncStatusPill.textContent = isFirebaseConfigured()
+        ? '● Sin conexión (modo local)'
+        : '● Modo Local (sincroniza entre pestañas)';
+    }
+  }
 
   if (dom.commChannelPill) {
     dom.commChannelPill.textContent = state.firebaseReady
@@ -7288,14 +7303,21 @@ function applySettingsToUI() {
   if (dom.commShell) {
     dom.commShell.dataset.theme = commTheme;
   }
+  document.documentElement.dataset.commTheme = commTheme;
   document.body.dataset.commTheme = commTheme;
   if (dom.roleGate) {
     dom.roleGate.dataset.theme = commTheme;
+  }
+  if (dom.familyShell) {
+    dom.familyShell.dataset.theme = commTheme;
   }
   if (dom.familyBoardSurface) {
     // El Tablero de Familia se ve con el mismo tema que el Comunicador (vista fiel)
     dom.familyBoardSurface.dataset.theme = commTheme;
   }
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', commTheme === 'light' ? '#f8f6f1' : '#0B1220');
   if (dom.btnResumeFamily) {
     const showResume = state.settings.lastRole === 'family';
     dom.btnResumeFamily.hidden = !showResume;
@@ -7305,18 +7327,20 @@ function applySettingsToUI() {
         digits.length === 6 ? `Código ${digits.slice(0, 3)}-${digits.slice(3)}` : 'Tu panel de familia';
     }
   }
-  if (dom.landingThemeIcon) {
-    dom.landingThemeIcon.className = `fa-solid ${commTheme === 'light' ? 'fa-sun' : 'fa-moon'}`;
-  }
-  if (dom.landingThemeLabel) {
-    dom.landingThemeLabel.textContent = commTheme === 'light' ? 'Claro' : 'Oscuro';
-  }
-  if (dom.btnLandingTheme) {
-    dom.btnLandingTheme.setAttribute(
-      'aria-label',
-      commTheme === 'light' ? 'Tema claro activo. Cambiar a oscuro' : 'Tema oscuro activo. Cambiar a claro'
-    );
-  }
+  const themeToggles = [
+    { btn: dom.btnLandingTheme, icon: dom.landingThemeIcon, label: dom.landingThemeLabel },
+    { btn: dom.btnFamilyTheme, icon: dom.familyThemeIcon, label: dom.familyThemeLabel }
+  ];
+  const themeLabelText = commTheme === 'light' ? 'Claro' : 'Oscuro';
+  const themeIconClass = `fa-solid ${commTheme === 'light' ? 'fa-sun' : 'fa-moon'}`;
+  const themeAriaLabel =
+    commTheme === 'light' ? 'Tema claro activo. Cambiar a oscuro' : 'Tema oscuro activo. Cambiar a claro';
+
+  themeToggles.forEach(({ btn, icon, label }) => {
+    if (icon) icon.className = themeIconClass;
+    if (label) label.textContent = themeLabelText;
+    if (btn) btn.setAttribute('aria-label', themeAriaLabel);
+  });
 
   // Sincronizar selector de perfil en Landing y botón chiquito 🔍 en Comunicador
   const activeProfile = state.settings.userProfile === 'senior' ? 'senior' : 'teen';

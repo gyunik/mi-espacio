@@ -4,10 +4,17 @@
    ========================================================================== */
 
 #family-shell {
+  max-width: 100%;
   background: #020617;
   color: #f1f5f9;
   min-height: 100vh;
   padding-bottom: 48px;
+}
+
+html[data-comm-theme='light'],
+body[data-comm-theme='light'] {
+  background-color: #f8f6f1;
+  color: #0f172a;
 }
 
 /* Header superior tipo Stitch */
@@ -1170,4 +1177,578 @@
 .card-editor-modal .form-grid,
 .card-editor-modal .form-field {
   min-width: 0;
+}
+
+/* ==========================================================================
+   Acciones de cabecera + clases utilitarias temáticas en Modo Familia
+   ========================================================================== */
+#family-shell .family-header__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#family-shell .family-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: #172033;
+  color: #f1f5f9;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#family-shell .family-theme-toggle:hover {
+  background: #1e293b;
+  border-color: #38bdf8;
+}
+
+#family-shell .family-theme-toggle i {
+  color: #fbbf24;
+  font-size: 0.92rem;
+}
+
+#family-shell .stitch-inline-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+#family-shell .stitch-filter-label {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+#family-shell .stitch-status-teal {
+  font-size: 0.78rem;
+  color: #2dd4bf;
+  font-weight: 600;
+}
+
+#family-shell .stitch-status-muted {
+  color: #cbd5e1;
+}
+
+#family-shell .stitch-status-green {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+#family-shell .stitch-status-amber {
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+#family-shell .stitch-desc-box {
+  background: rgba(15, 23, 42, 0.7);
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #1e293b;
+}
+
+#family-shell .stitch-link-bar__title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   TEMA CLARO CÁLIDO DE MODO FAMILIA (#family-shell[data-theme='light'])
+   Mantiene intacto el tema oscuro por defecto; solo se activa con data-theme='light'.
+   ========================================================================== */
+#family-shell[data-theme='light'] {
+  --bg-app: #f8f6f1;
+  --bg-elevated: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-card-active: #e0f2fe;
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --cyan: #0284c7;
+  --cyan-soft: rgba(2, 132, 199, 0.12);
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.12);
+  --amber: #d97706;
+  --amber-soft: rgba(217, 119, 6, 0.12);
+  --rose: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.12);
+
+  background: linear-gradient(180deg, #f8f6f1 0%, #f2efe7 100%);
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .family-header {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+}
+
+#family-shell[data-theme='light'] .fam-brand__icon {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+#family-shell[data-theme='light'] .family-header__eyebrow {
+  color: #0284c7;
+  background: #e0f2fe;
+}
+
+#family-shell[data-theme='light'] .family-header__title {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .fam-brand__sub {
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .family-theme-toggle {
+  background: #ebe7dd;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .family-theme-toggle:hover {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+#family-shell[data-theme='light'] .family-theme-toggle i {
+  color: #d97706;
+}
+
+#family-shell[data-theme='light'] .fam-open-comm-btn {
+  background: #0284c7;
+  border-color: #0284c7;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.24);
+}
+
+#family-shell[data-theme='light'] .fam-open-comm-btn:hover {
+  background: #0369a1;
+}
+
+/* Tarjeta Hero de Vinculación */
+#family-shell[data-theme='light'] .pairing-banner {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+#family-shell[data-theme='light'] .sync-pill {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+#family-shell[data-theme='light'] .pairing-hero__title {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .pairing-hero__desc {
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .pairing-hero__box {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .pairing-hero__code-label {
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .pairing-code {
+  color: #0284c7;
+}
+
+/* Pestañas del equipo */
+#family-shell[data-theme='light'] .family-tabs .category-pill {
+  color: #475569;
+  background: transparent;
+  border-color: transparent;
+}
+
+#family-shell[data-theme='light'] .family-tabs .category-pill:hover {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+#family-shell[data-theme='light'] .family-tabs .category-pill.is-active {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+
+/* Paneles, botones e inputs generales */
+#family-shell[data-theme='light'] .panel {
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+#family-shell[data-theme='light'] .panel__title {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .input,
+#family-shell[data-theme='light'] .select {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .input::placeholder {
+  color: #64748b;
+}
+
+#family-shell[data-theme='light'] .btn--ghost {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .btn--ghost:hover {
+  background-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .btn--accent {
+  background-color: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0369a1;
+}
+
+#family-shell[data-theme='light'] .btn--accent:hover {
+  background-color: #bae6fd;
+}
+
+#family-shell[data-theme='light'] .btn--emerald {
+  background-color: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+#family-shell[data-theme='light'] .btn--emerald:hover {
+  background-color: #047857;
+}
+
+#family-shell[data-theme='light'] .btn--danger {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+#family-shell[data-theme='light'] .btn--danger:hover {
+  background-color: #fecaca;
+}
+
+#family-shell[data-theme='light'] .chip-btn {
+  background-color: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+#family-shell[data-theme='light'] .chip-btn:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .chip-btn.is-active {
+  background-color: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+/* Secciones numeradas y subtarjetas en Ajustes Generales */
+#family-shell[data-theme='light'] .stitch-section {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+#family-shell[data-theme='light'] .stitch-section__head {
+  border-bottom-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .stitch-section__title,
+#family-shell[data-theme='light'] .stitch-inline-label,
+#family-shell[data-theme='light'] .stitch-link-bar__title {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .stitch-section__sub,
+#family-shell[data-theme='light'] .stitch-filter-label,
+#family-shell[data-theme='light'] .stitch-status-muted {
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .stitch-num--sky {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+#family-shell[data-theme='light'] .stitch-num--indigo {
+  background: #e0e7ff;
+  color: #4f46e5;
+}
+
+#family-shell[data-theme='light'] .stitch-num--teal {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+#family-shell[data-theme='light'] .stitch-pill--teal {
+  background: #ccfbf1;
+  color: #0f766e;
+  border-color: #99f6e4;
+}
+
+#family-shell[data-theme='light'] .stitch-pill--sky {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+#family-shell[data-theme='light'] .stitch-pill--green {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+#family-shell[data-theme='light'] .stitch-pill--amber {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+#family-shell[data-theme='light'] .stitch-subcard,
+#family-shell[data-theme='light'] .stitch-feature-card,
+#family-shell[data-theme='light'] .stitch-link-bar {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .stitch-inner-box,
+#family-shell[data-theme='light'] .stitch-desc-box {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+#family-shell[data-theme='light'] .stitch-tip {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #78350f;
+}
+
+#family-shell[data-theme='light'] .stitch-tip strong {
+  color: #92400e;
+}
+
+#family-shell[data-theme='light'] .stitch-speed-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+#family-shell[data-theme='light'] .stitch-speed-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .stitch-speed-btn.is-active {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+#family-shell[data-theme='light'] .stitch-badge-val {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+#family-shell[data-theme='light'] .stitch-badge-val--indigo {
+  background: #e0e7ff;
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+
+#family-shell[data-theme='light'] .stitch-toggle-grid {
+  border-top-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .stitch-toggle-card {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .stitch-toggle-card:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+#family-shell[data-theme='light'] .stitch-toggle-card__title,
+#family-shell[data-theme='light'] .stitch-feature-card__title {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .stitch-toggle-card__desc,
+#family-shell[data-theme='light'] .stitch-feature-card__desc {
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .stitch-feature-card__foot {
+  border-top-color: #e2e8f0;
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .stitch-icon-box--sky { background: #e0f2fe; color: #0284c7; }
+#family-shell[data-theme='light'] .stitch-icon-box--teal { background: #ccfbf1; color: #0f766e; }
+#family-shell[data-theme='light'] .stitch-icon-box--indigo { background: #e0e7ff; color: #4f46e5; }
+#family-shell[data-theme='light'] .stitch-icon-box--amber { background: #fef3c7; color: #b45309; }
+#family-shell[data-theme='light'] .stitch-icon-box--green { background: #dcfce7; color: #15803d; }
+#family-shell[data-theme='light'] .stitch-icon-box--rose { background: #ffe4e6; color: #be123c; }
+
+#family-shell[data-theme='light'] .stitch-status-teal { color: #0f766e; }
+#family-shell[data-theme='light'] .stitch-status-green { color: #15803d; }
+#family-shell[data-theme='light'] .stitch-status-amber { color: #b45309; }
+
+#family-shell[data-theme='light'] .stitch-autosave {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
+/* Tablero, Drag & Drop y Preguntas del Día */
+#family-shell[data-theme='light'] .board-help {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0c4a6e;
+}
+
+#family-shell[data-theme='light'] .cards-dropzone {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+#family-shell[data-theme='light'] .cards-dropzone--visible {
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+#family-shell[data-theme='light'] .cards-dropzone.is-drag-over {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+#family-shell[data-theme='light'] .cards-dropzone__head {
+  color: #0f172a;
+  border-bottom-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .cat-group__head {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0369a1;
+}
+
+#family-shell[data-theme='light'] .manage-item {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .manage-item--selected {
+  border-color: #0284c7 !important;
+  background: #e0f2fe !important;
+}
+
+#family-shell[data-theme='light'] .manage-item--drop-before {
+  border-top-color: #0284c7 !important;
+  background: #e0f2fe !important;
+}
+
+#family-shell[data-theme='light'] .combo__list {
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);
+}
+
+#family-shell[data-theme='light'] .combo__badge--yesno,
+#family-shell[data-theme='light'] .qq-type-badge--yesno {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+#family-shell[data-theme='light'] .combo__badge--choice,
+#family-shell[data-theme='light'] .qq-type-badge--choice {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+#family-shell[data-theme='light'] .va-contact-item {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .va-contact-item__name {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .va-contact-item__sub {
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .icon-option[data-tooltip]:hover::after {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+#family-shell[data-theme='light'] .fam-alert-transcript {
+  background-color: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+/* Modales internos de Modo Familia (Editor de tarjeta y Alerta de familia) */
+#family-shell[data-theme='light'] .push-modal {
+  background-color: rgba(15, 23, 42, 0.42);
+}
+
+#family-shell[data-theme='light'] .push-modal__card {
+  background-color: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+  color: #0f172a;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+#family-shell[data-theme='light'] .push-modal__card--amber {
+  border-color: #f59e0b;
+}
+
+#family-shell[data-theme='light'] .push-modal__title {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .push-modal__eyebrow {
+  color: #0284c7;
+}
+
+#family-shell[data-theme='light'] .push-modal__eyebrow--amber {
+  color: #b45309;
+}
+
+#family-shell[data-theme='light'] .push-modal__visual--sm {
+  background-color: #fef3c7;
+  border-color: #fcd34d;
+}
+
+#family-shell[data-theme='light'] .push-modal__card .panel {
+  box-shadow: none;
 }

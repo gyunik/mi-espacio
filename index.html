@@ -18,8 +18,8 @@
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
   <link rel="stylesheet" href="./styles.css?v=71" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=82" />
-  <link rel="stylesheet" href="./family.css?v=82" />
+  <link rel="stylesheet" href="./communicator.css?v=83" />
+  <link rel="stylesheet" href="./family.css?v=83" />
 </head>
 <body>
 
@@ -647,16 +647,17 @@
             <p class="fam-brand__sub">Configuración tranquila y guiada del comunicador</p>
           </div>
         </div>
-        <button type="button" id="btn-switch-to-comm" class="fam-open-comm-btn">
+        <div class="family-header__actions"><button type="button" id="btn-family-theme" class="family-theme-toggle" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema claro / oscuro"><i id="family-theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i><span id="family-theme-label">Claro</span></button><button type="button" id="btn-switch-to-comm" class="fam-open-comm-btn">
           <span>👁️</span>
           <span>Abrir Tablero Comunicador</span>
         </button>
+        </div>
       </div>
 
       <!-- Código de Vinculación de 6 dígitos (Colaboración remota) -->
       <div class="pairing-banner">
         <div class="pairing-hero__left">
-          <span id="sync-status-pill" class="sync-pill">● Modo Local (pestañas)</span>
+          <span id="sync-status-pill" class="sync-pill" hidden>● Modo Local (sincroniza entre pestañas)</span>
           <h2 class="pairing-hero__title">Vincular dispositivo de tu familiar</h2>
           <p class="pairing-hero__desc">
             Solo necesitás escribir este número en el teléfono o tablet de tu ser querido para mantener todo sincronizado al instante.
@@ -1045,7 +1046,7 @@
             <!-- Columna derecha: Velocidad al hablar + presets -->
             <div class="stitch-subcard">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                <label for="setting-rate" style="font-size: 0.9rem; font-weight: 700; color: #ffffff;">Velocidad al hablar:</label>
+                <label for="setting-rate" class="stitch-inline-label">Velocidad al hablar:</label>
                 <span id="rate-value" class="stitch-badge-val">0.95x</span>
               </div>
               <input id="setting-rate" type="range" min="0.75" max="1.15" step="0.05" value="0.95" class="range-input" />
@@ -1078,8 +1079,8 @@
 
             <div class="stitch-toggle-card" style="flex-direction: column; gap: 10px; cursor: default;">
               <div>
-                <span class="stitch-toggle-card__title">Tema visual del Comunicador</span>
-                <span class="stitch-toggle-card__desc">Elegí entre claro cálido (ideal de día y para personas mayores) u oscuro cálido (descanso visual).</span>
+                <span class="stitch-toggle-card__title">Tema visual (Claro / Oscuro)</span>
+                <span class="stitch-toggle-card__desc">Elegí entre claro cálido (ideal de día y para personas mayores) u oscuro cálido (descanso visual). Aplica a Familia y Comunicador.</span>
               </div>
               <select id="setting-comm-theme" class="select" aria-label="Tema visual del Comunicador" style="width: 100%; font-size: 0.84rem;">
                 <option value="light">☀️ Claro cálido (fondo marfil, tarjetas blancas)</option>
@@ -1144,14 +1145,14 @@
                 </select>
                 <label for="setting-music-station" class="field-label">Estación:</label>
                 <select id="setting-music-station" class="select"></select>
-                <span id="music-stream-active" style="font-size: 0.78rem; color: #2dd4bf; font-weight: 600;"></span>
+                <span id="music-stream-active" class="stitch-status-teal"></span>
               </div>
               <span id="music-preview-status" class="muted-text" style="font-size: 0.78rem;"></span>
             </div>
 
             <div class="stitch-subcard">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                <label for="setting-music-volume" style="font-size: 0.9rem; font-weight: 700; color: #ffffff;">🔊 Volumen de música y radio:</label>
+                <label for="setting-music-volume" class="stitch-inline-label">🔊 Volumen de música y radio:</label>
                 <span id="music-volume-value" class="stitch-badge-val stitch-badge-val--indigo">65%</span>
               </div>
               <input id="setting-music-volume" type="range" min="0.1" max="1" step="0.05" value="0.65" class="range-input" />
@@ -1192,7 +1193,7 @@
 
               <div class="stitch-inner-box">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                  <span style="font-size: 0.78rem; color: #cbd5e1; font-weight: 600;">Filtro de banda:</span>
+                  <span class="stitch-filter-label">Filtro de banda:</span>
                   <div class="mode-switch" role="group" aria-label="Filtrar por banda AM o FM">
                     <button type="button" class="chip-btn is-active" data-radio-band="all">Todas</button>
                     <button type="button" class="chip-btn" data-radio-band="AM">AM</button>
@@ -1211,7 +1212,7 @@
                 </div>
 
                 <div class="stitch-feature-card__foot">
-                  <span id="radio-active-label" style="color: #2dd4bf; font-weight: 600;">Radio activa: ninguna seleccionada</span>
+                  <span id="radio-active-label" class="stitch-status-teal">Radio activa: ninguna seleccionada</span>
                   <button type="button" id="btn-test-radio" class="btn btn--ghost btn--sm" disabled>▶ Probar radio</button>
                 </div>
                 <span id="radio-search-status" class="muted-text" style="font-size: 0.76rem;"></span>
@@ -1243,7 +1244,7 @@
                 </div>
 
                 <div class="stitch-feature-card__foot">
-                  <span id="weather-active-label" style="color: #cbd5e1;">Ciudad activa: Buenos Aires</span>
+                  <span id="weather-active-label" class="stitch-status-muted">Ciudad activa: Buenos Aires</span>
                   <button type="button" id="btn-test-weather" class="btn btn--ghost btn--sm">🔊 Probar clima</button>
                 </div>
                 <span id="weather-search-status" class="muted-text" style="font-size: 0.76rem;"></span>
@@ -1265,12 +1266,12 @@
                 </div>
                 <input id="setting-enable-datetime" type="checkbox" aria-label="Activar tarjeta de día y hora" />
               </div>
-              <p class="stitch-feature-card__desc" style="background: rgba(15, 23, 42, 0.7); padding: 10px 12px; border-radius: 12px; border: 1px solid #1e293b;">
+              <p class="stitch-feature-card__desc stitch-desc-box">
                 Al tocarla muestra la hora y la fecha en tamaño grande y la lee en voz alta en español.
               </p>
               <div class="stitch-feature-card__foot">
                 <span>Formato claro en español</span>
-                <span style="color: #4ade80; font-weight: 600;">✓ Sincronizado</span>
+                <span class="stitch-status-green">✓ Sincronizado</span>
               </div>
             </div>
 
@@ -1288,7 +1289,7 @@
               </div>
               <div class="stitch-feature-card__foot">
                 <span>Ideal para visión disminuida</span>
-                <span style="color: #fbbf24; font-weight: 600;">Visual</span>
+                <span class="stitch-status-amber">Visual</span>
               </div>
             </div>
 
@@ -1568,7 +1569,7 @@
         <!-- Vincular a otro dispositivo -->
         <div class="stitch-link-bar">
           <div>
-            <h3 style="margin: 0; font-size: 0.94rem; font-weight: 700; color: #ffffff;">¿Tenés otra tablet o teléfono para conectar?</h3>
+            <h3 class="stitch-link-bar__title">¿Tenés otra tablet o teléfono para conectar?</h3>
             <p class="muted-text" style="margin: 3px 0 0; font-size: 0.78rem;">Si tu familiar cambió de dispositivo, ingresá su código de 6 dígitos acá.</p>
           </div>
           <div class="pin-row">
@@ -1884,6 +1885,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=82"></script>
+  <script type="module" src="./app.js?v=83"></script>
 </body>
 </html>

@@ -1057,7 +1057,9 @@
 body[data-comm-theme='light'] #comm-news-tv-modal,
 body[data-comm-theme='light'] #comm-news-audio-modal,
 body[data-comm-theme='light'] #comm-voice-assistant-modal,
-body[data-comm-theme='light'] #comm-pin-modal {
+body[data-comm-theme='light'] #comm-pin-modal,
+body[data-comm-theme='light'] #app-confirm-modal,
+body[data-comm-theme='light'] #fam-qq-preview-modal {
   background-color: rgba(15, 23, 42, 0.42);
 }
 
@@ -1065,7 +1067,9 @@ body[data-comm-theme='light'] #comm-pin-modal {
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__card,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__card,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__card,
-body[data-comm-theme='light'] #comm-pin-modal .push-modal__card {
+body[data-comm-theme='light'] #comm-pin-modal .push-modal__card,
+body[data-comm-theme='light'] #app-confirm-modal .push-modal__card,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-modal__card {
   background: #ffffff;
   border: 1.5px solid rgba(15, 23, 42, 0.08);
   color: #0f172a;
@@ -1076,7 +1080,9 @@ body[data-comm-theme='light'] #comm-pin-modal .push-modal__card {
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__title,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__title,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__title,
-body[data-comm-theme='light'] #comm-pin-modal .push-modal__title {
+body[data-comm-theme='light'] #comm-pin-modal .push-modal__title,
+body[data-comm-theme='light'] #app-confirm-modal .push-modal__title,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-modal__title {
   color: #0f172a;
 }
 
@@ -1084,8 +1090,17 @@ body[data-comm-theme='light'] #comm-pin-modal .push-modal__title {
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__eyebrow,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__eyebrow,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__eyebrow,
-body[data-comm-theme='light'] #comm-pin-modal .push-modal__eyebrow {
+body[data-comm-theme='light'] #comm-pin-modal .push-modal__eyebrow,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-modal__eyebrow {
   color: #0284c7;
+}
+
+body[data-comm-theme='light'] #app-confirm-modal .push-modal__card--amber {
+  border-color: #f59e0b;
+}
+
+body[data-comm-theme='light'] #app-confirm-modal .push-modal__eyebrow--amber {
+  color: #b45309;
 }
 
 :is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__eyebrow--emerald {
@@ -1096,14 +1111,17 @@ body[data-comm-theme='light'] #comm-pin-modal .push-modal__eyebrow {
 body[data-comm-theme='light'] #comm-news-tv-modal .hint,
 body[data-comm-theme='light'] #comm-news-audio-modal .hint,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .hint,
-body[data-comm-theme='light'] #comm-pin-modal .hint {
+body[data-comm-theme='light'] #comm-pin-modal .hint,
+body[data-comm-theme='light'] #app-confirm-modal .hint,
+body[data-comm-theme='light'] #fam-qq-preview-modal .hint {
   color: #475569;
 }
 
 :is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__visual,
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__visual,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__visual,
-body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual {
+body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-modal__visual {
   background: #f1f5f9;
   border-color: rgba(15, 23, 42, 0.1);
 }
@@ -1111,7 +1129,8 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual {
 :is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__visual--sm,
 body[data-comm-theme='light'] #comm-news-tv-modal .push-modal__visual--sm,
 body[data-comm-theme='light'] #comm-news-audio-modal .push-modal__visual--sm,
-body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual--sm {
+body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual--sm,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-modal__visual--sm {
   background: #e0f2fe;
   border-color: #7dd3fc;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
@@ -1126,7 +1145,9 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .push-modal__visual--s
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--ghost,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--ghost,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--ghost,
-body[data-comm-theme='light'] #comm-pin-modal .btn--ghost {
+body[data-comm-theme='light'] #comm-pin-modal .btn--ghost,
+body[data-comm-theme='light'] #app-confirm-modal .btn--ghost,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--ghost {
   background: #f1f5f9;
   border-color: #cbd5e1;
   color: #0f172a;
@@ -1136,14 +1157,18 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--ghost {
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--ghost:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--ghost:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--ghost:hover,
-body[data-comm-theme='light'] #comm-pin-modal .btn--ghost:hover {
+body[data-comm-theme='light'] #comm-pin-modal .btn--ghost:hover,
+body[data-comm-theme='light'] #app-confirm-modal .btn--ghost:hover,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--ghost:hover {
   background: #e2e8f0;
 }
 
 :is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--accent,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--accent,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--accent,
-body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent {
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent,
+body[data-comm-theme='light'] #app-confirm-modal .btn--accent,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--accent {
   background: #0f172a;
   border-color: #0f172a;
   color: #ffffff;
@@ -1152,7 +1177,9 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent {
 :is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--accent:hover,
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--accent:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--accent:hover,
-body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent:hover {
+body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--accent:hover,
+body[data-comm-theme='light'] #app-confirm-modal .btn--accent:hover,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--accent:hover {
   background: #1e293b;
 }
 
@@ -1186,7 +1213,9 @@ body[data-comm-theme='light'] #comm-pin-modal .input {
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--danger,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--danger,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--danger,
-body[data-comm-theme='light'] #comm-pin-modal .btn--danger {
+body[data-comm-theme='light'] #comm-pin-modal .btn--danger,
+body[data-comm-theme='light'] #app-confirm-modal .btn--danger,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--danger {
   background: #fee2e2;
   border-color: #f87171;
   color: #991b1b;
@@ -1197,7 +1226,9 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--danger {
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--danger:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--danger:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--danger:hover,
-body[data-comm-theme='light'] #comm-pin-modal .btn--danger:hover {
+body[data-comm-theme='light'] #comm-pin-modal .btn--danger:hover,
+body[data-comm-theme='light'] #app-confirm-modal .btn--danger:hover,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--danger:hover {
   background: #fecaca;
   color: #7f1d1d;
 }
@@ -1206,7 +1237,9 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--danger:hover {
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--emerald,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--emerald,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--emerald,
-body[data-comm-theme='light'] #comm-pin-modal .btn--emerald {
+body[data-comm-theme='light'] #comm-pin-modal .btn--emerald,
+body[data-comm-theme='light'] #app-confirm-modal .btn--emerald,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--emerald {
   background: #059669;
   border-color: #059669;
   color: #ffffff;
@@ -1218,7 +1251,9 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--emerald {
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--emerald:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--emerald:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--emerald:hover,
-body[data-comm-theme='light'] #comm-pin-modal .btn--emerald:hover {
+body[data-comm-theme='light'] #comm-pin-modal .btn--emerald:hover,
+body[data-comm-theme='light'] #app-confirm-modal .btn--emerald:hover,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--emerald:hover {
   background: #047857;
   border-color: #047857;
 }
@@ -1227,7 +1262,9 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--emerald:hover {
 body[data-comm-theme='light'] #comm-news-tv-modal .btn--primary,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--primary,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--primary,
-body[data-comm-theme='light'] #comm-pin-modal .btn--primary {
+body[data-comm-theme='light'] #comm-pin-modal .btn--primary,
+body[data-comm-theme='light'] #app-confirm-modal .btn--primary,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--primary {
   background: #0284c7;
   border-color: #0284c7;
   color: #ffffff;
@@ -1237,7 +1274,9 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--primary {
 :is(#communicator-shell, .board-surface)[data-theme='light'] .push-modal__card .btn--primary:hover,
 body[data-comm-theme='light'] #comm-news-audio-modal .btn--primary:hover,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .btn--primary:hover,
-body[data-comm-theme='light'] #comm-pin-modal .btn--primary:hover {
+body[data-comm-theme='light'] #comm-pin-modal .btn--primary:hover,
+body[data-comm-theme='light'] #app-confirm-modal .btn--primary:hover,
+body[data-comm-theme='light'] #fam-qq-preview-modal .btn--primary:hover {
   background: #0369a1;
 }
 
@@ -1245,7 +1284,9 @@ body[data-comm-theme='light'] #comm-pin-modal .btn--primary:hover {
 body[data-comm-theme='light'] #comm-news-tv-modal .muted-text,
 body[data-comm-theme='light'] #comm-news-audio-modal .muted-text,
 body[data-comm-theme='light'] #comm-voice-assistant-modal .muted-text,
-body[data-comm-theme='light'] #comm-pin-modal .muted-text {
+body[data-comm-theme='light'] #comm-pin-modal .muted-text,
+body[data-comm-theme='light'] #app-confirm-modal .muted-text,
+body[data-comm-theme='light'] #fam-qq-preview-modal .muted-text {
   color: #475569;
 }
 
@@ -1310,17 +1351,36 @@ body[data-comm-theme='light'] #comm-voice-assistant-modal .va-heard-box {
   color: #0f172a;
 }
 
-/* Botones de respuesta Sí/No en Pregunta de Familia (Light Mode) */
-:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--yes {
+/* Botones de respuesta (2 opciones y Sí/No) en Pregunta de Familia y Vista Previa (Light Mode) */
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--yes,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn--yes {
   background: #dcfce7;
   border-color: #22c55e;
   color: #166534;
 }
 
-:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--no {
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--yes .push-answer-btn__visual,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn--yes .push-answer-btn__visual {
+  color: #15803d;
+}
+
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--no,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn--no {
   background: #fee2e2;
   border-color: #f43f5e;
   color: #991b1b;
+}
+
+:is(#communicator-shell, .board-surface)[data-theme='light'] .push-answer-btn--no .push-answer-btn__visual,
+body[data-comm-theme='light'] #fam-qq-preview-modal .push-answer-btn--no .push-answer-btn__visual {
+  color: #dc2626;
 }
 
 /* ==========================================================================
