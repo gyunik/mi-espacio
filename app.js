@@ -321,6 +321,12 @@ function cacheDom() {
   dom.btnCommShowHidden = document.getElementById('btn-comm-show-hidden');
   dom.commHiddenCountLabel = document.getElementById('comm-hidden-count-label');
   dom.btnCommOrganizeDone = document.getElementById('btn-comm-organize-done');
+  dom.commScanBar = document.getElementById('comm-scan-bar');
+  dom.commScanVideo = document.getElementById('comm-scan-video');
+  dom.commScanStatus = document.getElementById('comm-scan-status');
+  dom.commScanGestureFill = document.getElementById('comm-scan-gesture-fill');
+  dom.btnCommScanSelect = document.getElementById('btn-comm-scan-select');
+  dom.btnCommScanToggle = document.getElementById('btn-comm-scan-toggle');
 
   // Modal de grabación de mensaje hablado del adolescente
   dom.teenRecordModal = document.getElementById('teen-record-modal');
@@ -678,6 +684,10 @@ function cacheDom() {
   dom.settingGazeDwell = document.getElementById('setting-gaze-dwell');
   dom.gazeAnswerStatus = document.getElementById('gaze-answer-status');
   dom.btnTestGaze = document.getElementById('btn-test-gaze');
+  dom.settingEnableAutoScan = document.getElementById('setting-enable-auto-scan');
+  dom.settingScanGesture = document.getElementById('setting-scan-gesture');
+  dom.settingScanInterval = document.getElementById('setting-scan-interval');
+  dom.btnTestAutoScan = document.getElementById('btn-test-auto-scan');
   dom.commPinModal = document.getElementById('comm-pin-modal');
   dom.commPinInput = document.getElementById('comm-pin-input');
   dom.commPinError = document.getElementById('comm-pin-error');
@@ -914,6 +924,7 @@ async function applyRoleScreen(role) {
   } else if (role === 'communicator') {
     registerPushToken('communicator');
   }
+  syncAutoScanState();
 }
 
 /* ==========================================================================
@@ -1113,6 +1124,15 @@ function startBoardSubscription() {
       }
       if (typeof remoteSettings.gazeDwellMs === 'number' && !Number.isNaN(remoteSettings.gazeDwellMs)) {
         updates.gazeDwellMs = Math.max(600, Math.min(3000, remoteSettings.gazeDwellMs));
+      }
+      if (typeof remoteSettings.enableAutoScan === 'boolean') {
+        updates.enableAutoScan = remoteSettings.enableAutoScan;
+      }
+      if (typeof remoteSettings.scanIntervalMs === 'number' && !Number.isNaN(remoteSettings.scanIntervalMs)) {
+        updates.scanIntervalMs = Math.max(800, Math.min(4000, remoteSettings.scanIntervalMs));
+      }
+      if (remoteSettings.scanGesture === 'mouth' || remoteSettings.scanGesture === 'blink' || remoteSettings.scanGesture === 'brows') {
+        updates.scanGesture = remoteSettings.scanGesture;
       }
       if (typeof remoteSettings.firstThenActive === 'boolean') {
         updates.firstThenActive = remoteSettings.firstThenActive;
@@ -1371,6 +1391,7 @@ function bindCommunicatorNav() {
         el.classList.toggle('is-active', active);
         el.hidden = !active;
       });
+      syncAutoScanState();
     });
   });
 }
@@ -1461,6 +1482,7 @@ function closePushQuestionModal() {
   stopPushGazeSession();
   state.gazeDemoActive = false;
   if (dom.pushModal) dom.pushModal.hidden = true;
+  syncAutoScanState();
 }
 
 function openPushQuestionModal(question, { demo = false } = {}) {
@@ -1522,6 +1544,7 @@ function openPushQuestionModal(question, { demo = false } = {}) {
   }
 
   dom.pushModal.hidden = false;
+  syncAutoScanState();
 
   if (demo || state.settings.enableGazeAnswer) {
     startPushGazeSession();
@@ -3222,6 +3245,7 @@ function bindCommOrganizeMode() {
     state.organizeMoveSourceId = null;
     updateOrganizeUI();
     renderCardsGrid();
+    syncAutoScanState();
   };
 
   const exitOrganizeMode = () => {
@@ -3230,6 +3254,7 @@ function bindCommOrganizeMode() {
     state.organizeMoveSourceId = null;
     updateOrganizeUI();
     renderCardsGrid();
+    syncAutoScanState();
   };
 
   // Toque largo de 1.3s para activar (protege contra toques accidentales); 1 toque para salir
@@ -4301,6 +4326,249 @@ function renderCardsGrid() {
   });
   // El Tablero de Familia muestra la misma grilla: se mantiene sincronizado en cada cambio
   renderFamilyBoard();
+  refreshScanHighlight();
+}
+
+/* ==========================================================================
+   BARRIDO AUTOMÁTICO + GESTO FACIAL (Operación sin manos del Comunicador)
+   ========================================================================== */
+const scanState = {
+  timer: null,
+  cooldownTimer: null,
+  index: 0,
+  paused: false,
+  gestureCtrl: null,
+  activeGestureKey: '',
+  seq: 0,
+  observerBound: false
+};
+
+function getScannableCards() {
+  if (!dom.cardsGrid) return [];
+  return Array.from(dom.cardsGrid.querySelectorAll('.aac-card')).filter(
+    (el) => !el.hidden && el.offsetParent !== null
+  );
+}
+
+function clearScanHighlight() {
+  dom.cardsGrid?.querySelectorAll('.aac-card.is-scan-active').forEach((el) => {
+    el.classList.remove('is-scan-active');
+  });
+}
+
+function refreshScanHighlight() {
+  clearScanHighlight();
+  if (!shouldAutoScanRun()) return;
+  const cards = getScannableCards();
+  if (cards.length === 0) return;
+  if (scanState.index >= cards.length) scanState.index = 0;
+  const current = cards[scanState.index];
+  if (current) {
+    current.classList.add('is-scan-active');
+    current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+function isAnyModalOpen() {
+  const modalEls = [
+    dom.pushModal,
+    dom.teenReplyModal,
+    dom.teenRecordModal,
+    dom.commInfoModal,
+    dom.commNewsTvModal,
+    dom.commNewsAudioModal,
+    dom.commVoiceAssistantModal,
+    dom.commPinModal
+  ];
+  return modalEls.some((el) => el && !el.hidden);
+}
+
+function shouldAutoScanRun() {
+  return Boolean(
+    state.settings.enableAutoScan &&
+      state.settings.role === 'communicator' &&
+      state.commTab === 'voice' &&
+      !state.organizeMode &&
+      !scanState.paused &&
+      !isAnyModalOpen()
+  );
+}
+
+function stopScanTimersAndCamera() {
+  scanState.seq += 1;
+  if (scanState.timer) {
+    clearInterval(scanState.timer);
+    scanState.timer = null;
+  }
+  if (scanState.cooldownTimer) {
+    clearTimeout(scanState.cooldownTimer);
+    scanState.cooldownTimer = null;
+  }
+  if (scanState.gestureCtrl) {
+    scanState.gestureCtrl.stop();
+    scanState.gestureCtrl = null;
+  }
+  scanState.activeGestureKey = '';
+  if (dom.commScanGestureFill) dom.commScanGestureFill.style.width = '0%';
+  clearScanHighlight();
+}
+
+function triggerCurrentScannedCard() {
+  if (!shouldAutoScanRun()) return;
+  const cards = getScannableCards();
+  if (cards.length === 0) return;
+  const target = cards[scanState.index % cards.length];
+  if (!target) return;
+
+  // Breve pausa al activar para no saltar durante la locución
+  if (scanState.timer) {
+    clearInterval(scanState.timer);
+    scanState.timer = null;
+  }
+  target.click();
+  if (scanState.cooldownTimer) clearTimeout(scanState.cooldownTimer);
+  scanState.cooldownTimer = setTimeout(() => {
+    scanState.cooldownTimer = null;
+    if (shouldAutoScanRun() && !scanState.timer) {
+      startScanInterval();
+    }
+  }, 1500);
+}
+
+function startScanInterval() {
+  if (scanState.timer) {
+    clearInterval(scanState.timer);
+    scanState.timer = null;
+  }
+  const intervalMs = Math.max(800, Math.min(4000, Number(state.settings.scanIntervalMs) || 1800));
+  refreshScanHighlight();
+  scanState.timer = setInterval(() => {
+    if (!shouldAutoScanRun()) return;
+    const cards = getScannableCards();
+    if (cards.length === 0) return;
+    scanState.index = (scanState.index + 1) % cards.length;
+    refreshScanHighlight();
+  }, intervalMs);
+}
+
+async function startScanGestureCamera() {
+  const gesture = state.settings.scanGesture || 'mouth';
+  if (scanState.gestureCtrl && scanState.activeGestureKey === gesture) return;
+  if (scanState.gestureCtrl) {
+    scanState.gestureCtrl.stop();
+    scanState.gestureCtrl = null;
+  }
+  const mySeq = ++scanState.seq;
+  scanState.activeGestureKey = gesture;
+
+  try {
+    const { createGestureTriggerController } = await import('./gazeControl.js');
+    if (mySeq !== scanState.seq || !shouldAutoScanRun()) return;
+
+    scanState.gestureCtrl = createGestureTriggerController({
+      videoEl: dom.commScanVideo,
+      gesture,
+      onStatus: (msg) => {
+        if (mySeq === scanState.seq && dom.commScanStatus) {
+          dom.commScanStatus.textContent = msg;
+        }
+      },
+      onProgress: (pct) => {
+        if (mySeq === scanState.seq && dom.commScanGestureFill) {
+          dom.commScanGestureFill.style.width = `${Math.max(0, Math.min(100, Number(pct) || 0))}%`;
+        }
+      },
+      onTrigger: () => {
+        if (mySeq === scanState.seq) {
+          triggerCurrentScannedCard();
+        }
+      },
+      onError: (msg) => {
+        if (mySeq !== scanState.seq) return;
+        scanState.gestureCtrl = null;
+        scanState.activeGestureKey = '';
+        if (dom.commScanStatus) dom.commScanStatus.textContent = msg;
+      }
+    });
+  } catch {
+    if (mySeq !== scanState.seq) return;
+    if (dom.commScanStatus) {
+      dom.commScanStatus.textContent = 'Usá el botón "Elegir" o la tecla Espacio para seleccionar';
+    }
+  }
+}
+
+function bindScanModalObserversOnce() {
+  if (scanState.observerBound) return;
+  scanState.observerBound = true;
+
+  const modalEls = [
+    dom.pushModal,
+    dom.teenReplyModal,
+    dom.teenRecordModal,
+    dom.commInfoModal,
+    dom.commNewsTvModal,
+    dom.commNewsAudioModal,
+    dom.commVoiceAssistantModal,
+    dom.commPinModal
+  ].filter(Boolean);
+
+  const observer = new MutationObserver(() => {
+    syncAutoScanState();
+  });
+  modalEls.forEach((el) => {
+    observer.observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  });
+
+  dom.btnCommScanSelect?.addEventListener('click', () => {
+    triggerCurrentScannedCard();
+  });
+
+  dom.btnCommScanToggle?.addEventListener('click', () => {
+    scanState.paused = !scanState.paused;
+    syncAutoScanState();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' && e.key !== ' ') return;
+    if (!shouldAutoScanRun()) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+    e.preventDefault();
+    triggerCurrentScannedCard();
+  });
+}
+
+function syncAutoScanState() {
+  bindScanModalObserversOnce();
+
+  const showBar = Boolean(
+    state.settings.enableAutoScan &&
+      state.settings.role === 'communicator' &&
+      state.commTab === 'voice' &&
+      !state.organizeMode
+  );
+
+  if (dom.commScanBar) {
+    dom.commScanBar.hidden = !showBar;
+  }
+  if (dom.btnCommScanToggle) {
+    dom.btnCommScanToggle.textContent = scanState.paused ? 'Reanudar' : 'Pausar';
+  }
+  if (dom.btnCommScanSelect) {
+    dom.btnCommScanSelect.disabled = scanState.paused;
+  }
+
+  if (!shouldAutoScanRun()) {
+    stopScanTimersAndCamera();
+    if (showBar && scanState.paused && dom.commScanStatus) {
+      dom.commScanStatus.textContent = '⏸️ Barrido en pausa';
+    }
+    return;
+  }
+
+  startScanInterval();
+  startScanGestureCamera();
 }
 
 function renderFamilyBoardCategories() {
@@ -6813,6 +7081,38 @@ function bindFamilyMode() {
     );
   });
 
+  dom.settingEnableAutoScan?.addEventListener('change', async () => {
+    const enabled = dom.settingEnableAutoScan.checked;
+    scanState.paused = false;
+    scanState.index = 0;
+    state.settings = saveSettings({ enableAutoScan: enabled });
+    applySettingsToUI();
+    await saveBoardPreference({ enableAutoScan: enabled });
+  });
+
+  dom.settingScanGesture?.addEventListener('change', async () => {
+    const gesture = dom.settingScanGesture.value || 'mouth';
+    state.settings = saveSettings({ scanGesture: gesture });
+    applySettingsToUI();
+    await saveBoardPreference({ scanGesture: gesture });
+  });
+
+  dom.settingScanInterval?.addEventListener('change', async () => {
+    const ms = Math.max(800, Math.min(4000, Number(dom.settingScanInterval.value) || 1800));
+    state.settings = saveSettings({ scanIntervalMs: ms });
+    applySettingsToUI();
+    await saveBoardPreference({ scanIntervalMs: ms });
+  });
+
+  dom.btnTestAutoScan?.addEventListener('click', () => {
+    scanState.paused = false;
+    scanState.index = 0;
+    state.settings = saveSettings({ enableAutoScan: true, role: 'communicator', lastRole: 'communicator' });
+    applySettingsToUI();
+    applyRoleScreen('communicator');
+    saveBoardPreference({ enableAutoScan: true });
+  });
+
   // Tablero Primero -> Después + Temporizador visual
   dom.ftPresetBtns?.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -8023,6 +8323,16 @@ function applySettingsToUI() {
   if (dom.settingGazeDwell) {
     dom.settingGazeDwell.value = String(Number(state.settings.gazeDwellMs) || 1200);
   }
+  if (dom.settingEnableAutoScan) {
+    dom.settingEnableAutoScan.checked = Boolean(state.settings.enableAutoScan);
+  }
+  if (dom.settingScanGesture) {
+    dom.settingScanGesture.value = state.settings.scanGesture || 'mouth';
+  }
+  if (dom.settingScanInterval) {
+    dom.settingScanInterval.value = String(Number(state.settings.scanIntervalMs) || 1800);
+  }
+  syncAutoScanState();
 
   // Sincronizar UI de Primero -> Después + Temporizador visual
   const ftActive = Boolean(

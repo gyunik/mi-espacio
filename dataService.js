@@ -88,6 +88,9 @@ export const DEFAULT_SETTINGS = {
   tapCooldownMs: 0, // Anti-rebote táctil en ms (0, 700, 1200, 2000)
   enableGazeAnswer: false, // Responder SÍ/NO o 2 opciones con la mirada (opcional)
   gazeDwellMs: 1200, // Tiempo de confirmación con la mirada (ms)
+  enableAutoScan: false, // Barrido automático de tarjetas + gesto facial (opcional)
+  scanIntervalMs: 1800, // Velocidad de avance entre tarjetas (ms)
+  scanGesture: 'mouth', // 'mouth' | 'blink' | 'brows'
   firstThenActive: false,
   firstThenFirst: '',
   firstThenThen: '',

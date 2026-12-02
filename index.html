@@ -16,10 +16,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/logo-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
-  <link rel="stylesheet" href="./styles.css?v=86" />
+  <link rel="stylesheet" href="./styles.css?v=87" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=86" />
-  <link rel="stylesheet" href="./family.css?v=86" />
+  <link rel="stylesheet" href="./communicator.css?v=87" />
+  <link rel="stylesheet" href="./family.css?v=87" />
 </head>
 <body>
 
@@ -481,6 +481,18 @@
               <div id="ft-timer-bar" class="first-then-timer__fill" style="width: 100%;"></div>
             </div>
           </div>
+        </div>
+
+        <div id="comm-scan-bar" class="comm-scan-bar" hidden>
+          <video id="comm-scan-video" class="push-gaze-video" playsinline muted autoplay></video>
+          <div class="comm-scan-bar__info">
+            <strong id="comm-scan-status" class="comm-scan-bar__status">🔄 Barrido activo · Abrí la boca para elegir</strong>
+            <div class="comm-scan-bar__track" aria-hidden="true">
+              <div id="comm-scan-gesture-fill" class="comm-scan-bar__fill"></div>
+            </div>
+          </div>
+          <button type="button" id="btn-comm-scan-select" class="btn btn--emerald btn--sm">✓ Elegir</button>
+          <button type="button" id="btn-comm-scan-toggle" class="btn btn--ghost btn--sm">Pausar</button>
         </div>
 
         <div id="category-filters" class="category-bar" role="tablist" aria-label="Categorías"></div>
@@ -1577,6 +1589,46 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Barrido automático + Gesto facial (operar tablero completo sin manos) -->
+              <div class="stitch-feature-card" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--teal">🔄</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Barrido automático + Gesto</span>
+                        <span class="stitch-pill stitch-pill--teal">Sin manos</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Ilumina las tarjetas de a una y permite elegir cualquiera con un gesto facial (o tecla Espacio) sin tocar la pantalla.</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-auto-scan" class="stitch-switch" type="checkbox" aria-label="Activar barrido automático con gesto" />
+                </div>
+
+                <div class="stitch-inner-box">
+                  <div class="pin-row">
+                    <label for="setting-scan-gesture" class="field-label" style="margin: 0; white-space: nowrap;">Gesto:</label>
+                    <select id="setting-scan-gesture" class="select" style="flex: 1;">
+                      <option value="mouth" selected>😮 Abrir la boca (recomendado)</option>
+                      <option value="blink">😌 Cerrar los ojos (~0.5 seg)</option>
+                      <option value="brows">🤨 Levantar las cejas</option>
+                    </select>
+                  </div>
+                  <div class="pin-row" style="margin-top: 6px;">
+                    <label for="setting-scan-interval" class="field-label" style="margin: 0; white-space: nowrap;">Velocidad:</label>
+                    <select id="setting-scan-interval" class="select" style="flex: 1;">
+                      <option value="1200">⚡ Rápida (1.2 seg por tarjeta)</option>
+                      <option value="1800" selected>🔄 Equilibrada (1.8 seg por tarjeta)</option>
+                      <option value="2500">🐢 Pausada (2.5 seg por tarjeta)</option>
+                    </select>
+                  </div>
+                  <div class="stitch-feature-card__foot">
+                    <span class="muted-text" style="font-size: 0.76rem;">100% local. Podés pausarlo en cualquier momento desde el Comunicador.</span>
+                    <button type="button" id="btn-test-auto-scan" class="btn btn--accent btn--sm">🔄 Probar en Comunicador</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1950,6 +2002,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=86"></script>
+  <script type="module" src="./app.js?v=87"></script>
 </body>
 </html>
