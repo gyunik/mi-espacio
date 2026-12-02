@@ -841,6 +841,8 @@ select:focus-visible {
 }
 
 .push-answer-btn {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -853,7 +855,57 @@ select:focus-visible {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
   text-align: center;
-  transition: background-color var(--transition-calm), border-color var(--transition-calm), opacity var(--transition-calm);
+  transition: background-color var(--transition-calm), border-color var(--transition-calm), opacity var(--transition-calm), transform var(--transition-calm);
+}
+
+.push-answer-btn__gaze-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: rgba(56, 189, 248, 0.28);
+  pointer-events: none;
+  transition: width 70ms linear;
+}
+
+.push-answer-btn__visual,
+.push-answer-btn__text {
+  position: relative;
+  z-index: 1;
+}
+
+.push-answer-btn.is-gaze-hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.3);
+  transform: scale(1.02);
+}
+
+.push-gaze-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background-color: var(--bg-app);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.push-gaze-video {
+  width: 48px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: #020617;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.push-gaze-status {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .push-answer-btn--yes {
@@ -1807,6 +1859,8 @@ select:focus-visible {
 }
 
 .push-answer-btn {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1819,7 +1873,57 @@ select:focus-visible {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
   text-align: center;
-  transition: background-color var(--transition-calm), border-color var(--transition-calm), opacity var(--transition-calm);
+  transition: background-color var(--transition-calm), border-color var(--transition-calm), opacity var(--transition-calm), transform var(--transition-calm);
+}
+
+.push-answer-btn__gaze-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: rgba(56, 189, 248, 0.28);
+  pointer-events: none;
+  transition: width 70ms linear;
+}
+
+.push-answer-btn__visual,
+.push-answer-btn__text {
+  position: relative;
+  z-index: 1;
+}
+
+.push-answer-btn.is-gaze-hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.3);
+  transform: scale(1.02);
+}
+
+.push-gaze-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background-color: var(--bg-app);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.push-gaze-video {
+  width: 48px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: #020617;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.push-gaze-status {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .push-answer-btn--yes {

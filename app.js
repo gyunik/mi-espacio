@@ -334,8 +334,14 @@ function cacheDom() {
   dom.pushVisual = document.getElementById('push-question-visual');
   dom.pushTitle = document.getElementById('push-question-title');
   dom.btnPushSpeak = document.getElementById('btn-push-speak');
+  dom.pushGazeBar = document.getElementById('push-gaze-bar');
+  dom.pushGazeVideo = document.getElementById('push-gaze-video');
+  dom.pushGazeStatus = document.getElementById('push-gaze-status');
+  dom.btnPushGazePause = document.getElementById('btn-push-gaze-pause');
   dom.btnPushA = document.getElementById('btn-push-a');
   dom.btnPushB = document.getElementById('btn-push-b');
+  dom.pushAGazeFill = document.getElementById('push-a-gaze-fill');
+  dom.pushBGazeFill = document.getElementById('push-b-gaze-fill');
   dom.pushAVisual = document.getElementById('push-a-visual');
   dom.pushBVisual = document.getElementById('push-b-visual');
   dom.pushAText = document.getElementById('push-a-text');
@@ -668,6 +674,10 @@ function cacheDom() {
   dom.btnClearExitPin = document.getElementById('btn-clear-exit-pin');
   dom.exitPinStatus = document.getElementById('exit-pin-status');
   dom.settingTapCooldown = document.getElementById('setting-tap-cooldown');
+  dom.settingEnableGazeAnswer = document.getElementById('setting-enable-gaze-answer');
+  dom.settingGazeDwell = document.getElementById('setting-gaze-dwell');
+  dom.gazeAnswerStatus = document.getElementById('gaze-answer-status');
+  dom.btnTestGaze = document.getElementById('btn-test-gaze');
   dom.commPinModal = document.getElementById('comm-pin-modal');
   dom.commPinInput = document.getElementById('comm-pin-input');
   dom.commPinError = document.getElementById('comm-pin-error');
@@ -1098,6 +1108,12 @@ function startBoardSubscription() {
       if (typeof remoteSettings.tapCooldownMs === 'number' && !Number.isNaN(remoteSettings.tapCooldownMs)) {
         updates.tapCooldownMs = Math.max(0, Math.min(3000, remoteSettings.tapCooldownMs));
       }
+      if (typeof remoteSettings.enableGazeAnswer === 'boolean') {
+        updates.enableGazeAnswer = remoteSettings.enableGazeAnswer;
+      }
+      if (typeof remoteSettings.gazeDwellMs === 'number' && !Number.isNaN(remoteSettings.gazeDwellMs)) {
+        updates.gazeDwellMs = Math.max(600, Math.min(3000, remoteSettings.gazeDwellMs));
+      }
       if (typeof remoteSettings.firstThenActive === 'boolean') {
         updates.firstThenActive = remoteSettings.firstThenActive;
       }
@@ -1177,7 +1193,9 @@ function handleIncomingLiveEvents(events) {
     }
   } else {
     dom.incomingBanner.hidden = true;
-    dom.pushModal.hidden = true;
+    if (!state.gazeDemoActive) {
+      closePushQuestionModal();
+    }
   }
 
   // 2. Modo Comunicador: mostrar modal calmo cuando Familia respondió con audio o texto
@@ -1366,12 +1384,97 @@ function buildQuestionSpeechText(q) {
     : `${q.optionA.text}, o ${q.optionB.text}`;
 }
 
-function openPushQuestionModal(question) {
+let activeGazeController = null;
+let gazeSessionSeq = 0;
+
+function resetGazeVisualProgress() {
+  if (dom.pushAGazeFill) dom.pushAGazeFill.style.width = '0%';
+  if (dom.pushBGazeFill) dom.pushBGazeFill.style.width = '0%';
+  dom.btnPushA?.classList.remove('is-gaze-hover');
+  dom.btnPushB?.classList.remove('is-gaze-hover');
+}
+
+function stopPushGazeSession({ keepBar = false } = {}) {
+  gazeSessionSeq += 1;
+  if (activeGazeController) {
+    activeGazeController.stop();
+    activeGazeController = null;
+  }
+  resetGazeVisualProgress();
+  if (!keepBar && dom.pushGazeBar) {
+    dom.pushGazeBar.hidden = true;
+  }
+}
+
+async function startPushGazeSession() {
+  stopPushGazeSession({ keepBar: true });
+  const mySeq = gazeSessionSeq;
+  if (!dom.pushGazeBar || !dom.pushGazeVideo) return;
+
+  dom.pushGazeBar.hidden = false;
+  if (dom.pushGazeStatus) dom.pushGazeStatus.textContent = '👁️ Activando modo mirada...';
+  if (dom.btnPushGazePause) dom.btnPushGazePause.textContent = 'Pausar';
+
+  try {
+    const { createGazeController } = await import('./gazeControl.js');
+    if (mySeq !== gazeSessionSeq || dom.pushModal?.hidden) return;
+
+    activeGazeController = createGazeController({
+      videoEl: dom.pushGazeVideo,
+      dwellMs: Number(state.settings.gazeDwellMs) || 1200,
+      onStatus: (msg) => {
+        if (mySeq === gazeSessionSeq && dom.pushGazeStatus) {
+          dom.pushGazeStatus.textContent = msg;
+        }
+      },
+      onProgress: (side, pct) => {
+        if (mySeq !== gazeSessionSeq) return;
+        const safePct = Math.max(0, Math.min(100, Number(pct) || 0));
+        if (dom.pushAGazeFill) dom.pushAGazeFill.style.width = side === 'A' ? `${safePct}%` : '0%';
+        if (dom.pushBGazeFill) dom.pushBGazeFill.style.width = side === 'B' ? `${safePct}%` : '0%';
+        dom.btnPushA?.classList.toggle('is-gaze-hover', side === 'A' && safePct > 0);
+        dom.btnPushB?.classList.toggle('is-gaze-hover', side === 'B' && safePct > 0);
+      },
+      onSelect: (side) => {
+        if (mySeq === gazeSessionSeq) {
+          answerFromPushModal(side);
+        }
+      },
+      onError: (msg) => {
+        if (mySeq !== gazeSessionSeq) return;
+        activeGazeController = null;
+        resetGazeVisualProgress();
+        if (dom.pushGazeStatus) dom.pushGazeStatus.textContent = msg;
+        if (dom.btnPushGazePause) dom.btnPushGazePause.textContent = 'Reintentar';
+      }
+    });
+  } catch {
+    if (mySeq !== gazeSessionSeq) return;
+    if (dom.pushGazeStatus) {
+      dom.pushGazeStatus.textContent = 'No se pudo cargar el detector de mirada (podés responder tocando).';
+    }
+    if (dom.btnPushGazePause) dom.btnPushGazePause.textContent = 'Reintentar';
+  }
+}
+
+function closePushQuestionModal() {
+  stopPushGazeSession();
+  state.gazeDemoActive = false;
+  if (dom.pushModal) dom.pushModal.hidden = true;
+}
+
+function openPushQuestionModal(question, { demo = false } = {}) {
+  if (!demo && !dom.pushModal.hidden && state.activeIncomingQuestionId === question.id) {
+    return;
+  }
+
+  state.gazeDemoActive = Boolean(demo);
   state.activeIncomingQuestionId = question.id;
   const isChoice = question.kind === 'choice' && question.optionA && question.optionB;
 
   dom.btnPushA.classList.remove('is-chosen', 'is-dimmed');
   dom.btnPushB.classList.remove('is-chosen', 'is-dimmed');
+  resetGazeVisualProgress();
 
   // Auto-buscar imagen de tarjeta solo si no es una pregunta de 2 opciones con ícono elegido
   let visualImg = question.imageData || null;
@@ -1419,14 +1522,36 @@ function openPushQuestionModal(question) {
   }
 
   dom.pushModal.hidden = false;
+
+  if (demo || state.settings.enableGazeAnswer) {
+    startPushGazeSession();
+  } else {
+    stopPushGazeSession();
+  }
 }
 
 async function answerFromPushModal(side) {
+  stopPushGazeSession();
+
+  if (state.gazeDemoActive) {
+    const isA = side === 'A';
+    const chosenBtn = isA ? dom.btnPushA : dom.btnPushB;
+    const otherBtn = isA ? dom.btnPushB : dom.btnPushA;
+    chosenBtn.classList.add('is-chosen');
+    otherBtn.classList.add('is-dimmed');
+    state.activeIncomingQuestionId = null;
+    await speak(`Prueba completada. Elegiste ${isA ? 'Sí' : 'No'}.`, ttsOptions());
+    setTimeout(() => {
+      closePushQuestionModal();
+    }, 700);
+    return;
+  }
+
   const pending = state.liveEvents.find(
     (e) => e.id === state.activeIncomingQuestionId && e.type === 'parent_question'
   );
   if (!pending) {
-    dom.pushModal.hidden = true;
+    closePushQuestionModal();
     return;
   }
 
@@ -1447,7 +1572,7 @@ async function answerFromPushModal(side) {
   await speak(isChoice ? answerLabel : (isA ? 'Sí' : 'No'), ttsOptions());
 
   setTimeout(() => {
-    dom.pushModal.hidden = true;
+    closePushQuestionModal();
   }, 700);
 }
 
@@ -2949,16 +3074,32 @@ function bindPhraseBar() {
   });
 
   dom.btnPushSpeak.addEventListener('click', () => {
+    if (state.gazeDemoActive) {
+      speak('Prueba de modo mirada: ¿Querés tomar agua? Sí, o No.', ttsOptions());
+      return;
+    }
     const pending = state.liveEvents.find((e) => e.id === state.activeIncomingQuestionId);
     if (!pending) return;
     speak(buildQuestionSpeechText(pending), ttsOptions());
   });
 
+  dom.btnPushGazePause?.addEventListener('click', () => {
+    if (activeGazeController) {
+      stopPushGazeSession({ keepBar: true });
+      if (dom.pushGazeStatus) dom.pushGazeStatus.textContent = 'Modo mirada en pausa';
+      if (dom.btnPushGazePause) dom.btnPushGazePause.textContent = 'Reanudar';
+    } else {
+      startPushGazeSession();
+    }
+  });
+
   dom.btnPushA.addEventListener('click', () => answerFromPushModal('A'));
   dom.btnPushB.addEventListener('click', () => answerFromPushModal('B'));
   dom.btnPushDismiss.addEventListener('click', () => {
-    state.dismissedPushQuestionId = state.activeIncomingQuestionId;
-    dom.pushModal.hidden = true;
+    if (!state.gazeDemoActive) {
+      state.dismissedPushQuestionId = state.activeIncomingQuestionId;
+    }
+    closePushQuestionModal();
   });
 
   dom.incomingBanner.addEventListener('click', () => {
@@ -6645,6 +6786,33 @@ function bindFamilyMode() {
     await saveBoardPreference({ tapCooldownMs: ms });
   });
 
+  dom.settingEnableGazeAnswer?.addEventListener('change', async () => {
+    const enabled = dom.settingEnableGazeAnswer.checked;
+    state.settings = saveSettings({ enableGazeAnswer: enabled });
+    applySettingsToUI();
+    await saveBoardPreference({ enableGazeAnswer: enabled });
+  });
+
+  dom.settingGazeDwell?.addEventListener('change', async () => {
+    const ms = Math.max(600, Math.min(3000, Number(dom.settingGazeDwell.value) || 1200));
+    state.settings = saveSettings({ gazeDwellMs: ms });
+    applySettingsToUI();
+    await saveBoardPreference({ gazeDwellMs: ms });
+  });
+
+  dom.btnTestGaze?.addEventListener('click', () => {
+    openPushQuestionModal(
+      {
+        id: '__gaze_demo__',
+        kind: 'yesno',
+        questionText: 'Prueba de Modo Mirada: ¿Querés tomar agua?',
+        icon: '💧',
+        imageData: './assets/cards/agua.svg'
+      },
+      { demo: true }
+    );
+  });
+
   // Tablero Primero -> Después + Temporizador visual
   dom.ftPresetBtns?.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -7848,6 +8016,12 @@ function applySettingsToUI() {
   }
   if (dom.settingTapCooldown) {
     dom.settingTapCooldown.value = String(Number(state.settings.tapCooldownMs) || 0);
+  }
+  if (dom.settingEnableGazeAnswer) {
+    dom.settingEnableGazeAnswer.checked = Boolean(state.settings.enableGazeAnswer);
+  }
+  if (dom.settingGazeDwell) {
+    dom.settingGazeDwell.value = String(Number(state.settings.gazeDwellMs) || 1200);
   }
 
   // Sincronizar UI de Primero -> Después + Temporizador visual

@@ -3,7 +3,7 @@
  * Cachea el App Shell para funcionamiento offline en Android / iOS / Desktop.
  */
 
-const CACHE_NAME = 'mi-espacio-v85';
+const CACHE_NAME = 'mi-espacio-v86';
 const APP_SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const APP_SHELL = [
   './app.js',
   './dataService.js',
   './firebaseConfig.js',
+  './gazeControl.js',
   './musicCatalog.js',
   './seniorServices.js',
   './speech.js',

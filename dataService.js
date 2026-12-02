@@ -86,6 +86,8 @@ export const DEFAULT_SETTINGS = {
   voiceContacts: [], // [{ id, name, phone, mode: 'tel' | 'whatsapp', aliases: 'hijo, Martín' }]
   exitPin: '', // PIN opcional de 4 dígitos para salir del Modo Comunicador
   tapCooldownMs: 0, // Anti-rebote táctil en ms (0, 700, 1200, 2000)
+  enableGazeAnswer: false, // Responder SÍ/NO o 2 opciones con la mirada (opcional)
+  gazeDwellMs: 1200, // Tiempo de confirmación con la mirada (ms)
   firstThenActive: false,
   firstThenFirst: '',
   firstThenThen: '',

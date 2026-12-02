@@ -16,10 +16,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/logo-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
-  <link rel="stylesheet" href="./styles.css?v=85" />
+  <link rel="stylesheet" href="./styles.css?v=86" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=85" />
-  <link rel="stylesheet" href="./family.css?v=85" />
+  <link rel="stylesheet" href="./communicator.css?v=86" />
+  <link rel="stylesheet" href="./family.css?v=86" />
 </head>
 <body>
 
@@ -509,38 +509,6 @@
         <span class="nav-btn__label">Mensajes <span id="comm-msg-badge" class="tab-badge" hidden>0</span></span>
       </button>
     </nav>
-
-    <!-- MODAL PUSH VISUAL PARA PREGUNTA ENTRANTE DE FAMILIA -->
-    <div id="push-question-modal" class="push-modal" role="dialog" aria-modal="true" aria-labelledby="push-question-title" hidden>
-      <div class="push-modal__card">
-        <div class="push-modal__top">
-          <span class="push-modal__eyebrow">Pregunta de Familia</span>
-          <button type="button" id="btn-push-speak" class="btn btn--accent btn--sm">🔊 Escuchar</button>
-        </div>
-
-        <!-- Imagen grande (tan grande o más que los botones) + texto claro -->
-        <div class="push-modal__hero">
-          <div id="push-question-visual" class="push-modal__visual">🍽️</div>
-          <h2 id="push-question-title" class="push-modal__title">¿Querés cenar?</h2>
-        </div>
-
-        <!-- Botones de respuesta (SÍ / NO o 2 Opciones) -->
-        <div class="push-modal__answers">
-          <button type="button" id="btn-push-a" class="push-answer-btn push-answer-btn--yes">
-            <span id="push-a-visual" class="push-answer-btn__visual">✓</span>
-            <span id="push-a-text" class="push-answer-btn__text">SÍ</span>
-          </button>
-          <button type="button" id="btn-push-b" class="push-answer-btn push-answer-btn--no">
-            <span id="push-b-visual" class="push-answer-btn__visual">✕</span>
-            <span id="push-b-text" class="push-answer-btn__text">NO</span>
-          </button>
-        </div>
-
-        <button type="button" id="btn-push-dismiss" class="btn btn--ghost push-modal__later">
-          Responder más tarde
-        </button>
-      </div>
-    </div>
 
     <!-- MODAL CALMO EN MODO COMUNICADOR: Respuesta de Familia (audio o texto) -->
     <div id="teen-reply-modal" class="push-modal" role="dialog" aria-modal="true" aria-labelledby="teen-reply-title" hidden>
@@ -1577,6 +1545,38 @@
                   <span id="ft-family-status" class="muted-text" style="font-size: 0.78rem;"></span>
                 </div>
               </div>
+
+              <!-- Responder con la mirada (SÍ / NO y 2 opciones por cámara frontal) -->
+              <div class="stitch-feature-card" data-feature-card>
+                <div class="stitch-feature-card__top">
+                  <div class="stitch-feature-card__meta">
+                    <div class="stitch-icon-box stitch-icon-box--sky">👁️</div>
+                    <div>
+                      <h3 class="stitch-feature-card__title">
+                        <span>Responder con la mirada</span>
+                        <span class="stitch-pill stitch-pill--sky">Accesibilidad</span>
+                      </h3>
+                      <p class="stitch-feature-card__desc">Permite responder SÍ / NO o preguntas de 2 opciones mirando hacia la izquierda o derecha (~1 seg), sin tocar la pantalla.</p>
+                    </div>
+                  </div>
+                  <input id="setting-enable-gaze-answer" class="stitch-switch" type="checkbox" aria-label="Activar respuesta con la mirada" />
+                </div>
+
+                <div class="stitch-inner-box">
+                  <div class="pin-row">
+                    <label for="setting-gaze-dwell" class="field-label" style="margin: 0; white-space: nowrap;">Confirmación:</label>
+                    <select id="setting-gaze-dwell" class="select" style="flex: 1;">
+                      <option value="900">⚡ Rápida (0.9 seg)</option>
+                      <option value="1200" selected>👁️ Equilibrada (1.2 seg)</option>
+                      <option value="1800">🐢 Pausada (1.8 seg)</option>
+                    </select>
+                  </div>
+                  <div class="stitch-feature-card__foot">
+                    <span id="gaze-answer-status" class="muted-text" style="font-size: 0.76rem;">100% local y privada en el dispositivo (solo enciende cámara al llegar una pregunta).</span>
+                    <button type="button" id="btn-test-gaze" class="btn btn--accent btn--sm">👁️ Probar modo mirada</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1909,6 +1909,47 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=85"></script>
+  <!-- MODAL PUSH VISUAL PARA PREGUNTA ENTRANTE DE FAMILIA (y demo Modo Mirada) -->
+  <div id="push-question-modal" class="push-modal" role="dialog" aria-modal="true" aria-labelledby="push-question-title" hidden>
+    <div class="push-modal__card">
+      <div class="push-modal__top">
+        <span class="push-modal__eyebrow">Pregunta de Familia</span>
+        <button type="button" id="btn-push-speak" class="btn btn--accent btn--sm">🔊 Escuchar</button>
+      </div>
+
+      <!-- Imagen grande (tan grande o más que los botones) + texto claro -->
+      <div class="push-modal__hero">
+        <div id="push-question-visual" class="push-modal__visual">🍽️</div>
+        <h2 id="push-question-title" class="push-modal__title">¿Querés cenar?</h2>
+      </div>
+
+      <!-- Barra discreta de Modo Mirada (solo visible si está activado) -->
+      <div id="push-gaze-bar" class="push-gaze-bar" hidden>
+        <video id="push-gaze-video" class="push-gaze-video" playsinline muted autoplay></video>
+        <span id="push-gaze-status" class="push-gaze-status">👁️ Preparando detector de mirada...</span>
+        <button type="button" id="btn-push-gaze-pause" class="btn btn--ghost btn--sm">Pausar</button>
+      </div>
+
+      <!-- Botones de respuesta (SÍ / NO o 2 Opciones) -->
+      <div class="push-modal__answers">
+        <button type="button" id="btn-push-a" class="push-answer-btn push-answer-btn--yes">
+          <span id="push-a-gaze-fill" class="push-answer-btn__gaze-fill" aria-hidden="true"></span>
+          <span id="push-a-visual" class="push-answer-btn__visual">✓</span>
+          <span id="push-a-text" class="push-answer-btn__text">SÍ</span>
+        </button>
+        <button type="button" id="btn-push-b" class="push-answer-btn push-answer-btn--no">
+          <span id="push-b-gaze-fill" class="push-answer-btn__gaze-fill" aria-hidden="true"></span>
+          <span id="push-b-visual" class="push-answer-btn__visual">✕</span>
+          <span id="push-b-text" class="push-answer-btn__text">NO</span>
+        </button>
+      </div>
+
+      <button type="button" id="btn-push-dismiss" class="btn btn--ghost push-modal__later">
+        Responder más tarde
+      </button>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js?v=86"></script>
 </body>
 </html>
