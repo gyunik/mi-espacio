@@ -686,6 +686,7 @@ function cacheDom() {
   dom.btnTestGaze = document.getElementById('btn-test-gaze');
   dom.settingEnableAutoScan = document.getElementById('setting-enable-auto-scan');
   dom.settingScanGesture = document.getElementById('setting-scan-gesture');
+  dom.settingScanHold = document.getElementById('setting-scan-hold');
   dom.settingScanInterval = document.getElementById('setting-scan-interval');
   dom.settingScanAfterSelect = document.getElementById('setting-scan-after-select');
   dom.btnTestAutoScan = document.getElementById('btn-test-auto-scan');
@@ -1134,6 +1135,9 @@ function startBoardSubscription() {
       }
       if (remoteSettings.scanGesture === 'mouth' || remoteSettings.scanGesture === 'blink' || remoteSettings.scanGesture === 'brows') {
         updates.scanGesture = remoteSettings.scanGesture;
+      }
+      if (typeof remoteSettings.scanHoldMs === 'number' && !Number.isNaN(remoteSettings.scanHoldMs)) {
+        updates.scanHoldMs = Math.max(250, Math.min(1500, remoteSettings.scanHoldMs));
       }
       if (
         remoteSettings.scanAfterSelect === 'pause' ||
@@ -4455,7 +4459,7 @@ function triggerCurrentScannedCard() {
     target.querySelector('.aac-card__text')?.textContent?.trim() ||
     target.getAttribute('aria-label') ||
     'Tarjeta';
-  const afterMode = state.settings.scanAfterSelect || 'pause';
+  const afterMode = state.settings.scanAfterSelect || 'gesture-resume';
 
   stopScanIntervalOnly();
   scanState.gestureHolding = false;
@@ -4508,8 +4512,9 @@ function startScanInterval() {
 
 async function startScanGestureCamera() {
   const gesture = state.settings.scanGesture || 'mouth';
+  const baseHoldMs = Math.max(250, Math.min(1500, Number(state.settings.scanHoldMs) || 500));
   const isResumeWait = Boolean(scanState.waitingGestureResume);
-  const modeKey = `${gesture}:${isResumeWait ? 'resume' : 'select'}`;
+  const modeKey = `${gesture}:${baseHoldMs}:${isResumeWait ? 'resume' : 'select'}`;
 
   if (
     (scanState.gestureCtrl && scanState.activeCameraModeKey === modeKey) ||
@@ -4537,16 +4542,18 @@ async function startScanGestureCamera() {
     scanState.pendingCameraModeKey = '';
     scanState.activeCameraModeKey = modeKey;
 
+    const resumeHoldMs = Math.max(800, baseHoldMs + 300);
+    const resumeSec = (resumeHoldMs / 1000).toFixed(1);
     const resumeLabels = {
-      mouth: '✓ Elegido · Abrí la boca (~0.7s) para reanudar',
-      blink: '✓ Elegido · Cerrá los ojos (~0.8s) para reanudar',
-      brows: '✓ Elegido · Levantá las cejas (~0.7s) para reanudar'
+      mouth: `✓ Elegido · Abrí la boca (~${resumeSec}s) para reanudar`,
+      blink: `✓ Elegido · Cerrá los ojos (~${resumeSec}s) para reanudar`,
+      brows: `✓ Elegido · Levantá las cejas (~${resumeSec}s) para reanudar`
     };
 
     scanState.gestureCtrl = createGestureTriggerController({
       videoEl: dom.commScanVideo,
       gesture,
-      holdMs: isResumeWait ? 650 : undefined,
+      holdMs: isResumeWait ? resumeHoldMs : baseHoldMs,
       idleLabel: isResumeWait ? resumeLabels[gesture] || resumeLabels.mouth : undefined,
       detectingLabel: isResumeWait ? '🔄 Manteniendo gesto para reanudar...' : undefined,
       onStatus: (msg) => {
@@ -7217,6 +7224,13 @@ function bindFamilyMode() {
     await saveBoardPreference({ scanGesture: gesture });
   });
 
+  dom.settingScanHold?.addEventListener('change', async () => {
+    const holdMs = Math.max(250, Math.min(1500, Number(dom.settingScanHold.value) || 500));
+    state.settings = saveSettings({ scanHoldMs: holdMs });
+    applySettingsToUI();
+    await saveBoardPreference({ scanHoldMs: holdMs });
+  });
+
   dom.settingScanInterval?.addEventListener('change', async () => {
     const ms = Math.max(1000, Math.min(8000, Number(dom.settingScanInterval.value) || 3000));
     state.settings = saveSettings({ scanIntervalMs: ms });
@@ -8473,6 +8487,13 @@ function applySettingsToUI() {
   if (dom.settingScanGesture) {
     dom.settingScanGesture.value = state.settings.scanGesture || 'mouth';
   }
+  if (dom.settingScanHold) {
+    const holdMs = Math.max(250, Math.min(1500, Number(state.settings.scanHoldMs) || 500));
+    const validHold = Array.from(dom.settingScanHold.options).map((o) => Number(o.value));
+    dom.settingScanHold.value = validHold.includes(holdMs)
+      ? String(holdMs)
+      : String(validHold.reduce((a, b) => (Math.abs(b - holdMs) < Math.abs(a - holdMs) ? b : a)));
+  }
   if (dom.settingScanInterval) {
     const currentMs = Math.max(1000, Math.min(8000, Number(state.settings.scanIntervalMs) || 3000));
     // Si quedó un valor previo fuera de las opciones actuales (ej. 1800 o 1200), elegir el preset más cercano
@@ -8487,7 +8508,7 @@ function applySettingsToUI() {
     }
   }
   if (dom.settingScanAfterSelect) {
-    dom.settingScanAfterSelect.value = state.settings.scanAfterSelect || 'pause';
+    dom.settingScanAfterSelect.value = state.settings.scanAfterSelect || 'gesture-resume';
   }
   syncAutoScanState();
 

@@ -91,7 +91,8 @@ export const DEFAULT_SETTINGS = {
   enableAutoScan: false, // Barrido automático de tarjetas + gesto facial (opcional)
   scanIntervalMs: 3000, // Velocidad de avance entre tarjetas (ms)
   scanGesture: 'mouth', // 'mouth' | 'blink' | 'brows'
-  scanAfterSelect: 'pause', // 'pause' | 'gesture-resume' | 'continue'
+  scanHoldMs: 500, // Tiempo que debe sostener el gesto para seleccionar (ms)
+  scanAfterSelect: 'gesture-resume', // 'gesture-resume' | 'pause' | 'continue'
   firstThenActive: false,
   firstThenFirst: '',
   firstThenThen: '',

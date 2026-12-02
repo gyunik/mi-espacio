@@ -1876,6 +1876,19 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
   color: #0f172a;
 }
 
+#communicator-shell[data-theme='light'] .comm-scan-bar .btn--emerald {
+  background: #047857;
+  border-color: #065f46;
+  color: #ffffff;
+}
+
+#communicator-shell[data-theme='light'] .comm-scan-bar .btn--emerald:disabled {
+  background: #a7f3d0;
+  border-color: #6ee7b7;
+  color: #064e3b;
+  opacity: 0.72;
+}
+
 #communicator-shell[data-theme='light'] .aac-card.is-scan-active {
   border-color: #0284c7 !important;
   box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.26), var(--comm-shadow-card-hover) !important;

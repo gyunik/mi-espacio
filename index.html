@@ -16,10 +16,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/logo-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
-  <link rel="stylesheet" href="./styles.css?v=88" />
+  <link rel="stylesheet" href="./styles.css?v=89" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=88" />
-  <link rel="stylesheet" href="./family.css?v=88" />
+  <link rel="stylesheet" href="./communicator.css?v=89" />
+  <link rel="stylesheet" href="./family.css?v=89" />
 </head>
 <body>
 
@@ -1619,6 +1619,15 @@
                     </select>
                   </div>
                   <div class="pin-row" style="margin-top: 6px;">
+                    <label for="setting-scan-hold" class="field-label" style="margin: 0; white-space: nowrap;">Mantener gesto:</label>
+                    <select id="setting-scan-hold" class="select" style="flex: 1;">
+                      <option value="300">⚡ Rápido (0.3 seg)</option>
+                      <option value="500" selected>⚖️ Equilibrado (0.5 seg)</option>
+                      <option value="800">🛡️ Anti-habla (0.8 seg)</option>
+                      <option value="1200">🐢 Muy sostenido (1.2 seg)</option>
+                    </select>
+                  </div>
+                  <div class="pin-row" style="margin-top: 6px;">
                     <label for="setting-scan-interval" class="field-label" style="margin: 0; white-space: nowrap;">Velocidad:</label>
                     <select id="setting-scan-interval" class="select" style="flex: 1;">
                       <option value="2000">⚡ Rápida (2.0 seg por tarjeta)</option>
@@ -1630,8 +1639,8 @@
                   <div class="pin-row" style="margin-top: 6px;">
                     <label for="setting-scan-after-select" class="field-label" style="margin: 0; white-space: nowrap;">Al elegir:</label>
                     <select id="setting-scan-after-select" class="select" style="flex: 1;">
-                      <option value="pause" selected>⏸️ Pausar y esperar botón Reanudar</option>
-                      <option value="gesture-resume">😮 Esperar gesto para reanudar (sin manos)</option>
+                      <option value="gesture-resume" selected>😮 Esperar gesto para reanudar (sin manos)</option>
+                      <option value="pause">⏸️ Pausar y esperar botón Reanudar</option>
                       <option value="continue">🔄 Seguir barriendo automáticamente</option>
                     </select>
                   </div>
@@ -2014,6 +2023,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=88"></script>
+  <script type="module" src="./app.js?v=89"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
  * Cachea el App Shell para funcionamiento offline en Android / iOS / Desktop.
  */
 
-const CACHE_NAME = 'mi-espacio-v88';
+const CACHE_NAME = 'mi-espacio-v89';
 const APP_SHELL = [
   './',
   './index.html',
@@ -53,9 +53,9 @@ self.addEventListener('fetch', (event) => {
   // No interceptar archivos de audio MP3 en caché de App Shell (se reproducen bajo demanda)
   if (reqUrl.pathname.endsWith('.mp3')) return;
 
-  // Network-first: siempre busca la versión más reciente online y usa caché si no hay internet
+  // Network-first con revalidación: evita caché HTTP viejo de GitHub Pages tras publicar cambios
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200 && response.type === 'basic') {
           const copy = response.clone();

@@ -464,7 +464,7 @@ export function createGestureTriggerController({
           onTrigger?.();
         }
       } else {
-        holdAccumMs = Math.max(0, holdAccumMs - dt * 1.6);
+        holdAccumMs = Math.max(0, holdAccumMs - dt * 2.4);
         const pct = Math.round((holdAccumMs / targetHoldMs) * 100);
         onProgress?.(pct);
         onStatus?.(resolvedIdleLabel);
