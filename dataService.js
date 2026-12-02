@@ -88,11 +88,15 @@ export const DEFAULT_SETTINGS = {
   tapCooldownMs: 0, // Anti-rebote táctil en ms (0, 700, 1200, 2000)
   enableGazeAnswer: false, // Responder SÍ/NO o 2 opciones con la mirada (opcional)
   gazeDwellMs: 1200, // Tiempo de confirmación con la mirada (ms)
-  enableAutoScan: false, // Barrido automático de tarjetas + gesto facial (opcional)
+  enableAutoScan: false, // Operación sin manos (puntero mirada/cabeza o barrido automático)
+  handsFreeMode: 'pointer', // 'pointer' | 'scan'
+  pointerDwellMs: 1000, // Tiempo de fijación para elegir con puntero (ms)
   scanIntervalMs: 3000, // Velocidad de avance entre tarjetas (ms)
   scanGesture: 'mouth', // 'mouth' | 'blink' | 'brows'
   scanHoldMs: 500, // Tiempo que debe sostener el gesto para seleccionar (ms)
   scanAfterSelect: 'gesture-resume', // 'gesture-resume' | 'pause' | 'continue'
+  showCategoryBar: true, // Mostrar barra horizontal de categorías en Comunicador
+  showCommBottomNav: true, // Mostrar pestañas inferiores ("Mi Voz / Mensajes") en Comunicador
   firstThenActive: false,
   firstThenFirst: '',
   firstThenThen: '',

@@ -92,6 +92,7 @@
   max-width: 1180px;
   margin: 0 auto;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 :is(#communicator-shell, .board-surface) .quick-bar__grid {
@@ -243,6 +244,10 @@
   padding: 14px 16px 104px;
 }
 
+:is(#communicator-shell, .board-surface).is-no-bottom-nav .main-content {
+  padding-bottom: 24px;
+}
+
 :is(#communicator-shell, .board-surface) .voice-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -250,6 +255,40 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+#communicator-shell .voice-toolbar--header {
+  margin-bottom: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#communicator-shell .voice-toolbar__actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#communicator-shell .quick-bar--compact .voice-toolbar--header {
+  justify-content: space-between;
+}
+
+#communicator-shell .quick-bar:not(.quick-bar--compact) .voice-toolbar--header {
+  flex: 1 0 100%;
+  order: 3;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--comm-header-border);
+}
+
+@media (max-width: 760px) {
+  #communicator-shell .quick-bar--compact .voice-toolbar--header {
+    flex: 1 0 100%;
+    order: 3;
+  }
 }
 
 :is(#communicator-shell, .board-surface) .channel-pill {
@@ -1819,6 +1858,31 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
   flex-shrink: 0;
 }
 
+#communicator-shell .comm-scan-bar__btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 36px;
+}
+
+#communicator-shell .comm-scan-bar__btn-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: rgba(56, 189, 248, 0.36);
+  pointer-events: none;
+  transition: width 60ms linear;
+}
+
+#communicator-shell .comm-scan-bar__btn-text {
+  position: relative;
+  z-index: 1;
+}
+
+#communicator-shell .comm-scan-bar__btn.is-gaze-target {
+  box-shadow: 0 0 0 3px #38bdf8;
+  transform: scale(1.03);
+}
+
 #communicator-shell .comm-scan-bar__status {
   font-size: 0.84rem;
   line-height: 1.25;
@@ -1846,10 +1910,78 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
   scroll-margin-bottom: 100px;
 }
 
-#communicator-shell .aac-card.is-scan-active {
+#communicator-shell .aac-card.is-scan-active,
+#communicator-shell .aac-card.is-gaze-target {
   border: 3px solid #38bdf8 !important;
   box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.34), var(--comm-shadow-card-hover) !important;
   transform: translateY(-3px) scale(1.02);
+}
+
+#communicator-shell :is(.category-pill, .quick-btn, .nav-btn).is-gaze-target {
+  box-shadow: 0 0 0 3px #38bdf8 !important;
+}
+
+/* Puntero flotante (Mirada + Cabeza) */
+.comm-gaze-pointer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  margin-top: -28px;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 75ms linear, opacity 0.2s ease;
+  will-change: transform;
+}
+
+.comm-gaze-pointer__svg {
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 2px 6px rgba(2, 6, 23, 0.45));
+}
+
+.comm-gaze-pointer__track {
+  fill: rgba(14, 165, 233, 0.14);
+  stroke: rgba(56, 189, 248, 0.45);
+  stroke-width: 4;
+}
+
+.comm-gaze-pointer__ring {
+  fill: none;
+  stroke: #10b981;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 138.23;
+  stroke-dashoffset: 138.23;
+  transition: stroke-dashoffset 60ms linear;
+}
+
+.comm-gaze-pointer__dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+}
+
+.comm-gaze-pointer.is-paused .comm-gaze-pointer__track {
+  fill: rgba(100, 116, 139, 0.12);
+  stroke: rgba(148, 163, 184, 0.5);
+}
+
+.comm-gaze-pointer.is-paused .comm-gaze-pointer__dot {
+  background: #94a3b8;
+  box-shadow: 0 0 6px rgba(15, 23, 42, 0.45);
+}
+
+.comm-gaze-pointer.is-paused .comm-gaze-pointer__ring {
+  stroke: #10b981;
 }
 
 #communicator-shell[data-theme='light'] .comm-scan-bar {
@@ -1889,7 +2021,7 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
   opacity: 0.72;
 }
 
-#communicator-shell[data-theme='light'] .aac-card.is-scan-active {
+#communicator-shell[data-theme='light'] :is(.aac-card.is-scan-active, .aac-card.is-gaze-target) {
   border-color: #0284c7 !important;
   box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.26), var(--comm-shadow-card-hover) !important;
 }

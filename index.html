@@ -16,10 +16,10 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/logo-192.png" />
   <link rel="apple-touch-icon" sizes="512x512" href="./icons/logo-512.png" />
-  <link rel="stylesheet" href="./styles.css?v=89" />
+  <link rel="stylesheet" href="./styles.css?v=90" />
   <link rel="stylesheet" href="./landing.css?v=80" />
-  <link rel="stylesheet" href="./communicator.css?v=89" />
-  <link rel="stylesheet" href="./family.css?v=89" />
+  <link rel="stylesheet" href="./communicator.css?v=90" />
+  <link rel="stylesheet" href="./family.css?v=90" />
 </head>
 <body>
 
@@ -353,49 +353,9 @@
         </div>
 
         <!-- Salida discreta protegida por toque largo (2.5s) para adultos -->
-        <button
-          type="button"
-          id="btn-exit-communicator"
-          class="role-exit-btn"
-          title="Mantener 2 segundos para cambiar de modo"
-          aria-label="Mantener 2 segundos para cambiar de modo"
-        >
-          <span id="exit-hold-ring" class="role-exit-btn__fill" aria-hidden="true"></span>
-          <span class="role-exit-btn__icon" aria-hidden="true">⇄</span>
-        </button>
-      </div>
-
-      <!-- Barra fija de Barrido Automático + Gesto (siempre visible en Comunicador al estar activo) -->
-      <div id="comm-scan-bar" class="comm-scan-bar" hidden>
-        <video id="comm-scan-video" class="push-gaze-video" playsinline muted autoplay></video>
-        <div class="comm-scan-bar__info">
-          <strong id="comm-scan-status" class="comm-scan-bar__status">🔄 Barrido activo · Abrí la boca para elegir</strong>
-          <div class="comm-scan-bar__track" aria-hidden="true">
-            <div id="comm-scan-gesture-fill" class="comm-scan-bar__fill"></div>
-          </div>
-        </div>
-        <div class="comm-scan-bar__actions">
-          <button type="button" id="btn-comm-scan-select" class="btn btn--emerald btn--sm">✓ Elegir</button>
-          <button type="button" id="btn-comm-scan-toggle" class="btn btn--ghost btn--sm">⏸ Pausar</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="main-content">
-      <!-- Aviso calmo cuando Familia envía una pregunta en tiempo real -->
-      <button type="button" id="incoming-question-banner" class="incoming-banner" hidden>
-        <span class="incoming-banner__dot" aria-hidden="true"></span>
-        <span id="incoming-question-text" class="incoming-banner__text">Tenés una pregunta nueva de Familia — Tocar para responder</span>
-      </button>
-
-      <!-- Confirmación tranquila cuando el adolescente envía un aviso -->
-      <div id="comm-sent-status" class="sent-pill" aria-live="polite" hidden></div>
-
-      <!-- Pestaña 1: Mi Voz -->
-      <section id="comm-view-voice" class="tab-view is-active" role="tabpanel">
-        <div class="voice-toolbar">
+        <div id="comm-voice-toolbar" class="voice-toolbar voice-toolbar--header">
           <span id="comm-channel-pill" class="channel-pill">Canal: ------</span>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <div class="voice-toolbar__actions">
             <button
               type="button"
               id="btn-comm-organize"
@@ -419,6 +379,62 @@
           </div>
         </div>
 
+        <button
+          type="button"
+          id="btn-exit-communicator"
+          class="role-exit-btn"
+          title="Mantener 2 segundos para cambiar de modo"
+          aria-label="Mantener 2 segundos para cambiar de modo"
+        >
+          <span id="exit-hold-ring" class="role-exit-btn__fill" aria-hidden="true"></span>
+          <span class="role-exit-btn__icon" aria-hidden="true">⇄</span>
+        </button>
+      </div>
+
+      <!-- Barra fija de Puntero / Barrido Sin Manos (siempre visible en Comunicador al estar activo) -->
+      <div id="comm-scan-bar" class="comm-scan-bar" hidden>
+        <video id="comm-scan-video" class="push-gaze-video" playsinline muted autoplay></video>
+        <div class="comm-scan-bar__info">
+          <strong id="comm-scan-status" class="comm-scan-bar__status">🎯 Preparando control sin manos...</strong>
+          <div class="comm-scan-bar__track" aria-hidden="true">
+            <div id="comm-scan-gesture-fill" class="comm-scan-bar__fill"></div>
+          </div>
+        </div>
+        <div class="comm-scan-bar__actions">
+          <button type="button" id="btn-comm-scan-recal" class="btn btn--ghost btn--sm comm-scan-bar__btn" hidden>
+            <span id="comm-scan-recal-fill" class="comm-scan-bar__btn-fill" aria-hidden="true"></span>
+            <span class="comm-scan-bar__btn-text">🎯 Centrar</span>
+          </button>
+          <button type="button" id="btn-comm-scan-select" class="btn btn--emerald btn--sm">✓ Elegir</button>
+          <button type="button" id="btn-comm-scan-toggle" class="btn btn--ghost btn--sm comm-scan-bar__btn">
+            <span id="comm-scan-toggle-fill" class="comm-scan-bar__btn-fill" aria-hidden="true"></span>
+            <span id="comm-scan-toggle-label" class="comm-scan-bar__btn-text">⏸ Pausar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Puntero flotante en pantalla para Modo Puntero (mirada + cabeza) -->
+    <div id="comm-gaze-pointer" class="comm-gaze-pointer" hidden aria-hidden="true">
+      <svg class="comm-gaze-pointer__svg" viewBox="0 0 56 56" width="56" height="56">
+        <circle class="comm-gaze-pointer__track" cx="28" cy="28" r="22" />
+        <circle id="comm-gaze-pointer-ring" class="comm-gaze-pointer__ring" cx="28" cy="28" r="22" />
+      </svg>
+      <span class="comm-gaze-pointer__dot"></span>
+    </div>
+
+    <main class="main-content">
+      <!-- Aviso calmo cuando Familia envía una pregunta en tiempo real -->
+      <button type="button" id="incoming-question-banner" class="incoming-banner" hidden>
+        <span class="incoming-banner__dot" aria-hidden="true"></span>
+        <span id="incoming-question-text" class="incoming-banner__text">Tenés una pregunta nueva de Familia — Tocar para responder</span>
+      </button>
+
+      <!-- Confirmación tranquila cuando el adolescente envía un aviso -->
+      <div id="comm-sent-status" class="sent-pill" aria-live="polite" hidden></div>
+
+      <!-- Pestaña 1: Mi Voz -->
+      <section id="comm-view-voice" class="tab-view is-active" role="tabpanel">
         <div id="comm-organize-bar" class="comm-organize-bar" hidden>
           <div class="comm-organize-bar__info">
             <strong class="comm-organize-bar__title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Modo Organizar</strong>
@@ -514,7 +530,7 @@
       </section>
     </main>
 
-    <nav class="bottom-nav bottom-nav--two" role="tablist" aria-label="Navegación del comunicador">
+    <nav id="comm-bottom-nav" class="bottom-nav bottom-nav--two" role="tablist" aria-label="Navegación del comunicador">
       <button type="button" class="nav-btn is-active" data-comm-tab="voice" role="tab" aria-selected="true">
         <span class="nav-btn__icon" aria-hidden="true"><i class="fa-solid fa-comment-dots"></i></span>
         <span class="nav-btn__label">Mi Voz</span>
@@ -1081,6 +1097,22 @@
                 </div>
               </label>
 
+              <label class="stitch-toggle-card" for="setting-category-bar">
+                <input id="setting-category-bar" class="stitch-switch" type="checkbox" checked />
+                <div>
+                  <span class="stitch-toggle-card__title">Mostrar barra de categorías</span>
+                  <span class="stitch-toggle-card__desc">Píldoras de filtro arriba de las tarjetas ("Todas", "Familia", etc.). Desactivala para ver más tarjetas juntas.</span>
+                </div>
+              </label>
+
+              <label class="stitch-toggle-card" for="setting-comm-bottom-nav">
+                <input id="setting-comm-bottom-nav" class="stitch-switch" type="checkbox" checked />
+                <div>
+                  <span class="stitch-toggle-card__title">Mostrar pestañas inferiores ("Mi Voz / Mensajes")</span>
+                  <span class="stitch-toggle-card__desc">Ocultalas si no usás la bandeja de mensajes y querés aprovechar la pantalla completa abajo.</span>
+                </div>
+              </label>
+
               <div class="stitch-toggle-card" style="flex-direction: column; gap: 10px; cursor: default;">
                 <div>
                   <span class="stitch-toggle-card__title">Tema visual (Claro / Oscuro)</span>
@@ -1597,56 +1629,73 @@
               <div class="stitch-feature-card" data-feature-card>
                 <div class="stitch-feature-card__top">
                   <div class="stitch-feature-card__meta">
-                    <div class="stitch-icon-box stitch-icon-box--teal">🔄</div>
+                    <div class="stitch-icon-box stitch-icon-box--teal">🎯</div>
                     <div>
                       <h3 class="stitch-feature-card__title">
-                        <span>Barrido automático + Gesto</span>
-                        <span class="stitch-pill stitch-pill--teal">Sin manos</span>
+                        <span>Control Sin Manos (Puntero / Barrido)</span>
+                        <span class="stitch-pill stitch-pill--teal">Ojos / Gesto</span>
                       </h3>
-                      <p class="stitch-feature-card__desc">Ilumina las tarjetas de a una y permite elegir cualquiera con un gesto facial (o tecla Espacio) sin tocar la pantalla.</p>
+                      <p class="stitch-feature-card__desc">Permite controlar el tablero con puntero de mirada y cabeza (+ scroll ocular) o mediante barrido automático con gesto facial.</p>
                     </div>
                   </div>
-                  <input id="setting-enable-auto-scan" class="stitch-switch" type="checkbox" aria-label="Activar barrido automático con gesto" />
+                  <input id="setting-enable-auto-scan" class="stitch-switch" type="checkbox" aria-label="Activar control sin manos" />
                 </div>
 
                 <div class="stitch-inner-box">
                   <div class="pin-row">
-                    <label for="setting-scan-gesture" class="field-label" style="margin: 0; white-space: nowrap;">Gesto:</label>
-                    <select id="setting-scan-gesture" class="select" style="flex: 1;">
-                      <option value="mouth" selected>😮 Abrir la boca (recomendado)</option>
-                      <option value="blink">😌 Cerrar los ojos (~0.5 seg)</option>
-                      <option value="brows">🤨 Levantar las cejas</option>
+                    <label for="setting-hands-free-mode" class="field-label" style="margin: 0; white-space: nowrap;">Modo:</label>
+                    <select id="setting-hands-free-mode" class="select" style="flex: 1;">
+                      <option value="pointer" selected>🎯 Puntero mirada/cabeza + Scroll ocular (rápido)</option>
+                      <option value="scan">🔄 Barrido automático + Gesto facial</option>
                     </select>
                   </div>
-                  <div class="pin-row" style="margin-top: 6px;">
-                    <label for="setting-scan-hold" class="field-label" style="margin: 0; white-space: nowrap;">Mantener gesto:</label>
-                    <select id="setting-scan-hold" class="select" style="flex: 1;">
-                      <option value="300">⚡ Rápido (0.3 seg)</option>
-                      <option value="500" selected>⚖️ Equilibrado (0.5 seg)</option>
-                      <option value="800">🛡️ Anti-habla (0.8 seg)</option>
-                      <option value="1200">🐢 Muy sostenido (1.2 seg)</option>
+                  <div id="pointer-dwell-row" class="pin-row" style="margin-top: 6px;">
+                    <label for="setting-pointer-dwell" class="field-label" style="margin: 0; white-space: nowrap;">Fijación:</label>
+                    <select id="setting-pointer-dwell" class="select" style="flex: 1;">
+                      <option value="700">⚡ Rápida (0.7 seg)</option>
+                      <option value="1000" selected>🎯 Equilibrada (1.0 seg)</option>
+                      <option value="1400">🐢 Pausada (1.4 seg)</option>
                     </select>
                   </div>
-                  <div class="pin-row" style="margin-top: 6px;">
-                    <label for="setting-scan-interval" class="field-label" style="margin: 0; white-space: nowrap;">Velocidad:</label>
-                    <select id="setting-scan-interval" class="select" style="flex: 1;">
-                      <option value="2000">⚡ Rápida (2.0 seg por tarjeta)</option>
-                      <option value="3000" selected>🔄 Equilibrada (3.0 seg por tarjeta)</option>
-                      <option value="4500">🐢 Pausada (4.5 seg por tarjeta)</option>
-                      <option value="6000">🦥 Muy pausada (6.0 seg por tarjeta)</option>
-                    </select>
+                  <div id="scan-mode-rows" hidden>
+                    <div class="pin-row" style="margin-top: 6px;">
+                      <label for="setting-scan-gesture" class="field-label" style="margin: 0; white-space: nowrap;">Gesto:</label>
+                      <select id="setting-scan-gesture" class="select" style="flex: 1;">
+                        <option value="mouth" selected>😮 Abrir la boca (recomendado)</option>
+                        <option value="blink">😌 Cerrar los ojos (~0.5 seg)</option>
+                        <option value="brows">🤨 Levantar las cejas</option>
+                      </select>
+                    </div>
+                    <div class="pin-row" style="margin-top: 6px;">
+                      <label for="setting-scan-hold" class="field-label" style="margin: 0; white-space: nowrap;">Mantener gesto:</label>
+                      <select id="setting-scan-hold" class="select" style="flex: 1;">
+                        <option value="300">⚡ Rápido (0.3 seg)</option>
+                        <option value="500" selected>⚖️ Equilibrado (0.5 seg)</option>
+                        <option value="800">🛡️ Anti-habla (0.8 seg)</option>
+                        <option value="1200">🐢 Muy sostenido (1.2 seg)</option>
+                      </select>
+                    </div>
+                    <div class="pin-row" style="margin-top: 6px;">
+                      <label for="setting-scan-interval" class="field-label" style="margin: 0; white-space: nowrap;">Velocidad:</label>
+                      <select id="setting-scan-interval" class="select" style="flex: 1;">
+                        <option value="2000">⚡ Rápida (2.0 seg por tarjeta)</option>
+                        <option value="3000" selected>🔄 Equilibrada (3.0 seg por tarjeta)</option>
+                        <option value="4500">🐢 Pausada (4.5 seg por tarjeta)</option>
+                        <option value="6000">🦥 Muy pausada (6.0 seg por tarjeta)</option>
+                      </select>
+                    </div>
                   </div>
                   <div class="pin-row" style="margin-top: 6px;">
                     <label for="setting-scan-after-select" class="field-label" style="margin: 0; white-space: nowrap;">Al elegir:</label>
                     <select id="setting-scan-after-select" class="select" style="flex: 1;">
-                      <option value="gesture-resume" selected>😮 Esperar gesto para reanudar (sin manos)</option>
-                      <option value="pause">⏸️ Pausar y esperar botón Reanudar</option>
-                      <option value="continue">🔄 Seguir barriendo automáticamente</option>
+                      <option value="gesture-resume" selected>👁️ Esperar mirada / gesto para reanudar (sin manos)</option>
+                      <option value="pause">⏸️ Pausar tras elegir tarjeta</option>
+                      <option value="continue">🔄 Seguir activo automáticamente</option>
                     </select>
                   </div>
                   <div class="stitch-feature-card__foot">
-                    <span class="muted-text" style="font-size: 0.76rem;">100% local. Podés pausarlo en cualquier momento desde el Comunicador.</span>
-                    <button type="button" id="btn-test-auto-scan" class="btn btn--accent btn--sm">🔄 Probar en Comunicador</button>
+                    <span class="muted-text" style="font-size: 0.76rem;">100% local. En modo Puntero podés mirar "▶ Reanudar" para volver a activar sin manos.</span>
+                    <button type="button" id="btn-test-auto-scan" class="btn btn--accent btn--sm">🎯 Probar en Comunicador</button>
                   </div>
                 </div>
               </div>
@@ -2023,6 +2072,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=89"></script>
+  <script type="module" src="./app.js?v=90"></script>
 </body>
 </html>

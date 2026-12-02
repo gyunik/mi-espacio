@@ -472,3 +472,128 @@ export function createGestureTriggerController({
     }
   });
 }
+
+/**
+ * Calcula señales 2D normalizadas (espejo de pantalla) combinando iris + giro/inclinación suave de cabeza.
+ */
+function computePointerSignals(landmarks) {
+  if (!landmarks || landmarks.length < 474) return null;
+
+  const mirrorX = (pt) => 1 - pt.x;
+
+  const eyeRatioX = (c1Idx, c2Idx, irisIdx) => {
+    const minX = Math.min(mirrorX(landmarks[c1Idx]), mirrorX(landmarks[c2Idx]));
+    const maxX = Math.max(mirrorX(landmarks[c1Idx]), mirrorX(landmarks[c2Idx]));
+    const width = maxX - minX;
+    if (width < 0.008) return 0;
+    const irisX = mirrorX(landmarks[irisIdx]);
+    return Math.max(-0.5, Math.min(0.5, (irisX - minX) / width - 0.5));
+  };
+
+  const irisX = (eyeRatioX(33, 133, 468) + eyeRatioX(362, 263, 473)) / 2;
+
+  const cheekMin = Math.min(mirrorX(landmarks[234]), mirrorX(landmarks[454]));
+  const cheekMax = Math.max(mirrorX(landmarks[234]), mirrorX(landmarks[454]));
+  const faceWidth = cheekMax - cheekMin;
+  let headX = 0;
+  if (faceWidth > 0.05) {
+    headX = Math.max(-0.5, Math.min(0.5, (mirrorX(landmarks[1]) - cheekMin) / faceWidth - 0.5));
+  }
+
+  const eyeRatioY = (topIdx, botIdx, irisIdx) => {
+    const topY = Math.min(landmarks[topIdx].y, landmarks[botIdx].y);
+    const botY = Math.max(landmarks[topIdx].y, landmarks[botIdx].y);
+    const h = botY - topY;
+    if (h < 0.012) return 0; // Párpado casi cerrado
+    return Math.max(-0.5, Math.min(0.5, (landmarks[irisIdx].y - topY) / h - 0.5));
+  };
+
+  const irisY = (eyeRatioY(159, 145, 468) + eyeRatioY(386, 374, 473)) / 2;
+
+  const faceHeight = Math.abs(landmarks[152].y - landmarks[10].y);
+  let headY = 0;
+  if (faceHeight > 0.08) {
+    const cheekMidY = (landmarks[234].y + landmarks[454].y) / 2;
+    headY = Math.max(-0.5, Math.min(0.5, (landmarks[1].y - cheekMidY) / faceHeight));
+  }
+
+  return {
+    rawX: irisX * 0.45 + headX * 0.8,
+    rawY: irisY * 0.35 + headY * 0.9
+  };
+}
+
+/**
+ * Controlador de puntero 2D (mirada + leve movimiento de cabeza) para apuntar tarjetas,
+ * scrollear arriba/abajo mirando los bordes y pausar/reanudar 100% con la mirada.
+ */
+export function createGazePointerController({
+  videoEl,
+  onStatus,
+  onCalibrated,
+  onPoint,
+  onFaceLost,
+  onError
+}) {
+  const calibX = [];
+  const calibY = [];
+  let baseX = 0;
+  let baseY = 0;
+  let calibrated = false;
+  let smoothX = 0.5;
+  let smoothY = 0.5;
+
+  const ctrl = startFaceVideoLoop({
+    videoEl,
+    onStatus,
+    onReady: () => onStatus?.('🎯 Calibrando centro... mirá al frente'),
+    onCleanup: () => onFaceLost?.(0),
+    onError,
+    onFrame: (result, dt) => {
+      const landmarks = result?.faceLandmarks?.[0];
+      if (!landmarks) {
+        onFaceLost?.(dt);
+        onStatus?.('⚠️ No se ve el rostro frente a la cámara');
+        return;
+      }
+
+      const sig = computePointerSignals(landmarks);
+      if (!sig) return;
+
+      if (!calibrated) {
+        calibX.push(sig.rawX);
+        calibY.push(sig.rawY);
+        if (calibX.length >= 10) {
+          baseX = calibX.reduce((s, v) => s + v, 0) / calibX.length;
+          baseY = calibY.reduce((s, v) => s + v, 0) / calibY.length;
+          calibrated = true;
+          smoothX = 0.5;
+          smoothY = 0.5;
+          onCalibrated?.();
+        }
+        return;
+      }
+
+      const targetX = Math.max(0.02, Math.min(0.98, 0.5 + (sig.rawX - baseX) * 2.55));
+      const targetY = Math.max(0.02, Math.min(0.98, 0.5 + (sig.rawY - baseY) * 3.15));
+
+      const dist = Math.hypot(targetX - smoothX, targetY - smoothY);
+      const alpha = dist < 0.008 ? 0.08 : dist < 0.05 ? 0.2 : 0.36;
+
+      smoothX += (targetX - smoothX) * alpha;
+      smoothY += (targetY - smoothY) * alpha;
+
+      onPoint?.({ nx: smoothX, ny: smoothY, dt });
+    }
+  });
+
+  return {
+    stop: ctrl.stop,
+    recalibrate: () => {
+      calibX.length = 0;
+      calibY.length = 0;
+      calibrated = false;
+      onStatus?.('🎯 Recalibrando centro... mirá al frente');
+    }
+  };
+}

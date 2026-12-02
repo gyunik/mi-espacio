@@ -321,12 +321,20 @@ function cacheDom() {
   dom.btnCommShowHidden = document.getElementById('btn-comm-show-hidden');
   dom.commHiddenCountLabel = document.getElementById('comm-hidden-count-label');
   dom.btnCommOrganizeDone = document.getElementById('btn-comm-organize-done');
+  dom.commVoiceToolbar = document.getElementById('comm-voice-toolbar');
+  dom.commBottomNav = document.getElementById('comm-bottom-nav');
   dom.commScanBar = document.getElementById('comm-scan-bar');
   dom.commScanVideo = document.getElementById('comm-scan-video');
   dom.commScanStatus = document.getElementById('comm-scan-status');
   dom.commScanGestureFill = document.getElementById('comm-scan-gesture-fill');
+  dom.btnCommScanRecal = document.getElementById('btn-comm-scan-recal');
+  dom.commScanRecalFill = document.getElementById('comm-scan-recal-fill');
   dom.btnCommScanSelect = document.getElementById('btn-comm-scan-select');
   dom.btnCommScanToggle = document.getElementById('btn-comm-scan-toggle');
+  dom.btnCommScanToggleFill = document.getElementById('comm-scan-toggle-fill');
+  dom.btnCommScanToggleLabel = document.getElementById('comm-scan-toggle-label');
+  dom.commGazePointer = document.getElementById('comm-gaze-pointer');
+  dom.commGazePointerRing = document.getElementById('comm-gaze-pointer-ring');
 
   // Modal de grabación de mensaje hablado del adolescente
   dom.teenRecordModal = document.getElementById('teen-record-modal');
@@ -537,6 +545,8 @@ function cacheDom() {
   dom.rateValue = document.getElementById('rate-value');
   dom.settingPhraseBar = document.getElementById('setting-phrase-bar');
   dom.settingQuickBar = document.getElementById('setting-quick-bar');
+  dom.settingCategoryBar = document.getElementById('setting-category-bar');
+  dom.settingCommBottomNav = document.getElementById('setting-comm-bottom-nav');
   dom.settingCommTheme = document.getElementById('setting-comm-theme');
   dom.settingTeenVoiceMsg = document.getElementById('setting-teen-voice-msg');
   dom.settingTeenVoiceMode = document.getElementById('setting-teen-voice-mode');
@@ -685,6 +695,10 @@ function cacheDom() {
   dom.gazeAnswerStatus = document.getElementById('gaze-answer-status');
   dom.btnTestGaze = document.getElementById('btn-test-gaze');
   dom.settingEnableAutoScan = document.getElementById('setting-enable-auto-scan');
+  dom.settingHandsFreeMode = document.getElementById('setting-hands-free-mode');
+  dom.settingPointerDwell = document.getElementById('setting-pointer-dwell');
+  dom.pointerDwellRow = document.getElementById('pointer-dwell-row');
+  dom.scanModeRows = document.getElementById('scan-mode-rows');
   dom.settingScanGesture = document.getElementById('setting-scan-gesture');
   dom.settingScanHold = document.getElementById('setting-scan-hold');
   dom.settingScanInterval = document.getElementById('setting-scan-interval');
@@ -1130,6 +1144,18 @@ function startBoardSubscription() {
       if (typeof remoteSettings.enableAutoScan === 'boolean') {
         updates.enableAutoScan = remoteSettings.enableAutoScan;
       }
+      if (remoteSettings.handsFreeMode === 'pointer' || remoteSettings.handsFreeMode === 'scan') {
+        updates.handsFreeMode = remoteSettings.handsFreeMode;
+      }
+      if (typeof remoteSettings.pointerDwellMs === 'number' && !Number.isNaN(remoteSettings.pointerDwellMs)) {
+        updates.pointerDwellMs = Math.max(500, Math.min(2500, remoteSettings.pointerDwellMs));
+      }
+      if (typeof remoteSettings.showCategoryBar === 'boolean') {
+        updates.showCategoryBar = remoteSettings.showCategoryBar;
+      }
+      if (typeof remoteSettings.showCommBottomNav === 'boolean') {
+        updates.showCommBottomNav = remoteSettings.showCommBottomNav;
+      }
       if (typeof remoteSettings.scanIntervalMs === 'number' && !Number.isNaN(remoteSettings.scanIntervalMs)) {
         updates.scanIntervalMs = Math.max(1000, Math.min(8000, remoteSettings.scanIntervalMs));
       }
@@ -1403,6 +1429,9 @@ function bindCommunicatorNav() {
         el.classList.toggle('is-active', active);
         el.hidden = !active;
       });
+      if (dom.commVoiceToolbar) {
+        dom.commVoiceToolbar.hidden = target !== 'voice';
+      }
       syncAutoScanState();
     });
   });
@@ -4353,11 +4382,20 @@ const scanState = {
   lastSelectedLabel: '',
   gestureHolding: false,
   gestureCtrl: null,
+  pointerCtrl: null,
   activeCameraModeKey: '',
   pendingCameraModeKey: '',
+  pointerHoverEl: null,
+  pointerHoverMs: 0,
+  pointerCooldownUntil: 0,
+  pointerCalibrated: false,
   seq: 0,
   observerBound: false
 };
+
+function getHandsFreeMode() {
+  return state.settings.handsFreeMode === 'scan' ? 'scan' : 'pointer';
+}
 
 function getScannableCards() {
   if (!dom.cardsGrid) return [];
@@ -4370,6 +4408,30 @@ function clearScanHighlight() {
   dom.cardsGrid?.querySelectorAll('.aac-card.is-scan-active').forEach((el) => {
     el.classList.remove('is-scan-active');
   });
+}
+
+function setPointerRingProgress(pct) {
+  const cleanPct = Math.max(0, Math.min(100, Number(pct) || 0));
+  if (dom.commGazePointerRing) {
+    const circumference = 138.23;
+    dom.commGazePointerRing.style.strokeDashoffset = String(
+      circumference * (1 - cleanPct / 100)
+    );
+  }
+  if (dom.commScanGestureFill) {
+    dom.commScanGestureFill.style.width = `${cleanPct}%`;
+  }
+}
+
+function clearPointerTarget() {
+  if (scanState.pointerHoverEl) {
+    scanState.pointerHoverEl.classList.remove('is-gaze-target');
+    scanState.pointerHoverEl = null;
+  }
+  scanState.pointerHoverMs = 0;
+  if (dom.btnCommScanToggleFill) dom.btnCommScanToggleFill.style.width = '0%';
+  if (dom.commScanRecalFill) dom.commScanRecalFill.style.width = '0%';
+  setPointerRingProgress(0);
 }
 
 function canShowScanBar() {
@@ -4396,16 +4458,25 @@ function isAnyModalOpen() {
 }
 
 function shouldRunScanCamera() {
-  return Boolean(canShowScanBar() && !scanState.paused && !isAnyModalOpen());
+  if (!canShowScanBar() || isAnyModalOpen()) return false;
+  // En modo Puntero la cámara queda encendida incluso en pausa para poder mirar "▶ Reanudar" sin manos
+  if (getHandsFreeMode() === 'pointer') return true;
+  return !scanState.paused;
 }
 
 function shouldScanAdvanceCards() {
-  return Boolean(shouldRunScanCamera() && !scanState.waitingGestureResume);
+  return Boolean(
+    getHandsFreeMode() === 'scan' &&
+      shouldRunScanCamera() &&
+      !scanState.waitingGestureResume
+  );
 }
 
 function refreshScanHighlight() {
   clearScanHighlight();
-  if (!shouldRunScanCamera()) return;
+  if (!shouldScanAdvanceCards() && !(getHandsFreeMode() === 'scan' && scanState.waitingGestureResume && shouldRunScanCamera())) {
+    return;
+  }
   const cards = getScannableCards();
   if (cards.length === 0) return;
   if (scanState.index >= cards.length) scanState.index = 0;
@@ -4431,13 +4502,19 @@ function stopScanTimersAndCamera() {
   scanState.seq += 1;
   stopScanIntervalOnly();
   scanState.gestureHolding = false;
+  scanState.pointerCalibrated = false;
   if (scanState.gestureCtrl) {
     scanState.gestureCtrl.stop();
     scanState.gestureCtrl = null;
   }
+  if (scanState.pointerCtrl) {
+    scanState.pointerCtrl.stop();
+    scanState.pointerCtrl = null;
+  }
   scanState.activeCameraModeKey = '';
   scanState.pendingCameraModeKey = '';
-  if (dom.commScanGestureFill) dom.commScanGestureFill.style.width = '0%';
+  clearPointerTarget();
+  if (dom.commGazePointer) dom.commGazePointer.hidden = true;
   clearScanHighlight();
 }
 
@@ -4445,6 +4522,8 @@ function resumeAutoScan() {
   scanState.paused = false;
   scanState.waitingGestureResume = false;
   scanState.lastSelectedLabel = '';
+  scanState.pointerCooldownUntil = performance.now() + 900;
+  clearPointerTarget();
   syncAutoScanState();
 }
 
@@ -4510,11 +4589,251 @@ function startScanInterval() {
   }, intervalMs);
 }
 
+function findPointerTarget(x, y, onlyBarControls) {
+  const els = document.elementsFromPoint(x, y);
+  for (const el of els) {
+    const barBtn = el.closest?.('#btn-comm-scan-toggle, #btn-comm-scan-recal');
+    if (barBtn && !barBtn.hidden && !barBtn.disabled) {
+      return barBtn;
+    }
+    if (onlyBarControls) continue;
+
+    const card = el.closest?.('#cards-grid .aac-card');
+    if (card && !card.hidden) return card;
+
+    const catPill = el.closest?.('#category-filters .category-pill');
+    if (catPill && !dom.categoryFilters?.hidden) return catPill;
+
+    const quickBtn = el.closest?.('#quick-bar-grid .quick-btn');
+    if (quickBtn && !dom.quickBarGrid?.hidden) return quickBtn;
+
+    const navBtn = el.closest?.('#comm-bottom-nav .nav-btn');
+    if (navBtn && !dom.commBottomNav?.hidden) return navBtn;
+  }
+  return null;
+}
+
+function getPointerTargetLabel(el) {
+  if (!el) return '';
+  if (el === dom.btnCommScanToggle) {
+    return dom.btnCommScanToggleLabel?.textContent?.trim() || 'Pausar / Reanudar';
+  }
+  if (el === dom.btnCommScanRecal) return 'Centrar puntero';
+  return (
+    el.querySelector?.('.aac-card__text')?.textContent?.trim() ||
+    el.getAttribute?.('aria-label') ||
+    el.textContent?.trim() ||
+    'Opción'
+  );
+}
+
+function handleGazePointerPoint({ nx, ny, dt }) {
+  if (!shouldRunScanCamera() || getHandsFreeMode() !== 'pointer') return;
+
+  const x = Math.round(nx * window.innerWidth);
+  const y = Math.round(ny * window.innerHeight);
+
+  if (dom.commGazePointer) {
+    dom.commGazePointer.hidden = false;
+    dom.commGazePointer.classList.toggle('is-paused', scanState.paused);
+    dom.commGazePointer.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  }
+
+  let scrollHint = '';
+  if (!scanState.paused) {
+    const headerBottom = dom.quickBar?.getBoundingClientRect().bottom || 120;
+    const bottomSafe = state.settings.showCommBottomNav !== false ? 120 : 68;
+    const bottomZoneStart = Math.max(headerBottom + 120, window.innerHeight - bottomSafe);
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    if (y > headerBottom && y < headerBottom + 56 && window.scrollY > 4) {
+      const intensity = 1 - (y - headerBottom) / 56;
+      window.scrollBy(0, -Math.max(3, Math.round(dt * (0.18 + intensity * 0.24))));
+      scrollHint = '⬆️ Subiendo pantalla...';
+    } else if (y > bottomZoneStart && y < window.innerHeight - 20 && window.scrollY < maxScroll - 4) {
+      const span = Math.max(24, window.innerHeight - 20 - bottomZoneStart);
+      const intensity = Math.min(1, (y - bottomZoneStart) / span);
+      window.scrollBy(0, Math.max(3, Math.round(dt * (0.18 + intensity * 0.24))));
+      scrollHint = '⬇️ Bajando pantalla...';
+    }
+  }
+
+  const now = performance.now();
+  const inCooldown = now < scanState.pointerCooldownUntil;
+  const target = inCooldown ? null : findPointerTarget(x, y, scanState.paused);
+
+  if (!target) {
+    if (scanState.pointerHoverEl) {
+      scanState.pointerHoverMs = Math.max(0, scanState.pointerHoverMs - dt * 1.8);
+      if (scanState.pointerHoverMs === 0) {
+        clearPointerTarget();
+      } else {
+        setPointerRingProgress(0);
+      }
+    }
+    if (dom.commScanStatus && scanState.pointerCalibrated) {
+      if (scanState.paused) {
+        dom.commScanStatus.textContent = scanState.lastSelectedLabel
+          ? `✓ Elegido: "${scanState.lastSelectedLabel}" · Mirá ▶ Reanudar para seguir`
+          : '⏸️ En pausa · Mirá ▶ Reanudar para volver a activar';
+      } else {
+        dom.commScanStatus.textContent =
+          scrollHint || '🎯 Mirá una tarjeta para elegir (bordes arriba/abajo para desplazar)';
+      }
+    }
+    return;
+  }
+
+  const isBarControl = target === dom.btnCommScanToggle || target === dom.btnCommScanRecal;
+  const configuredDwell = Math.max(500, Math.min(2500, Number(state.settings.pointerDwellMs) || 1000));
+  const targetDwell = isBarControl ? Math.min(1000, Math.max(700, configuredDwell)) : configuredDwell;
+
+  if (scanState.pointerHoverEl !== target) {
+    clearPointerTarget();
+    scanState.pointerHoverEl = target;
+    target.classList.add('is-gaze-target');
+    scanState.pointerHoverMs = dt;
+  } else {
+    scanState.pointerHoverMs += dt;
+  }
+
+  const pct = Math.min(100, Math.round((scanState.pointerHoverMs / targetDwell) * 100));
+  setPointerRingProgress(pct);
+  if (dom.btnCommScanToggleFill) {
+    dom.btnCommScanToggleFill.style.width = target === dom.btnCommScanToggle ? `${pct}%` : '0%';
+  }
+  if (dom.commScanRecalFill) {
+    dom.commScanRecalFill.style.width = target === dom.btnCommScanRecal ? `${pct}%` : '0%';
+  }
+
+  if (dom.commScanStatus) {
+    dom.commScanStatus.textContent = `🎯 Seleccionando: "${getPointerTargetLabel(target)}" (${pct}%)`;
+  }
+
+  if (scanState.pointerHoverMs >= targetDwell) {
+    scanState.pointerCooldownUntil = now + 1400;
+    const chosen = target;
+    clearPointerTarget();
+
+    if (chosen === dom.btnCommScanToggle) {
+      if (scanState.paused) {
+        resumeAutoScan();
+      } else {
+        scanState.paused = true;
+        scanState.lastSelectedLabel = '';
+        syncAutoScanState();
+      }
+      return;
+    }
+
+    if (chosen === dom.btnCommScanRecal) {
+      scanState.pointerCalibrated = false;
+      scanState.pointerCtrl?.recalibrate();
+      return;
+    }
+
+    if (chosen.classList.contains('aac-card')) {
+      const label = getPointerTargetLabel(chosen);
+      const afterMode = state.settings.scanAfterSelect || 'gesture-resume';
+      chosen.click();
+      if (afterMode !== 'continue') {
+        scanState.paused = true;
+        scanState.waitingGestureResume = false;
+        scanState.lastSelectedLabel = label;
+        syncAutoScanState();
+      }
+      return;
+    }
+
+    // Categorías, barra rápida o pestañas
+    chosen.click();
+  }
+}
+
+async function startPointerCamera() {
+  const modeKey = 'pointer';
+  if (
+    (scanState.pointerCtrl && scanState.activeCameraModeKey === modeKey) ||
+    scanState.pendingCameraModeKey === modeKey
+  ) {
+    return;
+  }
+
+  if (scanState.gestureCtrl) {
+    scanState.gestureCtrl.stop();
+    scanState.gestureCtrl = null;
+  }
+  if (scanState.pointerCtrl) {
+    scanState.pointerCtrl.stop();
+    scanState.pointerCtrl = null;
+  }
+  scanState.activeCameraModeKey = '';
+
+  const mySeq = ++scanState.seq;
+  scanState.pendingCameraModeKey = modeKey;
+  scanState.pointerCalibrated = false;
+
+  try {
+    const { createGazePointerController } = await import('./gazeControl.js');
+    if (mySeq !== scanState.seq || !shouldRunScanCamera() || getHandsFreeMode() !== 'pointer') {
+      if (scanState.pendingCameraModeKey === modeKey) scanState.pendingCameraModeKey = '';
+      return;
+    }
+
+    scanState.pendingCameraModeKey = '';
+    scanState.activeCameraModeKey = modeKey;
+
+    scanState.pointerCtrl = createGazePointerController({
+      videoEl: dom.commScanVideo,
+      onStatus: (msg) => {
+        if (mySeq === scanState.seq && dom.commScanStatus) {
+          dom.commScanStatus.textContent = msg;
+        }
+      },
+      onCalibrated: () => {
+        if (mySeq !== scanState.seq) return;
+        scanState.pointerCalibrated = true;
+        if (dom.commScanStatus) {
+          dom.commScanStatus.textContent = scanState.paused
+            ? '⏸️ En pausa · Mirá ▶ Reanudar para volver a activar'
+            : '🎯 Puntero listo · Mirá una tarjeta (bordes para desplazar)';
+        }
+      },
+      onPoint: (pt) => {
+        if (mySeq === scanState.seq) {
+          handleGazePointerPoint(pt);
+        }
+      },
+      onFaceLost: () => {
+        if (mySeq !== scanState.seq) return;
+        clearPointerTarget();
+        if (dom.commGazePointer) dom.commGazePointer.hidden = true;
+      },
+      onError: (msg) => {
+        if (mySeq !== scanState.seq) return;
+        scanState.pointerCtrl = null;
+        scanState.activeCameraModeKey = '';
+        scanState.pendingCameraModeKey = '';
+        scanState.pointerCalibrated = false;
+        clearPointerTarget();
+        if (dom.commGazePointer) dom.commGazePointer.hidden = true;
+        if (dom.commScanStatus) dom.commScanStatus.textContent = msg;
+      }
+    });
+  } catch {
+    if (mySeq !== scanState.seq) return;
+    scanState.pendingCameraModeKey = '';
+    if (dom.commScanStatus) {
+      dom.commScanStatus.textContent = 'No se pudo cargar el puntero ocular en este navegador.';
+    }
+  }
+}
+
 async function startScanGestureCamera() {
   const gesture = state.settings.scanGesture || 'mouth';
   const baseHoldMs = Math.max(250, Math.min(1500, Number(state.settings.scanHoldMs) || 500));
   const isResumeWait = Boolean(scanState.waitingGestureResume);
-  const modeKey = `${gesture}:${baseHoldMs}:${isResumeWait ? 'resume' : 'select'}`;
+  const modeKey = `scan:${gesture}:${baseHoldMs}:${isResumeWait ? 'resume' : 'select'}`;
 
   if (
     (scanState.gestureCtrl && scanState.activeCameraModeKey === modeKey) ||
@@ -4523,6 +4842,10 @@ async function startScanGestureCamera() {
     return;
   }
 
+  if (scanState.pointerCtrl) {
+    scanState.pointerCtrl.stop();
+    scanState.pointerCtrl = null;
+  }
   if (scanState.gestureCtrl) {
     scanState.gestureCtrl.stop();
     scanState.gestureCtrl = null;
@@ -4534,7 +4857,7 @@ async function startScanGestureCamera() {
 
   try {
     const { createGestureTriggerController } = await import('./gazeControl.js');
-    if (mySeq !== scanState.seq || !shouldRunScanCamera()) {
+    if (mySeq !== scanState.seq || !shouldRunScanCamera() || getHandsFreeMode() !== 'scan') {
       if (scanState.pendingCameraModeKey === modeKey) scanState.pendingCameraModeKey = '';
       return;
     }
@@ -4620,6 +4943,11 @@ function bindScanModalObserversOnce() {
     triggerCurrentScannedCard();
   });
 
+  dom.btnCommScanRecal?.addEventListener('click', () => {
+    scanState.pointerCalibrated = false;
+    scanState.pointerCtrl?.recalibrate();
+  });
+
   dom.btnCommScanToggle?.addEventListener('click', () => {
     if (scanState.paused || scanState.waitingGestureResume) {
       resumeAutoScan();
@@ -4662,19 +4990,27 @@ function syncAutoScanState() {
   bindScanModalObserversOnce();
 
   const showBar = canShowScanBar();
+  const mode = getHandsFreeMode();
+  const isPointer = mode === 'pointer';
   const isPausedLike = scanState.paused || scanState.waitingGestureResume;
 
   if (dom.commScanBar) {
     dom.commScanBar.hidden = !showBar;
     dom.commScanBar.classList.toggle('is-paused', showBar && isPausedLike);
   }
+  if (dom.btnCommScanToggleLabel) {
+    dom.btnCommScanToggleLabel.textContent = isPausedLike ? '▶ Reanudar' : '⏸ Pausar';
+  }
   if (dom.btnCommScanToggle) {
-    dom.btnCommScanToggle.textContent = isPausedLike ? '▶ Reanudar' : '⏸ Pausar';
     dom.btnCommScanToggle.classList.toggle('btn--emerald', isPausedLike);
     dom.btnCommScanToggle.classList.toggle('btn--ghost', !isPausedLike);
   }
   if (dom.btnCommScanSelect) {
+    dom.btnCommScanSelect.hidden = isPointer;
     dom.btnCommScanSelect.disabled = isPausedLike;
+  }
+  if (dom.btnCommScanRecal) {
+    dom.btnCommScanRecal.hidden = !isPointer;
   }
 
   if (!shouldRunScanCamera()) {
@@ -4686,6 +5022,25 @@ function syncAutoScanState() {
     }
     return;
   }
+
+  if (isPointer) {
+    stopScanIntervalOnly();
+    clearScanHighlight();
+    if (dom.commGazePointer) {
+      dom.commGazePointer.classList.toggle('is-paused', scanState.paused);
+    }
+    if (scanState.pointerCalibrated && dom.commScanStatus && scanState.paused) {
+      dom.commScanStatus.textContent = scanState.lastSelectedLabel
+        ? `✓ Elegido: "${scanState.lastSelectedLabel}" · Mirá ▶ Reanudar para seguir`
+        : '⏸️ En pausa · Mirá ▶ Reanudar para volver a activar';
+    }
+    startPointerCamera();
+    return;
+  }
+
+  // Modo Barrido automático + Gesto
+  if (dom.commGazePointer) dom.commGazePointer.hidden = true;
+  clearPointerTarget();
 
   if (scanState.waitingGestureResume) {
     stopScanIntervalOnly();
@@ -6266,6 +6621,25 @@ function bindFamilyMode() {
     await saveBoardPreference({ showQuickBar });
   });
 
+  dom.settingCategoryBar?.addEventListener('change', async () => {
+    const showCategoryBar = dom.settingCategoryBar.checked;
+    state.settings = saveSettings({ showCategoryBar });
+    if (!showCategoryBar && state.activeCategory !== 'all') {
+      state.activeCategory = 'all';
+      renderCategories();
+      renderCardsGrid();
+    }
+    applySettingsToUI();
+    await saveBoardPreference({ showCategoryBar });
+  });
+
+  dom.settingCommBottomNav?.addEventListener('change', async () => {
+    const showCommBottomNav = dom.settingCommBottomNav.checked;
+    state.settings = saveSettings({ showCommBottomNav });
+    applySettingsToUI();
+    await saveBoardPreference({ showCommBottomNav });
+  });
+
   dom.settingCommTheme?.addEventListener('change', async () => {
     const communicatorTheme = dom.settingCommTheme.value === 'light' ? 'light' : 'dark';
     state.settings = saveSettings({ communicatorTheme });
@@ -7217,6 +7591,23 @@ function bindFamilyMode() {
     await saveBoardPreference({ enableAutoScan: enabled });
   });
 
+  dom.settingHandsFreeMode?.addEventListener('change', async () => {
+    const mode = dom.settingHandsFreeMode.value === 'scan' ? 'scan' : 'pointer';
+    scanState.paused = false;
+    scanState.waitingGestureResume = false;
+    scanState.lastSelectedLabel = '';
+    state.settings = saveSettings({ handsFreeMode: mode });
+    applySettingsToUI();
+    await saveBoardPreference({ handsFreeMode: mode });
+  });
+
+  dom.settingPointerDwell?.addEventListener('change', async () => {
+    const ms = Math.max(500, Math.min(2500, Number(dom.settingPointerDwell.value) || 1000));
+    state.settings = saveSettings({ pointerDwellMs: ms });
+    applySettingsToUI();
+    await saveBoardPreference({ pointerDwellMs: ms });
+  });
+
   dom.settingScanGesture?.addEventListener('change', async () => {
     const gesture = dom.settingScanGesture.value || 'mouth';
     state.settings = saveSettings({ scanGesture: gesture });
@@ -7264,6 +7655,9 @@ function bindFamilyMode() {
         el.classList.toggle('is-active', active);
         el.hidden = !active;
       });
+    }
+    if (dom.commVoiceToolbar) {
+      dom.commVoiceToolbar.hidden = false;
     }
     state.settings = saveSettings({ enableAutoScan: true, role: 'communicator', lastRole: 'communicator' });
     applySettingsToUI();
@@ -8151,6 +8545,48 @@ function applySettingsToUI() {
   if (dom.quickBar) {
     dom.quickBar.classList.toggle('quick-bar--compact', !showQuickBar);
   }
+  if (dom.commVoiceToolbar) {
+    dom.commVoiceToolbar.hidden = state.commTab !== 'voice';
+  }
+
+  const showCategoryBar = state.settings.showCategoryBar !== false;
+  if (dom.settingCategoryBar) {
+    dom.settingCategoryBar.checked = showCategoryBar;
+  }
+  if (dom.categoryFilters) {
+    dom.categoryFilters.hidden = !showCategoryBar;
+  }
+  if (!showCategoryBar && state.activeCategory !== 'all') {
+    state.activeCategory = 'all';
+    renderCardsGrid();
+  }
+
+  const showCommBottomNav = state.settings.showCommBottomNav !== false;
+  if (dom.settingCommBottomNav) {
+    dom.settingCommBottomNav.checked = showCommBottomNav;
+  }
+  if (dom.commBottomNav) {
+    dom.commBottomNav.hidden = !showCommBottomNav;
+  }
+  if (dom.commShell) {
+    dom.commShell.classList.toggle('is-no-bottom-nav', !showCommBottomNav);
+  }
+  if (!showCommBottomNav && state.commTab !== 'voice') {
+    state.commTab = 'voice';
+    dom.commNavBtns?.forEach((b) => {
+      const active = b.dataset.commTab === 'voice';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    if (dom.commViews) {
+      Object.entries(dom.commViews).forEach(([key, el]) => {
+        if (!el) return;
+        el.classList.toggle('is-active', key === 'voice');
+        el.hidden = key !== 'voice';
+      });
+    }
+    if (dom.commVoiceToolbar) dom.commVoiceToolbar.hidden = false;
+  }
 
   const commTheme =
     state.settings.communicatorTheme === 'light' || state.settings.communicatorTheme === 'dark'
@@ -8483,6 +8919,23 @@ function applySettingsToUI() {
   }
   if (dom.settingEnableAutoScan) {
     dom.settingEnableAutoScan.checked = Boolean(state.settings.enableAutoScan);
+  }
+  const handsFreeMode = getHandsFreeMode();
+  if (dom.settingHandsFreeMode) {
+    dom.settingHandsFreeMode.value = handsFreeMode;
+  }
+  if (dom.pointerDwellRow) {
+    dom.pointerDwellRow.hidden = handsFreeMode !== 'pointer';
+  }
+  if (dom.scanModeRows) {
+    dom.scanModeRows.hidden = handsFreeMode !== 'scan';
+  }
+  if (dom.settingPointerDwell) {
+    const dwellMs = Math.max(500, Math.min(2500, Number(state.settings.pointerDwellMs) || 1000));
+    const validDwell = Array.from(dom.settingPointerDwell.options).map((o) => Number(o.value));
+    dom.settingPointerDwell.value = validDwell.includes(dwellMs)
+      ? String(dwellMs)
+      : String(validDwell.reduce((a, b) => (Math.abs(b - dwellMs) < Math.abs(a - dwellMs) ? b : a)));
   }
   if (dom.settingScanGesture) {
     dom.settingScanGesture.value = state.settings.scanGesture || 'mouth';
