@@ -89,8 +89,9 @@ export const DEFAULT_SETTINGS = {
   enableGazeAnswer: false, // Responder SÍ/NO o 2 opciones con la mirada (opcional)
   gazeDwellMs: 1200, // Tiempo de confirmación con la mirada (ms)
   enableAutoScan: false, // Barrido automático de tarjetas + gesto facial (opcional)
-  scanIntervalMs: 1800, // Velocidad de avance entre tarjetas (ms)
+  scanIntervalMs: 3000, // Velocidad de avance entre tarjetas (ms)
   scanGesture: 'mouth', // 'mouth' | 'blink' | 'brows'
+  scanAfterSelect: 'pause', // 'pause' | 'gesture-resume' | 'continue'
   firstThenActive: false,
   firstThenFirst: '',
   firstThenThen: '',

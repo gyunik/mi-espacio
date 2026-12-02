@@ -1786,15 +1786,22 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
    Barrido Automático + Gesto Facial (#comm-scan-bar & .aac-card.is-scan-active)
    ========================================================================== */
 #communicator-shell .comm-scan-bar {
+  max-width: 1180px;
+  width: 100%;
+  margin: 8px auto 0;
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-  border-radius: 16px;
-  background: rgba(14, 165, 233, 0.14);
-  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+}
+
+#communicator-shell .comm-scan-bar.is-paused {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(148, 163, 184, 0.45);
 }
 
 #communicator-shell .comm-scan-bar__info {
@@ -1802,11 +1809,19 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
   min-width: 170px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+}
+
+#communicator-shell .comm-scan-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 #communicator-shell .comm-scan-bar__status {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
+  line-height: 1.25;
   color: #e0f2fe;
 }
 
@@ -1826,6 +1841,11 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
   transition: width 60ms linear;
 }
 
+#communicator-shell .aac-card {
+  scroll-margin-top: 170px;
+  scroll-margin-bottom: 100px;
+}
+
 #communicator-shell .aac-card.is-scan-active {
   border: 3px solid #38bdf8 !important;
   box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.34), var(--comm-shadow-card-hover) !important;
@@ -1834,11 +1854,20 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
 
 #communicator-shell[data-theme='light'] .comm-scan-bar {
   background: #e0f2fe;
-  border-color: #7dd3fc;
+  border-color: #38bdf8;
+}
+
+#communicator-shell[data-theme='light'] .comm-scan-bar.is-paused {
+  background: #f1f5f9;
+  border-color: #94a3b8;
 }
 
 #communicator-shell[data-theme='light'] .comm-scan-bar__status {
   color: #0c4a6e;
+}
+
+#communicator-shell[data-theme='light'] .comm-scan-bar.is-paused .comm-scan-bar__status {
+  color: #1e293b;
 }
 
 #communicator-shell[data-theme='light'] .comm-scan-bar .btn--ghost {

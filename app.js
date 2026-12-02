@@ -687,6 +687,7 @@ function cacheDom() {
   dom.settingEnableAutoScan = document.getElementById('setting-enable-auto-scan');
   dom.settingScanGesture = document.getElementById('setting-scan-gesture');
   dom.settingScanInterval = document.getElementById('setting-scan-interval');
+  dom.settingScanAfterSelect = document.getElementById('setting-scan-after-select');
   dom.btnTestAutoScan = document.getElementById('btn-test-auto-scan');
   dom.commPinModal = document.getElementById('comm-pin-modal');
   dom.commPinInput = document.getElementById('comm-pin-input');
@@ -1129,10 +1130,17 @@ function startBoardSubscription() {
         updates.enableAutoScan = remoteSettings.enableAutoScan;
       }
       if (typeof remoteSettings.scanIntervalMs === 'number' && !Number.isNaN(remoteSettings.scanIntervalMs)) {
-        updates.scanIntervalMs = Math.max(800, Math.min(4000, remoteSettings.scanIntervalMs));
+        updates.scanIntervalMs = Math.max(1000, Math.min(8000, remoteSettings.scanIntervalMs));
       }
       if (remoteSettings.scanGesture === 'mouth' || remoteSettings.scanGesture === 'blink' || remoteSettings.scanGesture === 'brows') {
         updates.scanGesture = remoteSettings.scanGesture;
+      }
+      if (
+        remoteSettings.scanAfterSelect === 'pause' ||
+        remoteSettings.scanAfterSelect === 'gesture-resume' ||
+        remoteSettings.scanAfterSelect === 'continue'
+      ) {
+        updates.scanAfterSelect = remoteSettings.scanAfterSelect;
       }
       if (typeof remoteSettings.firstThenActive === 'boolean') {
         updates.firstThenActive = remoteSettings.firstThenActive;
@@ -4337,8 +4345,12 @@ const scanState = {
   cooldownTimer: null,
   index: 0,
   paused: false,
+  waitingGestureResume: false,
+  lastSelectedLabel: '',
+  gestureHolding: false,
   gestureCtrl: null,
-  activeGestureKey: '',
+  activeCameraModeKey: '',
+  pendingCameraModeKey: '',
   seq: 0,
   observerBound: false
 };
@@ -4356,17 +4368,13 @@ function clearScanHighlight() {
   });
 }
 
-function refreshScanHighlight() {
-  clearScanHighlight();
-  if (!shouldAutoScanRun()) return;
-  const cards = getScannableCards();
-  if (cards.length === 0) return;
-  if (scanState.index >= cards.length) scanState.index = 0;
-  const current = cards[scanState.index];
-  if (current) {
-    current.classList.add('is-scan-active');
-    current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }
+function canShowScanBar() {
+  return Boolean(
+    state.settings.enableAutoScan &&
+      state.settings.role === 'communicator' &&
+      state.commTab === 'voice' &&
+      !state.organizeMode
+  );
 }
 
 function isAnyModalOpen() {
@@ -4383,19 +4391,28 @@ function isAnyModalOpen() {
   return modalEls.some((el) => el && !el.hidden);
 }
 
-function shouldAutoScanRun() {
-  return Boolean(
-    state.settings.enableAutoScan &&
-      state.settings.role === 'communicator' &&
-      state.commTab === 'voice' &&
-      !state.organizeMode &&
-      !scanState.paused &&
-      !isAnyModalOpen()
-  );
+function shouldRunScanCamera() {
+  return Boolean(canShowScanBar() && !scanState.paused && !isAnyModalOpen());
 }
 
-function stopScanTimersAndCamera() {
-  scanState.seq += 1;
+function shouldScanAdvanceCards() {
+  return Boolean(shouldRunScanCamera() && !scanState.waitingGestureResume);
+}
+
+function refreshScanHighlight() {
+  clearScanHighlight();
+  if (!shouldRunScanCamera()) return;
+  const cards = getScannableCards();
+  if (cards.length === 0) return;
+  if (scanState.index >= cards.length) scanState.index = 0;
+  const current = cards[scanState.index];
+  if (current) {
+    current.classList.add('is-scan-active');
+    current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+function stopScanIntervalOnly() {
   if (scanState.timer) {
     clearInterval(scanState.timer);
     scanState.timer = null;
@@ -4404,46 +4421,84 @@ function stopScanTimersAndCamera() {
     clearTimeout(scanState.cooldownTimer);
     scanState.cooldownTimer = null;
   }
+}
+
+function stopScanTimersAndCamera() {
+  scanState.seq += 1;
+  stopScanIntervalOnly();
+  scanState.gestureHolding = false;
   if (scanState.gestureCtrl) {
     scanState.gestureCtrl.stop();
     scanState.gestureCtrl = null;
   }
-  scanState.activeGestureKey = '';
+  scanState.activeCameraModeKey = '';
+  scanState.pendingCameraModeKey = '';
   if (dom.commScanGestureFill) dom.commScanGestureFill.style.width = '0%';
   clearScanHighlight();
 }
 
+function resumeAutoScan() {
+  scanState.paused = false;
+  scanState.waitingGestureResume = false;
+  scanState.lastSelectedLabel = '';
+  syncAutoScanState();
+}
+
 function triggerCurrentScannedCard() {
-  if (!shouldAutoScanRun()) return;
+  if (!shouldScanAdvanceCards()) return;
   const cards = getScannableCards();
   if (cards.length === 0) return;
   const target = cards[scanState.index % cards.length];
   if (!target) return;
 
-  // Breve pausa al activar para no saltar durante la locución
-  if (scanState.timer) {
-    clearInterval(scanState.timer);
-    scanState.timer = null;
+  const label =
+    target.querySelector('.aac-card__text')?.textContent?.trim() ||
+    target.getAttribute('aria-label') ||
+    'Tarjeta';
+  const afterMode = state.settings.scanAfterSelect || 'pause';
+
+  stopScanIntervalOnly();
+  scanState.gestureHolding = false;
+  scanState.lastSelectedLabel = label;
+
+  if (afterMode === 'pause') {
+    scanState.paused = true;
+    scanState.waitingGestureResume = false;
+    target.click();
+    syncAutoScanState();
+    return;
   }
+
+  if (afterMode === 'gesture-resume') {
+    scanState.paused = false;
+    scanState.waitingGestureResume = true;
+    target.click();
+    syncAutoScanState();
+    return;
+  }
+
+  // Modo continuo ('continue'): breve pausa tras elegir y sigue barriendo
   target.click();
-  if (scanState.cooldownTimer) clearTimeout(scanState.cooldownTimer);
   scanState.cooldownTimer = setTimeout(() => {
     scanState.cooldownTimer = null;
-    if (shouldAutoScanRun() && !scanState.timer) {
+    if (shouldScanAdvanceCards() && !scanState.timer) {
       startScanInterval();
     }
-  }, 1500);
+  }, 1600);
 }
 
 function startScanInterval() {
-  if (scanState.timer) {
-    clearInterval(scanState.timer);
-    scanState.timer = null;
+  if (!shouldScanAdvanceCards()) {
+    stopScanIntervalOnly();
+    return;
   }
-  const intervalMs = Math.max(800, Math.min(4000, Number(state.settings.scanIntervalMs) || 1800));
+  const intervalMs = Math.max(1000, Math.min(8000, Number(state.settings.scanIntervalMs) || 3000));
   refreshScanHighlight();
+  if (scanState.timer) return;
   scanState.timer = setInterval(() => {
-    if (!shouldAutoScanRun()) return;
+    if (!shouldScanAdvanceCards()) return;
+    // Si la persona ya empezó a abrir la boca/gesto, no saltar de tarjeta a mitad del gesto
+    if (scanState.gestureHolding) return;
     const cards = getScannableCards();
     if (cards.length === 0) return;
     scanState.index = (scanState.index + 1) % cards.length;
@@ -4453,45 +4508,79 @@ function startScanInterval() {
 
 async function startScanGestureCamera() {
   const gesture = state.settings.scanGesture || 'mouth';
-  if (scanState.gestureCtrl && scanState.activeGestureKey === gesture) return;
+  const isResumeWait = Boolean(scanState.waitingGestureResume);
+  const modeKey = `${gesture}:${isResumeWait ? 'resume' : 'select'}`;
+
+  if (
+    (scanState.gestureCtrl && scanState.activeCameraModeKey === modeKey) ||
+    scanState.pendingCameraModeKey === modeKey
+  ) {
+    return;
+  }
+
   if (scanState.gestureCtrl) {
     scanState.gestureCtrl.stop();
     scanState.gestureCtrl = null;
   }
+  scanState.activeCameraModeKey = '';
+
   const mySeq = ++scanState.seq;
-  scanState.activeGestureKey = gesture;
+  scanState.pendingCameraModeKey = modeKey;
 
   try {
     const { createGestureTriggerController } = await import('./gazeControl.js');
-    if (mySeq !== scanState.seq || !shouldAutoScanRun()) return;
+    if (mySeq !== scanState.seq || !shouldRunScanCamera()) {
+      if (scanState.pendingCameraModeKey === modeKey) scanState.pendingCameraModeKey = '';
+      return;
+    }
+
+    scanState.pendingCameraModeKey = '';
+    scanState.activeCameraModeKey = modeKey;
+
+    const resumeLabels = {
+      mouth: '✓ Elegido · Abrí la boca (~0.7s) para reanudar',
+      blink: '✓ Elegido · Cerrá los ojos (~0.8s) para reanudar',
+      brows: '✓ Elegido · Levantá las cejas (~0.7s) para reanudar'
+    };
 
     scanState.gestureCtrl = createGestureTriggerController({
       videoEl: dom.commScanVideo,
       gesture,
+      holdMs: isResumeWait ? 650 : undefined,
+      idleLabel: isResumeWait ? resumeLabels[gesture] || resumeLabels.mouth : undefined,
+      detectingLabel: isResumeWait ? '🔄 Manteniendo gesto para reanudar...' : undefined,
       onStatus: (msg) => {
         if (mySeq === scanState.seq && dom.commScanStatus) {
           dom.commScanStatus.textContent = msg;
         }
       },
       onProgress: (pct) => {
+        const cleanPct = Math.max(0, Math.min(100, Number(pct) || 0));
+        scanState.gestureHolding = !isResumeWait && cleanPct > 0;
         if (mySeq === scanState.seq && dom.commScanGestureFill) {
-          dom.commScanGestureFill.style.width = `${Math.max(0, Math.min(100, Number(pct) || 0))}%`;
+          dom.commScanGestureFill.style.width = `${cleanPct}%`;
         }
       },
       onTrigger: () => {
-        if (mySeq === scanState.seq) {
+        if (mySeq !== scanState.seq) return;
+        if (scanState.waitingGestureResume) {
+          resumeAutoScan();
+        } else {
           triggerCurrentScannedCard();
         }
       },
       onError: (msg) => {
         if (mySeq !== scanState.seq) return;
         scanState.gestureCtrl = null;
-        scanState.activeGestureKey = '';
+        scanState.activeCameraModeKey = '';
+        scanState.pendingCameraModeKey = '';
+        scanState.gestureHolding = false;
         if (dom.commScanStatus) dom.commScanStatus.textContent = msg;
       }
     });
   } catch {
     if (mySeq !== scanState.seq) return;
+    scanState.pendingCameraModeKey = '';
     if (dom.commScanStatus) {
       dom.commScanStatus.textContent = 'Usá el botón "Elegir" o la tecla Espacio para seleccionar';
     }
@@ -4525,49 +4614,78 @@ function bindScanModalObserversOnce() {
   });
 
   dom.btnCommScanToggle?.addEventListener('click', () => {
-    scanState.paused = !scanState.paused;
-    syncAutoScanState();
+    if (scanState.paused || scanState.waitingGestureResume) {
+      resumeAutoScan();
+    } else {
+      scanState.paused = true;
+      scanState.lastSelectedLabel = '';
+      syncAutoScanState();
+    }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' && e.key !== ' ') return;
-    if (!shouldAutoScanRun()) return;
+    if (!canShowScanBar() || isAnyModalOpen()) return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
-    e.preventDefault();
-    triggerCurrentScannedCard();
+
+    if (e.code === 'Space' || e.key === ' ') {
+      e.preventDefault();
+      if (scanState.paused || scanState.waitingGestureResume) {
+        resumeAutoScan();
+      } else if (shouldScanAdvanceCards()) {
+        triggerCurrentScannedCard();
+      }
+      return;
+    }
+
+    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (scanState.paused || scanState.waitingGestureResume) {
+        resumeAutoScan();
+      } else {
+        scanState.paused = true;
+        scanState.lastSelectedLabel = '';
+        syncAutoScanState();
+      }
+    }
   });
 }
 
 function syncAutoScanState() {
   bindScanModalObserversOnce();
 
-  const showBar = Boolean(
-    state.settings.enableAutoScan &&
-      state.settings.role === 'communicator' &&
-      state.commTab === 'voice' &&
-      !state.organizeMode
-  );
+  const showBar = canShowScanBar();
+  const isPausedLike = scanState.paused || scanState.waitingGestureResume;
 
   if (dom.commScanBar) {
     dom.commScanBar.hidden = !showBar;
+    dom.commScanBar.classList.toggle('is-paused', showBar && isPausedLike);
   }
   if (dom.btnCommScanToggle) {
-    dom.btnCommScanToggle.textContent = scanState.paused ? 'Reanudar' : 'Pausar';
+    dom.btnCommScanToggle.textContent = isPausedLike ? '▶ Reanudar' : '⏸ Pausar';
+    dom.btnCommScanToggle.classList.toggle('btn--emerald', isPausedLike);
+    dom.btnCommScanToggle.classList.toggle('btn--ghost', !isPausedLike);
   }
   if (dom.btnCommScanSelect) {
-    dom.btnCommScanSelect.disabled = scanState.paused;
+    dom.btnCommScanSelect.disabled = isPausedLike;
   }
 
-  if (!shouldAutoScanRun()) {
+  if (!shouldRunScanCamera()) {
     stopScanTimersAndCamera();
     if (showBar && scanState.paused && dom.commScanStatus) {
-      dom.commScanStatus.textContent = '⏸️ Barrido en pausa';
+      dom.commScanStatus.textContent = scanState.lastSelectedLabel
+        ? `✓ Elegido: "${scanState.lastSelectedLabel}" · Tocá ▶ Reanudar o Espacio`
+        : '⏸️ Barrido en pausa · Tocá ▶ Reanudar o Espacio';
     }
     return;
   }
 
-  startScanInterval();
+  if (scanState.waitingGestureResume) {
+    stopScanIntervalOnly();
+    refreshScanHighlight();
+  } else {
+    startScanInterval();
+  }
   startScanGestureCamera();
 }
 
@@ -7084,6 +7202,8 @@ function bindFamilyMode() {
   dom.settingEnableAutoScan?.addEventListener('change', async () => {
     const enabled = dom.settingEnableAutoScan.checked;
     scanState.paused = false;
+    scanState.waitingGestureResume = false;
+    scanState.lastSelectedLabel = '';
     scanState.index = 0;
     state.settings = saveSettings({ enableAutoScan: enabled });
     applySettingsToUI();
@@ -7098,15 +7218,39 @@ function bindFamilyMode() {
   });
 
   dom.settingScanInterval?.addEventListener('change', async () => {
-    const ms = Math.max(800, Math.min(4000, Number(dom.settingScanInterval.value) || 1800));
+    const ms = Math.max(1000, Math.min(8000, Number(dom.settingScanInterval.value) || 3000));
     state.settings = saveSettings({ scanIntervalMs: ms });
     applySettingsToUI();
     await saveBoardPreference({ scanIntervalMs: ms });
   });
 
+  dom.settingScanAfterSelect?.addEventListener('change', async () => {
+    const mode = dom.settingScanAfterSelect.value || 'pause';
+    scanState.waitingGestureResume = false;
+    state.settings = saveSettings({ scanAfterSelect: mode });
+    applySettingsToUI();
+    await saveBoardPreference({ scanAfterSelect: mode });
+  });
+
   dom.btnTestAutoScan?.addEventListener('click', () => {
     scanState.paused = false;
+    scanState.waitingGestureResume = false;
+    scanState.lastSelectedLabel = '';
     scanState.index = 0;
+    state.commTab = 'voice';
+    dom.commNavBtns?.forEach((b) => {
+      const active = b.dataset.commTab === 'voice';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    if (dom.commViews) {
+      Object.entries(dom.commViews).forEach(([key, el]) => {
+        if (!el) return;
+        const active = key === 'voice';
+        el.classList.toggle('is-active', active);
+        el.hidden = !active;
+      });
+    }
     state.settings = saveSettings({ enableAutoScan: true, role: 'communicator', lastRole: 'communicator' });
     applySettingsToUI();
     applyRoleScreen('communicator');
@@ -8330,7 +8474,20 @@ function applySettingsToUI() {
     dom.settingScanGesture.value = state.settings.scanGesture || 'mouth';
   }
   if (dom.settingScanInterval) {
-    dom.settingScanInterval.value = String(Number(state.settings.scanIntervalMs) || 1800);
+    const currentMs = Math.max(1000, Math.min(8000, Number(state.settings.scanIntervalMs) || 3000));
+    // Si quedó un valor previo fuera de las opciones actuales (ej. 1800 o 1200), elegir el preset más cercano
+    const validOptions = Array.from(dom.settingScanInterval.options).map((o) => Number(o.value));
+    if (validOptions.includes(currentMs)) {
+      dom.settingScanInterval.value = String(currentMs);
+    } else if (validOptions.length > 0) {
+      const nearest = validOptions.reduce((a, b) =>
+        Math.abs(b - currentMs) < Math.abs(a - currentMs) ? b : a
+      );
+      dom.settingScanInterval.value = String(nearest);
+    }
+  }
+  if (dom.settingScanAfterSelect) {
+    dom.settingScanAfterSelect.value = state.settings.scanAfterSelect || 'pause';
   }
   syncAutoScanState();
 
