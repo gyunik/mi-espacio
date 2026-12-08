@@ -574,6 +574,9 @@ export function listenSingleCommand({
 
       if (finalPiece && !deliveredResult) {
         deliveredResult = true;
+        try {
+          rec?.stop();
+        } catch {}
         onResult?.(finalPiece);
       }
     };
@@ -651,6 +654,18 @@ export function startWakeWordListener({
   let paused = false;
   let rec = null;
   let restartTimer = null;
+  let pauseResolvers = [];
+
+  const resolvePauseWaiters = () => {
+    if (pauseResolvers.length === 0) return;
+    const waiters = pauseResolvers;
+    pauseResolvers = [];
+    waiters.forEach((fn) => {
+      try {
+        fn();
+      } catch {}
+    });
+  };
 
   const clearRestart = () => {
     if (restartTimer) {
@@ -699,13 +714,19 @@ export function startWakeWordListener({
         if (err === 'not-allowed' || err === 'service-not-allowed') {
           stopped = true;
           clearRestart();
+          resolvePauseWaiters();
           onStateChange?.('denied');
           onFatalError?.(err);
+          return;
+        }
+        if ((err === 'audio-capture' || err === 'network') && !paused && !stopped) {
+          scheduleRestart(1200);
         }
       };
 
       instance.onend = () => {
         if (rec === instance) rec = null;
+        resolvePauseWaiters();
         if (stopped) {
           onStateChange?.('stopped');
           return;
@@ -720,6 +741,7 @@ export function startWakeWordListener({
       instance.start();
     } catch {
       rec = null;
+      resolvePauseWaiters();
       scheduleRestart(900);
     }
   };
@@ -730,12 +752,27 @@ export function startWakeWordListener({
     pause: () => {
       paused = true;
       clearRestart();
-      if (rec) {
+      onStateChange?.('paused');
+      if (!rec) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        pauseResolvers.push(done);
         try {
           rec.stop();
-        } catch {}
-      }
-      onStateChange?.('paused');
+        } catch {
+          rec = null;
+          done();
+          return;
+        }
+        setTimeout(done, 700);
+      });
     },
     resume: () => {
       if (stopped) return;
@@ -746,6 +783,7 @@ export function startWakeWordListener({
       stopped = true;
       paused = true;
       clearRestart();
+      resolvePauseWaiters();
       if (rec) {
         try {
           rec.stop();

@@ -2645,6 +2645,8 @@ function bindPhraseBar() {
   const vaState = {
     listening: false,
     thinking: false,
+    speaking: false,
+    speakToken: 0,
     controller: null,
     lastSpokenReply: '',
     pendingCall: null
@@ -2653,13 +2655,17 @@ function bindPhraseBar() {
   const setVaButtonState = (mode) => {
     if (!dom.btnVaTalk) return;
     dom.btnVaTalk.classList.toggle('is-listening', mode === 'listening');
-    dom.btnVaTalk.classList.toggle('is-thinking', mode === 'thinking');
+    dom.btnVaTalk.classList.toggle('is-thinking', mode === 'thinking' || mode === 'speaking');
     dom.btnVaTalk.setAttribute('aria-pressed', mode === 'listening' ? 'true' : 'false');
 
     if (mode === 'listening') {
       if (dom.vaTalkIcon) dom.vaTalkIcon.textContent = '⏹️';
       if (dom.vaTalkLabel) dom.vaTalkLabel.textContent = 'Escuchando... Hablá ahora';
       if (dom.vaTalkHint) dom.vaTalkHint.textContent = 'Tocá de nuevo para detener si ya terminaste.';
+    } else if (mode === 'speaking') {
+      if (dom.vaTalkIcon) dom.vaTalkIcon.textContent = '🔊';
+      if (dom.vaTalkLabel) dom.vaTalkLabel.textContent = '¿Sí, te escucho?';
+      if (dom.vaTalkHint) dom.vaTalkHint.textContent = 'Esperá el pitido para empezar a hablar.';
     } else if (mode === 'thinking') {
       if (dom.vaTalkIcon) dom.vaTalkIcon.textContent = '⏳';
       if (dom.vaTalkLabel) dom.vaTalkLabel.textContent = 'Pensando...';
@@ -2700,7 +2706,15 @@ function bindPhraseBar() {
     if (dom.vaResponseText) dom.vaResponseText.textContent = clean;
     if (dom.btnVaRepeat) dom.btnVaRepeat.hidden = !clean;
     if (shouldSpeak && clean) {
-      speak(clean, ttsOptions());
+      const token = ++vaState.speakToken;
+      vaState.speaking = true;
+      window.__syncWakeWordListener?.();
+      speak(clean, ttsOptions()).finally(() => {
+        if (vaState.speakToken === token) {
+          vaState.speaking = false;
+          window.__syncWakeWordListener?.();
+        }
+      });
     }
   };
 
@@ -2712,13 +2726,18 @@ function bindPhraseBar() {
       vaState.controller = null;
     }
     vaState.listening = false;
-    if (!vaState.thinking) setVaButtonState('idle');
+    if (!vaState.thinking && !vaState.speaking) setVaButtonState('idle');
   };
 
   const closeVoiceAssistantModal = () => {
     stopVaListening();
+    vaState.speakToken += 1;
+    vaState.speaking = false;
     stopAllAudio();
     hideVaCallConfirm();
+    if (typeof window.__cancelWakeCapture === 'function') {
+      window.__cancelWakeCapture();
+    }
     if (dom.commVoiceAssistantModal) {
       dom.commVoiceAssistantModal.hidden = true;
     }
@@ -2772,6 +2791,8 @@ function bindPhraseBar() {
 
     // 3. Avisar a la familia en tiempo real
     if (intent.type === 'notify_family') {
+      vaState.thinking = true;
+      setVaButtonState('thinking');
       try {
         await sendTeenRequest({
           label: `🎙️ ${intent.message}`,
@@ -2782,6 +2803,9 @@ function bindPhraseBar() {
         setVaReply(`Listo, ya le avisé a tu familia: "${intent.message}".`);
       } catch {
         setVaReply('No pude enviar el aviso en este momento. Verificá la conexión a internet.');
+      } finally {
+        vaState.thinking = false;
+        setVaButtonState('idle');
       }
       return;
     }
@@ -2946,13 +2970,12 @@ function bindPhraseBar() {
     }
   };
 
-  const toggleVaListening = () => {
-    if (vaState.thinking) return;
-    if (vaState.listening) {
-      stopVaListening();
-      return;
-    }
+  const startVaListening = async () => {
+    if (vaState.thinking || vaState.listening) return;
 
+    if (wakeState?.controller) {
+      await wakeState.controller.pause();
+    }
     pauseBackgroundMediaForVoice();
     hideVaCallConfirm();
 
@@ -2991,16 +3014,35 @@ function bindPhraseBar() {
       onEnd: () => {
         vaState.listening = false;
         vaState.controller = null;
-        if (!vaState.thinking) setVaButtonState('idle');
+        if (!vaState.thinking && !vaState.speaking) setVaButtonState('idle');
+        window.__syncWakeWordListener?.();
       }
     });
 
     if (ctrl) {
       vaState.controller = ctrl;
+    } else {
+      window.__syncWakeWordListener?.();
     }
   };
 
-  window.__openVoiceAssistantModal = () => {
+  const toggleVaListening = () => {
+    if (vaState.thinking) return;
+    if (vaState.listening) {
+      stopVaListening();
+      window.__syncWakeWordListener?.();
+      return;
+    }
+    if (vaState.speaking || wakeState?.capturing) {
+      vaState.speakToken += 1;
+      vaState.speaking = false;
+      stopAllAudio();
+      window.__cancelWakeCapture?.();
+    }
+    startVaListening();
+  };
+
+  window.__openVoiceAssistantModal = ({ initialReply } = {}) => {
     pauseBackgroundMediaForVoice();
     hideVaCallConfirm();
     vaState.thinking = false;
@@ -3016,11 +3058,16 @@ function bindPhraseBar() {
         ? `✨ Híbrido con IA (hoy ${usage.count}/${limit})`
         : '⚡ Comandos locales (gratis)';
     }
-    setVaReply('Tocá el botón grande y decime en qué te puedo ayudar.', { shouldSpeak: false });
+    const initialText =
+      typeof initialReply === 'string'
+        ? initialReply
+        : 'Tocá el botón grande y decime en qué te puedo ayudar.';
+    setVaReply(initialText, { shouldSpeak: false });
 
     if (dom.commVoiceAssistantModal) {
       dom.commVoiceAssistantModal.hidden = false;
     }
+    window.__syncWakeWordListener?.();
   };
 
   dom.btnCloseVoiceAssistant?.addEventListener('click', closeVoiceAssistantModal);
@@ -3073,27 +3120,73 @@ function bindPhraseBar() {
     mutedByUser: false,
     lastTriggerAt: 0,
     wakeLock: null,
-    status: 'stopped'
+    status: 'stopped',
+    capturing: false,
+    captureSessionId: 0,
+    debounceTimer: null,
+    audioCtx: null
   };
 
-  const playWakeChime = () => {
+  const getWakeAudioContext = () => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!wakeState.audioCtx || wakeState.audioCtx.state === 'closed') {
+      wakeState.audioCtx = new AudioCtx();
+    }
+    if (wakeState.audioCtx.state === 'suspended') {
+      wakeState.audioCtx.resume().catch(() => {});
+    }
+    return wakeState.audioCtx;
+  };
+
+  const unlockWakeAudio = () => {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(660, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.17);
-      setTimeout(() => ctx.close().catch(() => {}), 260);
+      getWakeAudioContext();
     } catch {}
+  };
+  document.addEventListener('pointerdown', unlockWakeAudio, { passive: true });
+  document.addEventListener('keydown', unlockWakeAudio, { passive: true });
+
+  const playWakeChime = (variant = 'wake') => {
+    try {
+      const ctx = getWakeAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const tones =
+        variant === 'ready'
+          ? [{ freq: 880, start: 0, dur: 0.1, peak: 0.16 }]
+          : [
+              { freq: 523.25, start: 0, dur: 0.14, peak: 0.22 },
+              { freq: 783.99, start: 0.1, dur: 0.2, peak: 0.24 }
+            ];
+
+      tones.forEach(({ freq, start, dur, peak }) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.0001, now + start);
+        gain.gain.exponentialRampToValueAtTime(peak, now + start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      });
+    } catch {}
+  };
+
+  const clearWakeDebounce = () => {
+    if (wakeState.debounceTimer) {
+      clearTimeout(wakeState.debounceTimer);
+      wakeState.debounceTimer = null;
+    }
+  };
+
+  window.__cancelWakeCapture = () => {
+    clearWakeDebounce();
+    wakeState.capturing = false;
+    wakeState.captureSessionId += 1;
   };
 
   const updateWakePillUI = () => {
@@ -3140,6 +3233,9 @@ function bindPhraseBar() {
   };
 
   const stopWakeWord = () => {
+    clearWakeDebounce();
+    wakeState.capturing = false;
+    wakeState.captureSessionId += 1;
     if (wakeState.controller) {
       wakeState.controller.stop();
       wakeState.controller = null;
@@ -3149,7 +3245,90 @@ function bindPhraseBar() {
     updateWakePillUI();
   };
 
+  const executeWakeCommand = async (commandText) => {
+    clearWakeDebounce();
+    wakeState.capturing = true;
+    wakeState.lastTriggerAt = Date.now();
+    const mySession = ++wakeState.captureSessionId;
+
+    await wakeState.controller?.pause();
+    if (wakeState.captureSessionId !== mySession) return;
+
+    playWakeChime('wake');
+
+    const intent = parseLocalVoiceIntent(commandText, state.settings);
+    const opensOwnScreen = intent.type === 'tv_on' || intent.type === 'news' || intent.type === 'radio_on';
+    if (!opensOwnScreen) {
+      window.__openVoiceAssistantModal?.({ initialReply: '' });
+    }
+    try {
+      await handleVoiceAssistantCommand(commandText);
+    } finally {
+      if (wakeState.captureSessionId === mySession) {
+        wakeState.capturing = false;
+        window.__syncWakeWordListener?.();
+      }
+    }
+  };
+
+  const triggerWakePromptAndListen = async () => {
+    clearWakeDebounce();
+    wakeState.capturing = true;
+    wakeState.lastTriggerAt = Date.now();
+    const mySession = ++wakeState.captureSessionId;
+
+    // Esperar a que SpeechRecognition libere el micrófono antes de hablar y escuchar el comando
+    await wakeState.controller?.pause();
+    if (wakeState.captureSessionId !== mySession) return;
+
+    pauseBackgroundMediaForVoice();
+    playWakeChime('wake');
+    window.__openVoiceAssistantModal?.({ initialReply: '¿Sí, te escucho?' });
+    setVaButtonState('speaking');
+
+    vaState.speaking = true;
+    const speakToken = ++vaState.speakToken;
+    try {
+      await speak('¿Sí, te escucho?', ttsOptions());
+    } finally {
+      if (vaState.speakToken === speakToken) {
+        vaState.speaking = false;
+      }
+    }
+
+    if (
+      wakeState.captureSessionId !== mySession ||
+      !wakeState.capturing ||
+      !dom.commVoiceAssistantModal ||
+      dom.commVoiceAssistantModal.hidden ||
+      vaState.listening
+    ) {
+      wakeState.capturing = false;
+      window.__syncWakeWordListener?.();
+      return;
+    }
+
+    playWakeChime('ready');
+    await pauseMs(120);
+
+    if (
+      wakeState.captureSessionId !== mySession ||
+      !wakeState.capturing ||
+      !dom.commVoiceAssistantModal ||
+      dom.commVoiceAssistantModal.hidden
+    ) {
+      wakeState.capturing = false;
+      window.__syncWakeWordListener?.();
+      return;
+    }
+
+    wakeState.capturing = false;
+    await startVaListening();
+  };
+
   const handleWakeTranscript = (text, isFinal) => {
+    if (wakeState.capturing || vaState.listening || vaState.thinking || vaState.speaking) return;
+
     const now = Date.now();
     if (now - wakeState.lastTriggerAt < 1800) return;
 
@@ -3157,39 +3336,34 @@ function bindPhraseBar() {
     const extracted = extractWakeWordCommand(text, wakeName);
     if (!extracted.matched) return;
 
-    // Si tiene un comando detrás, esperar a que sea final o tenga al menos 2 palabras para no cortar la frase
-    if (extracted.command) {
-      if (!isFinal && extracted.command.split(/\s+/).length < 2) return;
-      wakeState.lastTriggerAt = now;
-      playWakeChime();
-      wakeState.controller?.pause();
+    clearWakeDebounce();
 
-      const intent = parseLocalVoiceIntent(extracted.command, state.settings);
-      const opensOwnScreen = intent.type === 'tv_on' || intent.type === 'news' || intent.type === 'radio_on';
-      if (!opensOwnScreen) {
-        window.__openVoiceAssistantModal?.();
-      }
-      handleVoiceAssistantCommand(extracted.command).finally(() => {
-        setTimeout(() => {
-          if (dom.commVoiceAssistantModal?.hidden !== false && (!dom.commNewsTvModal || dom.commNewsTvModal.hidden)) {
-            window.__syncWakeWordListener?.();
+    if (extracted.command) {
+      if (isFinal) {
+        executeWakeCommand(extracted.command);
+      } else {
+        // Esperar a que termine la frase (o ~1.1s de pausa) para no cortar a mitad de oración
+        wakeState.debounceTimer = setTimeout(() => {
+          wakeState.debounceTimer = null;
+          if (!wakeState.capturing && !vaState.listening && !vaState.thinking && !vaState.speaking) {
+            executeWakeCommand(extracted.command);
           }
-        }, 1200);
-      });
+        }, 1100);
+      }
       return;
     }
 
-    // Solo dijo el nombre ("René"): abrir asistente y activar escucha de comando
-    if (!isFinal) return;
-    wakeState.lastTriggerAt = now;
-    playWakeChime();
-    wakeState.controller?.pause();
-    window.__openVoiceAssistantModal?.();
-    setTimeout(() => {
-      if (!vaState.listening && !vaState.thinking) {
-        toggleVaListening();
-      }
-    }, 180);
+    // Solo dijo el nombre ("René"): pitido + "¿Sí, te escucho?" + abrir micrófono
+    if (isFinal) {
+      triggerWakePromptAndListen();
+    } else {
+      wakeState.debounceTimer = setTimeout(() => {
+        wakeState.debounceTimer = null;
+        if (!wakeState.capturing && !vaState.listening && !vaState.thinking && !vaState.speaking) {
+          triggerWakePromptAndListen();
+        }
+      }, 900);
+    }
   };
 
   const syncWakeWordListener = () => {
@@ -3206,9 +3380,11 @@ function bindPhraseBar() {
 
     acquireScreenWakeLock();
 
-    const modalOpen = dom.commVoiceAssistantModal && !dom.commVoiceAssistantModal.hidden;
     const tvOpen = dom.commNewsTvModal && !dom.commNewsTvModal.hidden;
     const mediaPlaying = Boolean(state.radio.isPlaying || state.music.isPlaying);
+    const busyWithVoice = Boolean(
+      wakeState.capturing || vaState.listening || vaState.thinking || vaState.speaking
+    );
 
     if (!wakeState.controller) {
       wakeState.controller = startWakeWordListener({
@@ -3225,7 +3401,7 @@ function bindPhraseBar() {
     }
 
     if (wakeState.controller) {
-      if (modalOpen || tvOpen || mediaPlaying) {
+      if (busyWithVoice || tvOpen || mediaPlaying) {
         wakeState.controller.pause();
       } else {
         wakeState.controller.resume();
@@ -3268,6 +3444,7 @@ function bindPhraseBar() {
             enableDateTimeCard: true,
             enableRadioCard: true,
             enableVoiceAssistant: true,
+            voiceWakeWordEnabled: true,
             enableHealthCall: Boolean(state.settings.healthCallPhone),
             radioName: state.settings.radioUrl
               ? state.settings.radioName

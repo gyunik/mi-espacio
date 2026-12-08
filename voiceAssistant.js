@@ -206,7 +206,7 @@ export function extractWakeWordCommand(rawText, wakeName = 'René') {
   if (!norm || !cleanName) return { matched: false, command: '' };
 
   const variants = cleanName === 'rene'
-    ? ['rene', 'renee', 're ne']
+    ? ['rene', 'renee', 're ne', 'renet', 'rener', 'renes']
     : [cleanName];
 
   for (const variant of variants) {
@@ -214,9 +214,12 @@ export function extractWakeWordCommand(rawText, wakeName = 'René') {
     const regex = new RegExp(`(?:^|\\s)${escaped}(?:\\s+(.*))?$`, 'i');
     const match = norm.match(regex);
     if (match) {
-      const trailing = String(match[1] || '')
+      let trailing = String(match[1] || '')
         .replace(/^(?:por favor|che|oye|decime|me decis|podes|puedes)\s+/i, '')
         .trim();
+      if (/^(?:hola|eh|em|mmm|che|oye|a ver|si)$/i.test(trailing)) {
+        trailing = '';
+      }
       return { matched: true, command: trailing };
     }
   }
