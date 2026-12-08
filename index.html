@@ -356,6 +356,9 @@
         <div id="comm-voice-toolbar" class="voice-toolbar voice-toolbar--header">
           <span id="comm-channel-pill" class="channel-pill">Canal: ------</span>
           <div class="voice-toolbar__actions">
+            <button type="button" id="comm-wake-pill" class="chip-btn comm-wake-pill" aria-pressed="true" hidden>
+              🎙️ Decí "René"
+            </button>
             <button
               type="button"
               id="btn-comm-organize"
@@ -1643,6 +1646,21 @@
                           <span id="voice-assistant-status" class="muted-text" style="font-size: 0.76rem; flex: 1;"></span>
                           <button type="button" id="btn-test-voice-assistant" class="btn btn--accent btn--sm">🎙️ Probar</button>
                         </div>
+
+                        <div class="stitch-geo-row" style="margin-top: 10px; align-items: center; justify-content: space-between;">
+                          <label for="setting-voice-wake-word" style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; flex: 1;">
+                            <input id="setting-voice-wake-word" class="stitch-switch" type="checkbox" />
+                            <span>
+                              <strong class="stitch-geo-row__title">🎙️ Activar sin tocar la pantalla (diciendo “René”)</strong>
+                              <span class="muted-text" style="font-size: 0.74rem; display: block;">Escucha continua con la app abierta en pantalla (ej: “René, poner la TV”, “René, cómo está el tiempo”).</span>
+                            </span>
+                          </label>
+                        </div>
+
+                        <div id="voice-wake-name-row" class="pin-row" style="margin-top: 8px;" hidden>
+                          <label for="setting-voice-wake-name" class="field-label" style="margin: 0; white-space: nowrap;">Nombre para llamarlo:</label>
+                          <input id="setting-voice-wake-name" type="text" class="input" maxlength="20" placeholder="René" value="René" style="flex: 1;" />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2009,6 +2027,7 @@
         <button type="button" class="va-chip" data-va-sample="¿Cómo está el clima?">🌤️ Clima</button>
         <button type="button" class="va-chip" data-va-sample="¿Qué noticias hay hoy?">📰 Noticias</button>
         <button type="button" class="va-chip" data-va-sample="Poné la radio">📻 Radio</button>
+        <button type="button" class="va-chip" data-va-sample="Poner la TV">📺 TV</button>
       </div>
 
       <!-- Entrada escrita alternativa (útil si el micrófono no está disponible) -->

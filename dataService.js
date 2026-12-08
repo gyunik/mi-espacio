@@ -83,6 +83,8 @@ export const DEFAULT_SETTINGS = {
   enableVoiceAssistant: false,
   voiceAssistantMode: 'local', // 'local' | 'ai'
   voiceAssistantDailyLimit: 10,
+  voiceWakeWordEnabled: false, // Escucha continua en Comunicador ("Decí René...")
+  voiceWakeWordName: 'René', // Nombre de activación configurable
   voiceContacts: [], // [{ id, name, phone, mode: 'tel' | 'whatsapp', aliases: 'hijo, Martín' }]
   exitPin: '', // PIN opcional de 4 dígitos para salir del Modo Comunicador
   tapCooldownMs: 0, // Anti-rebote táctil en ms (0, 700, 1200, 2000)

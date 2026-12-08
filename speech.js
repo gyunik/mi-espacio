@@ -628,3 +628,131 @@ export function listenSingleCommand({
     }
   };
 }
+
+/**
+ * Escucha continua para palabra de activación (ej. "René") en el Comunicador.
+ * Se pausa/reanuda suavemente para no captar el propio TTS, radio o TV de la app.
+ */
+export function startWakeWordListener({
+  lang = 'es-AR',
+  onTranscript,
+  onStateChange,
+  onFatalError
+} = {}) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    onStateChange?.('unsupported');
+    onFatalError?.('unsupported');
+    return null;
+  }
+
+  let activeLang = lang;
+  let stopped = false;
+  let paused = false;
+  let rec = null;
+  let restartTimer = null;
+
+  const clearRestart = () => {
+    if (restartTimer) {
+      clearTimeout(restartTimer);
+      restartTimer = null;
+    }
+  };
+
+  const scheduleRestart = (delayMs = 450) => {
+    clearRestart();
+    if (stopped || paused) return;
+    restartTimer = setTimeout(() => {
+      if (!stopped && !paused) startSession();
+    }, delayMs);
+  };
+
+  const startSession = () => {
+    if (stopped || paused || rec) return;
+    try {
+      const instance = new Recognition();
+      rec = instance;
+      instance.lang = activeLang;
+      instance.continuous = true;
+      instance.interimResults = true;
+      instance.maxAlternatives = 1;
+
+      instance.onstart = () => {
+        if (rec === instance) onStateChange?.('listening');
+      };
+
+      instance.onresult = (event) => {
+        if (paused || stopped) return;
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const piece = (event.results[i][0]?.transcript || '').trim();
+          if (!piece) continue;
+          onTranscript?.(piece, Boolean(event.results[i].isFinal));
+        }
+      };
+
+      instance.onerror = (event) => {
+        const err = event.error || 'unknown';
+        if (err === 'language-not-supported' && activeLang !== 'es-ES') {
+          activeLang = 'es-ES';
+          return;
+        }
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          stopped = true;
+          clearRestart();
+          onStateChange?.('denied');
+          onFatalError?.(err);
+        }
+      };
+
+      instance.onend = () => {
+        if (rec === instance) rec = null;
+        if (stopped) {
+          onStateChange?.('stopped');
+          return;
+        }
+        if (paused) {
+          onStateChange?.('paused');
+          return;
+        }
+        scheduleRestart(450);
+      };
+
+      instance.start();
+    } catch {
+      rec = null;
+      scheduleRestart(900);
+    }
+  };
+
+  startSession();
+
+  return {
+    pause: () => {
+      paused = true;
+      clearRestart();
+      if (rec) {
+        try {
+          rec.stop();
+        } catch {}
+      }
+      onStateChange?.('paused');
+    },
+    resume: () => {
+      if (stopped) return;
+      paused = false;
+      scheduleRestart(350);
+    },
+    stop: () => {
+      stopped = true;
+      paused = true;
+      clearRestart();
+      if (rec) {
+        try {
+          rec.stop();
+        } catch {}
+        rec = null;
+      }
+      onStateChange?.('stopped');
+    }
+  };
+}

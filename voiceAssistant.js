@@ -176,12 +176,54 @@ function detectNewsTopic(norm) {
  * - { type: 'news', topic }
  * - { type: 'radio_on', query }
  * - { type: 'radio_off' }
+ * - { type: 'tv_on', channelId }
+ * - { type: 'tv_off' }
  * - { type: 'help' }
  * - { type: 'open_query', text } -> candidata a IA conversacional (si está activada)
  *
  * @param {string} rawText
  * @param {Object} settings
  */
+function detectTvChannelId(norm) {
+  if (/\b(tn|todo noticias)\b/.test(norm)) return 'tn';
+  if (/\b(a24|a 24)\b/.test(norm)) return 'a24';
+  if (/\b(c5n|c 5 n)\b/.test(norm)) return 'c5n';
+  if (/\b(france\s*24|francia\s*24)\b/.test(norm)) return 'france24';
+  if (/\b(dw|deutsche welle)\b/.test(norm)) return 'dw';
+  return '';
+}
+
+/**
+ * Detecta si una frase contiene la palabra de activación (ej. "René") y extrae el pedido posterior.
+ * @param {string} rawText
+ * @param {string} [wakeName='René']
+ * @returns {{ matched: boolean, command: string }}
+ */
+export function extractWakeWordCommand(rawText, wakeName = 'René') {
+  const original = String(rawText || '').trim();
+  const norm = normalizeVoiceText(original);
+  const cleanName = normalizeVoiceText(wakeName || 'René') || 'rene';
+  if (!norm || !cleanName) return { matched: false, command: '' };
+
+  const variants = cleanName === 'rene'
+    ? ['rene', 'renee', 're ne']
+    : [cleanName];
+
+  for (const variant of variants) {
+    const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`(?:^|\\s)${escaped}(?:\\s+(.*))?$`, 'i');
+    const match = norm.match(regex);
+    if (match) {
+      const trailing = String(match[1] || '')
+        .replace(/^(?:por favor|che|oye|decime|me decis|podes|puedes)\s+/i, '')
+        .trim();
+      return { matched: true, command: trailing };
+    }
+  }
+
+  return { matched: false, command: '' };
+}
+
 export function parseLocalVoiceIntent(rawText, settings = {}) {
   const original = String(rawText || '').trim();
   const norm = normalizeVoiceText(original);
@@ -276,6 +318,33 @@ export function parseLocalVoiceIntent(rawText, settings = {}) {
 
   if (norm === 'radio' || norm === 'la radio') {
     return { type: 'radio_on', query: '' };
+  }
+
+  // 6b. TV en vivo (prender, cambiar canal o apagar)
+  if (
+    /\b(apaga|apagar|cerra|cerrar|detene|detener|para|parar|saca|sacar)\b/.test(norm) &&
+    /\b(tv|tele|television|canal|noticias en vivo)\b/.test(norm)
+  ) {
+    return { type: 'tv_off' };
+  }
+
+  const explicitChannel = detectTvChannelId(norm);
+  if (
+    explicitChannel &&
+    /\b(pone|poner|prende|prender|ver|mira|mirar|abri|abrir|sintoniza|sintonizar|cambia|cambiar|canal|tv|tele)\b/.test(norm)
+  ) {
+    return { type: 'tv_on', channelId: explicitChannel };
+  }
+
+  if (
+    /\b(pone|poner|prende|prender|ver|mira|mirar|abri|abrir)\b/.test(norm) &&
+    /\b(tv|tele|television)\b/.test(norm)
+  ) {
+    return { type: 'tv_on', channelId: explicitChannel };
+  }
+
+  if (norm === 'tv' || norm === 'la tv' || norm === 'la tele' || norm === 'tele') {
+    return { type: 'tv_on', channelId: '' };
   }
 
   // 7. Ayuda / qué podés hacer

@@ -2025,3 +2025,28 @@ body[data-comm-theme='light'] #push-question-modal .push-gaze-status {
   border-color: #0284c7 !important;
   box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.26), var(--comm-shadow-card-hover) !important;
 }
+
+/* Píldora de activación por voz continua ("René") */
+#communicator-shell .comm-wake-pill.is-active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #a7f3d0;
+}
+
+#communicator-shell .comm-wake-pill.is-muted {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.35);
+  color: #cbd5e1;
+}
+
+#communicator-shell[data-theme='light'] .comm-wake-pill.is-active {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+#communicator-shell[data-theme='light'] .comm-wake-pill.is-muted {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
+}

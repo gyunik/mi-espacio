@@ -15,11 +15,13 @@ import {
   startVoiceRecording,
   createVoiceLevelMeter,
   startLiveTranscript,
-  listenSingleCommand
+  listenSingleCommand,
+  startWakeWordListener
 } from './speech.js';
 
 import {
   parseLocalVoiceIntent,
+  extractWakeWordCommand,
   askAssistantAI,
   getDailyAiUsage,
   buildAuthorizedContacts
@@ -658,6 +660,10 @@ function cacheDom() {
   dom.voiceAssistantAiLimitRow = document.getElementById('voice-assistant-ai-limit-row');
   dom.settingVoiceAssistantLimit = document.getElementById('setting-voice-assistant-limit');
   dom.voiceAssistantAiUsage = document.getElementById('voice-assistant-ai-usage');
+  dom.settingVoiceWakeWord = document.getElementById('setting-voice-wake-word');
+  dom.voiceWakeNameRow = document.getElementById('voice-wake-name-row');
+  dom.settingVoiceWakeName = document.getElementById('setting-voice-wake-name');
+  dom.commWakePill = document.getElementById('comm-wake-pill');
   dom.vaContactName = document.getElementById('va-contact-name');
   dom.vaContactPhone = document.getElementById('va-contact-phone');
   dom.vaContactAliases = document.getElementById('va-contact-aliases');
@@ -930,6 +936,7 @@ async function applyRoleScreen(role) {
   dom.roleGate.hidden = role !== null;
   dom.commShell.hidden = role !== 'communicator';
   dom.familyShell.hidden = role !== 'family';
+  state.activeRole = role;
 
   if (role === 'family') {
     applySettingsLayoutForProfile(state.settings.userProfile);
@@ -944,6 +951,7 @@ async function applyRoleScreen(role) {
     registerPushToken('communicator');
   }
   syncAutoScanState();
+  window.__syncWakeWordListener?.();
 }
 
 /* ==========================================================================
@@ -1110,6 +1118,12 @@ function startBoardSubscription() {
       }
       if (typeof remoteSettings.enableVoiceAssistant === 'boolean') {
         updates.enableVoiceAssistant = remoteSettings.enableVoiceAssistant;
+      }
+      if (typeof remoteSettings.voiceWakeWordEnabled === 'boolean') {
+        updates.voiceWakeWordEnabled = remoteSettings.voiceWakeWordEnabled;
+      }
+      if (typeof remoteSettings.voiceWakeWordName === 'string' && remoteSettings.voiceWakeWordName.trim()) {
+        updates.voiceWakeWordName = remoteSettings.voiceWakeWordName.trim().slice(0, 20);
       }
       if (remoteSettings.voiceAssistantMode === 'local' || remoteSettings.voiceAssistantMode === 'ai') {
         updates.voiceAssistantMode = remoteSettings.voiceAssistantMode;
@@ -2371,6 +2385,7 @@ function bindPhraseBar() {
       dom.commNewsTvModal.classList.remove('is-tv-fullscreen');
       dom.commNewsTvModal.hidden = true;
     }
+    window.__syncWakeWordListener?.();
   };
 
   window.__openNewsTvModal = (overrideChannelId) => {
@@ -2707,6 +2722,7 @@ function bindPhraseBar() {
     if (dom.commVoiceAssistantModal) {
       dom.commVoiceAssistantModal.hidden = true;
     }
+    window.__syncWakeWordListener?.();
   };
 
   const pauseBackgroundMediaForVoice = () => {
@@ -2872,6 +2888,25 @@ function bindPhraseBar() {
       return;
     }
 
+    // 8b. Prender / apagar TV en vivo
+    if (intent.type === 'tv_off') {
+      if (dom.commNewsTvModal && !dom.commNewsTvModal.hidden) {
+        closeNewsTvModal();
+        setVaReply('Listo, cerré la tele.');
+      } else {
+        setVaReply('La tele ya estaba cerrada.');
+      }
+      return;
+    }
+
+    if (intent.type === 'tv_on') {
+      closeVoiceAssistantModal();
+      if (typeof window.__openNewsTvModal === 'function') {
+        window.__openNewsTvModal(intent.channelId || undefined);
+      }
+      return;
+    }
+
     // 9. Ayuda
     if (intent.type === 'help') {
       setVaReply(
@@ -3028,6 +3063,190 @@ function bindPhraseBar() {
     if (dom.vaTextInput) dom.vaTextInput.value = '';
     stopVaListening();
     handleVoiceAssistantCommand(typed);
+  });
+
+  // =========================================================================
+  // ACTIVACIÓN POR VOZ CONTINUA ("René") EN MODO COMUNICADOR
+  // =========================================================================
+  const wakeState = {
+    controller: null,
+    mutedByUser: false,
+    lastTriggerAt: 0,
+    wakeLock: null,
+    status: 'stopped'
+  };
+
+  const playWakeChime = () => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.17);
+      setTimeout(() => ctx.close().catch(() => {}), 260);
+    } catch {}
+  };
+
+  const updateWakePillUI = () => {
+    if (!dom.commWakePill) return;
+    const isComm = state.activeRole === 'communicator';
+    const enabled = Boolean(state.settings.enableVoiceAssistant && state.settings.voiceWakeWordEnabled);
+    dom.commWakePill.hidden = !(isComm && enabled);
+    if (!isComm || !enabled) return;
+
+    const wakeName = (state.settings.voiceWakeWordName || 'René').trim() || 'René';
+    const isMuted = wakeState.mutedByUser;
+    const isDenied = wakeState.status === 'denied' || wakeState.status === 'unsupported';
+
+    dom.commWakePill.classList.toggle('is-active', !isMuted && !isDenied);
+    dom.commWakePill.classList.toggle('is-muted', isMuted || isDenied);
+    dom.commWakePill.setAttribute('aria-pressed', String(!isMuted && !isDenied));
+
+    if (wakeState.status === 'unsupported') {
+      dom.commWakePill.textContent = '🎙️ Voz continua no soportada';
+    } else if (wakeState.status === 'denied') {
+      dom.commWakePill.textContent = '🎙️ Habilitá micrófono para "' + wakeName + '"';
+    } else if (isMuted) {
+      dom.commWakePill.textContent = `🔇 "${wakeName}" pausado (tocar para activar)`;
+    } else {
+      dom.commWakePill.textContent = `🎙️ Decí "${wakeName}" para hablar`;
+    }
+  };
+
+  const releaseScreenWakeLock = () => {
+    if (wakeState.wakeLock) {
+      wakeState.wakeLock.release().catch(() => {});
+      wakeState.wakeLock = null;
+    }
+  };
+
+  const acquireScreenWakeLock = async () => {
+    if (wakeState.wakeLock || !navigator.wakeLock?.request) return;
+    try {
+      wakeState.wakeLock = await navigator.wakeLock.request('screen');
+      wakeState.wakeLock.addEventListener('release', () => {
+        wakeState.wakeLock = null;
+      });
+    } catch {}
+  };
+
+  const stopWakeWord = () => {
+    if (wakeState.controller) {
+      wakeState.controller.stop();
+      wakeState.controller = null;
+    }
+    wakeState.status = 'stopped';
+    releaseScreenWakeLock();
+    updateWakePillUI();
+  };
+
+  const handleWakeTranscript = (text, isFinal) => {
+    const now = Date.now();
+    if (now - wakeState.lastTriggerAt < 1800) return;
+
+    const wakeName = (state.settings.voiceWakeWordName || 'René').trim() || 'René';
+    const extracted = extractWakeWordCommand(text, wakeName);
+    if (!extracted.matched) return;
+
+    // Si tiene un comando detrás, esperar a que sea final o tenga al menos 2 palabras para no cortar la frase
+    if (extracted.command) {
+      if (!isFinal && extracted.command.split(/\s+/).length < 2) return;
+      wakeState.lastTriggerAt = now;
+      playWakeChime();
+      wakeState.controller?.pause();
+
+      const intent = parseLocalVoiceIntent(extracted.command, state.settings);
+      const opensOwnScreen = intent.type === 'tv_on' || intent.type === 'news' || intent.type === 'radio_on';
+      if (!opensOwnScreen) {
+        window.__openVoiceAssistantModal?.();
+      }
+      handleVoiceAssistantCommand(extracted.command).finally(() => {
+        setTimeout(() => {
+          if (dom.commVoiceAssistantModal?.hidden !== false && (!dom.commNewsTvModal || dom.commNewsTvModal.hidden)) {
+            window.__syncWakeWordListener?.();
+          }
+        }, 1200);
+      });
+      return;
+    }
+
+    // Solo dijo el nombre ("René"): abrir asistente y activar escucha de comando
+    if (!isFinal) return;
+    wakeState.lastTriggerAt = now;
+    playWakeChime();
+    wakeState.controller?.pause();
+    window.__openVoiceAssistantModal?.();
+    setTimeout(() => {
+      if (!vaState.listening && !vaState.thinking) {
+        toggleVaListening();
+      }
+    }, 180);
+  };
+
+  const syncWakeWordListener = () => {
+    const shouldRun =
+      state.activeRole === 'communicator' &&
+      Boolean(state.settings.enableVoiceAssistant) &&
+      Boolean(state.settings.voiceWakeWordEnabled) &&
+      !wakeState.mutedByUser;
+
+    if (!shouldRun) {
+      stopWakeWord();
+      return;
+    }
+
+    acquireScreenWakeLock();
+
+    const modalOpen = dom.commVoiceAssistantModal && !dom.commVoiceAssistantModal.hidden;
+    const tvOpen = dom.commNewsTvModal && !dom.commNewsTvModal.hidden;
+    const mediaPlaying = Boolean(state.radio.isPlaying || state.music.isPlaying);
+
+    if (!wakeState.controller) {
+      wakeState.controller = startWakeWordListener({
+        lang: 'es-AR',
+        onTranscript: handleWakeTranscript,
+        onStateChange: (status) => {
+          wakeState.status = status;
+          updateWakePillUI();
+        },
+        onFatalError: () => {
+          updateWakePillUI();
+        }
+      });
+    }
+
+    if (wakeState.controller) {
+      if (modalOpen || tvOpen || mediaPlaying) {
+        wakeState.controller.pause();
+      } else {
+        wakeState.controller.resume();
+      }
+    }
+    updateWakePillUI();
+  };
+
+  window.__syncWakeWordListener = syncWakeWordListener;
+
+  dom.commWakePill?.addEventListener('click', () => {
+    wakeState.mutedByUser = !wakeState.mutedByUser;
+    syncWakeWordListener();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncWakeWordListener();
+    } else {
+      wakeState.controller?.pause();
+    }
   });
 
   // =========================================================================
@@ -7520,6 +7739,23 @@ function bindFamilyMode() {
     await saveBoardPreference({ voiceAssistantDailyLimit: limit });
   });
 
+  dom.settingVoiceWakeWord?.addEventListener('change', async () => {
+    const enabled = dom.settingVoiceWakeWord.checked;
+    state.settings = saveSettings({ voiceWakeWordEnabled: enabled });
+    applySettingsToUI();
+    window.__syncWakeWordListener?.();
+    await saveBoardPreference({ voiceWakeWordEnabled: enabled });
+  });
+
+  dom.settingVoiceWakeName?.addEventListener('change', async () => {
+    const name = (dom.settingVoiceWakeName.value || '').trim().slice(0, 20) || 'René';
+    dom.settingVoiceWakeName.value = name;
+    state.settings = saveSettings({ voiceWakeWordName: name });
+    applySettingsToUI();
+    window.__syncWakeWordListener?.();
+    await saveBoardPreference({ voiceWakeWordName: name });
+  });
+
   dom.btnAddVaContact?.addEventListener('click', async () => {
     const name = (dom.vaContactName?.value || '').trim();
     const phone = (dom.vaContactPhone?.value || '').replace(/[^\d+*#]/g, '');
@@ -9015,6 +9251,18 @@ function applySettingsToUI() {
   if (dom.voiceAssistantAiUsage) {
     dom.voiceAssistantAiUsage.textContent = `Hoy: ${vaUsage.count} / ${vaLimit}`;
   }
+  const wakeEnabled = Boolean(state.settings.voiceWakeWordEnabled);
+  const wakeName = (state.settings.voiceWakeWordName || 'René').trim() || 'René';
+  if (dom.settingVoiceWakeWord) {
+    dom.settingVoiceWakeWord.checked = wakeEnabled;
+  }
+  if (dom.voiceWakeNameRow) {
+    dom.voiceWakeNameRow.hidden = !wakeEnabled;
+  }
+  if (dom.settingVoiceWakeName && document.activeElement !== dom.settingVoiceWakeName) {
+    dom.settingVoiceWakeName.value = wakeName;
+  }
+  window.__syncWakeWordListener?.();
   if (dom.vaContactsList) {
     const contacts = Array.isArray(state.settings.voiceContacts) ? state.settings.voiceContacts : [];
     dom.vaContactsList.innerHTML = '';
