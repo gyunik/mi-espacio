@@ -650,6 +650,8 @@ function cacheDom() {
     assist: document.getElementById('settings-panel-assist'),
     safety: document.getElementById('settings-panel-safety')
   };
+  dom.settingsActiveProfileLabel = document.getElementById('settings-active-profile-label');
+  dom.btnRestoreProfileDefaults = document.getElementById('btn-restore-profile-defaults');
 
   dom.settingEnableVoiceAssistant = document.getElementById('setting-enable-voice-assistant');
   dom.settingVoiceAssistantMode = document.getElementById('setting-voice-assistant-mode');
@@ -930,6 +932,7 @@ async function applyRoleScreen(role) {
   dom.familyShell.hidden = role !== 'family';
 
   if (role === 'family') {
+    applySettingsLayoutForProfile(state.settings.userProfile);
     state.usageLogs = await getTodayUsageLogs();
     state.liveEvents = await getLiveEvents();
     renderUsageLogs();
@@ -3077,6 +3080,7 @@ function bindPhraseBar() {
       if (dom.btnCommSearchToggle) dom.btnCommSearchToggle.setAttribute('aria-expanded', 'false');
     }
     applySettingsToUI();
+    applySettingsLayoutForProfile(target);
     renderPhraseBar();
     renderCardsGrid();
     await saveBoardPreference(patch);
@@ -3084,6 +3088,7 @@ function bindPhraseBar() {
     renderCardsGrid();
     renderManageCardsList();
   };
+  window.__applyUserProfilePreset = applyUserProfilePreset;
 
   dom.landingProfileBtns?.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -6048,8 +6053,11 @@ function bindFamilyMode() {
       if (target !== 'settings') {
         stopMusicPreview();
         stopRadioPreview();
-      } else if (typeof window.__ensureRadioDirectory === 'function') {
-        window.__ensureRadioDirectory();
+      } else {
+        applySettingsLayoutForProfile(state.settings.userProfile);
+        if (typeof window.__ensureRadioDirectory === 'function') {
+          window.__ensureRadioDirectory();
+        }
       }
       if (target === 'history') {
         state.usageLogs = await getTodayUsageLogs();
@@ -7433,7 +7441,37 @@ function bindFamilyMode() {
       Object.entries(dom.settingsSubpanels || {}).forEach(([key, panel]) => {
         if (panel) panel.hidden = key !== tabId;
       });
+      updateSettingsAccordionBadges();
     });
+  });
+
+  // Restaurar recomendados del perfil activo (con confirmación previa)
+  dom.btnRestoreProfileDefaults?.addEventListener('click', async () => {
+    const activeProfile = state.settings.userProfile === 'senior' ? 'senior' : 'teen';
+    const profileLabel = activeProfile === 'senior' ? 'Persona Mayor' : 'Adolescente / TEA';
+    const ok = await askConfirm({
+      title: '¿Restaurar ajustes recomendados para este perfil?',
+      message: `Se volverán a aplicar los valores recomendados para "${profileLabel}" sin borrar tus tarjetas personalizadas.`,
+      confirmText: 'Restaurar',
+      danger: false
+    });
+    if (!ok) return;
+    if (typeof window.__applyUserProfilePreset === 'function') {
+      await window.__applyUserProfilePreset(activeProfile);
+    }
+  });
+
+  // Sincronización inmediata de .module-card (.is-enabled) y badges de acordeones
+  dom.famViews?.settings?.addEventListener('change', (e) => {
+    const target = e.target;
+    if (target instanceof HTMLInputElement && target.type === 'checkbox') {
+      const card = target.closest('.module-card');
+      if (card && card.querySelector('.stitch-feature-card__top input[type="checkbox"]') === target) {
+        card.classList.toggle('is-enabled', target.checked);
+        card.dataset.enabled = target.checked ? 'true' : 'false';
+      }
+    }
+    updateSettingsAccordionBadges();
   });
 
   // Escuchar Noticias (Resumen hablado de titulares de Argentina)
@@ -8486,6 +8524,134 @@ function populateVoiceSelect(voices) {
   });
 }
 
+function updateSettingsAccordionBadges() {
+  const settingsRoot = dom.famViews?.settings || document.getElementById('fam-view-settings');
+  if (!settingsRoot) return;
+
+  settingsRoot.querySelectorAll('details.settings-accordion').forEach((accordion) => {
+    let activeCount = 0;
+
+    // 1. Toggles de distribución de pantalla (.stitch-toggle-card)
+    accordion.querySelectorAll('.stitch-toggle-card input[type="checkbox"]').forEach((cb) => {
+      if (cb.checked) activeCount += 1;
+    });
+
+    // 2. Tarjetas de módulos opcionales con switch principal en cabecera
+    accordion.querySelectorAll('.stitch-feature-card__top input[type="checkbox"]').forEach((cb) => {
+      if (cb.checked) activeCount += 1;
+    });
+
+    // 3. Bloque de Música (activo si no está en "off")
+    const musicBlock = accordion.querySelector('#settings-block-music');
+    if (musicBlock) {
+      const musicSelect = musicBlock.querySelector('#setting-music-category');
+      if (musicSelect && musicSelect.value !== 'off') activeCount += 1;
+    }
+
+    // 4. Bloqueo con PIN / Toques accidentales (activo si hay PIN de 4 dígitos o espera > 0)
+    if (accordion.querySelector('#card-pin-lock')) {
+      const hasPin = Boolean(state.settings.exitPin && String(state.settings.exitPin).length === 4);
+      const hasCooldown = Number(state.settings.tapCooldownMs) > 0;
+      if (hasPin || hasCooldown) activeCount += 1;
+    }
+
+    // 5. Primero -> Después (activo si está encendido en el comunicador)
+    if (accordion.querySelector('#card-first-then')) {
+      const ftOn = Boolean(
+        state.settings.firstThenActive &&
+        state.settings.firstThenFirst &&
+        state.settings.firstThenThen
+      );
+      if (ftOn) activeCount += 1;
+    }
+
+    const badge = accordion.querySelector(':scope > summary .accordion-badge');
+    if (badge) {
+      badge.textContent =
+        activeCount > 0
+          ? activeCount === 1
+            ? '1 activo'
+            : `${activeCount} activos`
+          : '';
+    }
+  });
+}
+
+function applySettingsLayoutForProfile(profile) {
+  const isSenior = profile === 'senior';
+  if (dom.settingsActiveProfileLabel) {
+    dom.settingsActiveProfileLabel.textContent = isSenior
+      ? 'Persona Mayor'
+      : 'Adolescente / TEA';
+  }
+
+  const syncChildrenOrder = (parent, nodes) => {
+    if (!parent) return;
+    const valid = nodes.filter(Boolean);
+    const alreadyOrdered =
+      parent.children.length === valid.length &&
+      valid.every((n, idx) => parent.children[idx] === n);
+    if (alreadyOrdered) return;
+    valid.forEach((n) => parent.appendChild(n));
+  };
+
+  // Sub-pestaña 1: reordenar Velocidad vs Letra Gigante según perfil (sin recrear nodos)
+  const voicePrimary = document.getElementById('settings-voice-primary');
+  const cardVoiceSelect = document.getElementById('card-voice-select');
+  const cardVoiceRate = document.getElementById('card-voice-rate');
+  const cardLargeText = document.getElementById('card-large-text');
+  const cardCommTheme = document.getElementById('card-comm-theme');
+  if (voicePrimary && cardVoiceSelect && cardVoiceRate && cardLargeText && cardCommTheme) {
+    const order = isSenior
+      ? [cardVoiceSelect, cardLargeText, cardVoiceRate, cardCommTheme]
+      : [cardVoiceSelect, cardVoiceRate, cardLargeText, cardCommTheme];
+    syncChildrenOrder(voicePrimary, order);
+  }
+
+  // Sub-pestaña 2: Música arriba en TEA; Medios y Bienestar arriba en Persona Mayor
+  const mediaPrimary = document.getElementById('settings-media-primary');
+  const mediaExtraBody = document.getElementById('acc-media-extra-body');
+  const blockMusic = document.getElementById('settings-block-music');
+  const blockSeniorMedia = document.getElementById('settings-block-senior-media');
+  if (mediaPrimary && mediaExtraBody && blockMusic && blockSeniorMedia) {
+    if (isSenior) {
+      syncChildrenOrder(mediaPrimary, [blockSeniorMedia]);
+      syncChildrenOrder(mediaExtraBody, [blockMusic]);
+    } else {
+      syncChildrenOrder(mediaPrimary, [blockMusic]);
+      syncChildrenOrder(mediaExtraBody, [blockSeniorMedia]);
+    }
+  }
+
+  // Sub-pestaña 3: Contactos y Protección priorizados según perfil
+  const safetyPrimary = document.getElementById('settings-safety-primary');
+  const contactsExtraGrid = document.getElementById('acc-contacts-extra-grid');
+  const cardContact = document.getElementById('card-contact-call');
+  const cardHealth = document.getElementById('card-health-call');
+  const cardVoiceAssistant = document.getElementById('card-voice-assistant');
+  const cardPinLock = document.getElementById('card-pin-lock');
+  const cardFirstThen = document.getElementById('card-first-then');
+  if (
+    safetyPrimary &&
+    contactsExtraGrid &&
+    cardContact &&
+    cardHealth &&
+    cardVoiceAssistant &&
+    cardPinLock &&
+    cardFirstThen
+  ) {
+    if (isSenior) {
+      syncChildrenOrder(safetyPrimary, [cardContact, cardHealth, cardVoiceAssistant]);
+      syncChildrenOrder(contactsExtraGrid, [cardPinLock, cardFirstThen]);
+    } else {
+      syncChildrenOrder(safetyPrimary, [cardContact, cardPinLock, cardFirstThen]);
+      syncChildrenOrder(contactsExtraGrid, [cardHealth, cardVoiceAssistant]);
+    }
+  }
+
+  updateSettingsAccordionBadges();
+}
+
 function applySettingsToUI() {
   const code = state.settings.pairingCode || '000000';
   const formattedCode = `${code.slice(0, 3)}-${code.slice(3)}`;
@@ -8498,7 +8664,7 @@ function applySettingsToUI() {
       dom.syncStatusPill.hidden = false;
       dom.syncStatusPill.textContent = isFirebaseConfigured()
         ? '● Sin conexión (modo local)'
-        : '● Modo Local (sincroniza entre pestañas)';
+        : '● Solo en este dispositivo';
     }
   }
 
@@ -9002,13 +9168,15 @@ function applySettingsToUI() {
     btn.classList.toggle('is-active', Math.abs(target - Number(state.settings.speechRate)) < 0.03);
   });
 
-  document.querySelectorAll('#fam-view-settings [data-feature-card]').forEach((card) => {
+  document.querySelectorAll('#fam-view-settings .module-card, #fam-view-settings [data-feature-card]').forEach((card) => {
     const toggle = card.querySelector('.stitch-feature-card__top input[type="checkbox"]');
     if (toggle) {
       card.dataset.enabled = toggle.checked ? 'true' : 'false';
+      card.classList.toggle('is-enabled', toggle.checked);
     }
   });
 
+  applySettingsLayoutForProfile(state.settings.userProfile);
   renderPhraseBar();
 }
 

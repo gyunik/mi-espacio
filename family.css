@@ -1913,3 +1913,221 @@ body[data-comm-theme='light'] {
 #family-shell[data-theme='light'] .stitch-geo-row__title {
   color: #0f172a;
 }
+
+/* ==========================================================================
+   Ajustes Generales: barra de contexto por perfil, acordeones y tarjetas compactas
+   ========================================================================== */
+#family-shell .settings-context-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid #1e293b;
+}
+
+#family-shell .settings-context-bar__label {
+  font-size: 0.86rem;
+  color: #cbd5e1;
+}
+
+#family-shell .settings-context-bar__label strong {
+  color: #7dd3fc;
+  font-weight: 800;
+}
+
+#family-shell .settings-voice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 780px) {
+  #family-shell .settings-voice-grid {
+    grid-template-columns: repeat(2, 1fr);
+    align-items: stretch;
+  }
+}
+
+#family-shell .settings-profile-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#family-shell .settings-accordion {
+  margin-top: 16px;
+  border-radius: 16px;
+  border: 1px solid #1e293b;
+  background: rgba(15, 23, 42, 0.56);
+  overflow: hidden;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+#family-shell .settings-accordion[open] {
+  border-color: #334155;
+  background: rgba(15, 23, 42, 0.74);
+}
+
+#family-shell .settings-accordion__summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  transition: background-color 0.16s ease;
+}
+
+#family-shell .settings-accordion__summary::-webkit-details-marker {
+  display: none;
+}
+
+#family-shell .settings-accordion__summary::before {
+  content: '▸';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 0.9rem;
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+#family-shell .settings-accordion[open] > .settings-accordion__summary::before {
+  transform: rotate(90deg);
+  color: #38bdf8;
+}
+
+#family-shell .settings-accordion__summary:hover {
+  background: rgba(30, 41, 59, 0.65);
+}
+
+#family-shell .settings-accordion__title {
+  flex: 1;
+}
+
+#family-shell .accordion-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.42);
+  color: #86efac;
+  white-space: nowrap;
+}
+
+#family-shell .accordion-badge:empty {
+  display: none;
+}
+
+#family-shell .settings-accordion__body {
+  padding: 0 16px 16px;
+  border-top: 1px solid rgba(30, 41, 59, 0.9);
+  padding-top: 14px;
+}
+
+#family-shell .settings-accordion__body .stitch-section {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+#family-shell .settings-accordion__toggle-grid {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Tarjetas de módulos opcionales compactas cuando están en OFF */
+#family-shell .module-card:not(.is-enabled) {
+  padding: 12px 16px;
+  gap: 0;
+  justify-content: center;
+  opacity: 0.88;
+}
+
+#family-shell .module-card:not(.is-enabled) .stitch-feature-card__top {
+  align-items: center;
+}
+
+#family-shell .module-card:not(.is-enabled) .stitch-feature-card__meta {
+  align-items: center;
+}
+
+#family-shell .module-card:not(.is-enabled) .stitch-feature-card__desc {
+  display: none;
+}
+
+#family-shell .module-card:not(.is-enabled) .module-config {
+  display: none;
+}
+
+#family-shell .module-card.is-enabled {
+  opacity: 1;
+}
+
+/* Modo claro cálido */
+#family-shell[data-theme='light'] .settings-context-bar {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+#family-shell[data-theme='light'] .settings-context-bar__label {
+  color: #475569;
+}
+
+#family-shell[data-theme='light'] .settings-context-bar__label strong {
+  color: #0369a1;
+}
+
+#family-shell[data-theme='light'] .settings-accordion {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .settings-accordion[open] {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+#family-shell[data-theme='light'] .settings-accordion__summary {
+  color: #0f172a;
+}
+
+#family-shell[data-theme='light'] .settings-accordion__summary::before {
+  color: #64748b;
+}
+
+#family-shell[data-theme='light'] .settings-accordion[open] > .settings-accordion__summary::before {
+  color: #0284c7;
+}
+
+#family-shell[data-theme='light'] .settings-accordion__summary:hover {
+  background: #f1f5f9;
+}
+
+#family-shell[data-theme='light'] .settings-accordion__body {
+  border-top-color: #e2e8f0;
+}
+
+#family-shell[data-theme='light'] .accordion-badge {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
